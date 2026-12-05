@@ -43,7 +43,8 @@ yarn-error.log
 .env
 .env.local
 infra/kubernetes/secrets.env
-infra/kubernetes/observability/secrets.env
+infra/kubernetes/one-server/domains.env
+infra/kubernetes/multi-node/observability/secrets.env
 **/http-client.private.env.json
 dist/
 apps/backend-api/uploads/

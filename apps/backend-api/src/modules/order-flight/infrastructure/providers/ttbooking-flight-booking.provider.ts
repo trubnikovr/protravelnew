@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AppHttpException } from '@core/http/errors/app-http.exception';
+import { AppSettingsService } from '@modules/app-settings';
 import { AppLogger } from '@core/logging/app-logger';
 import { prettyJson } from '@shared/tools';
 import {
@@ -78,6 +79,7 @@ export class TtbookingFlightBookingProvider
     private readonly config: ConfigService,
     private readonly errors: TtbookingErrorMapper,
     private readonly logger: AppLogger,
+    private readonly settings: AppSettingsService,
   ) {
     this.logger.setContext(TtbookingFlightBookingProvider.name);
   }
@@ -87,10 +89,11 @@ export class TtbookingFlightBookingProvider
     passengers: FlightBookingPassenger[],
     contact: FlightOrderContact,
   ): Promise<FlightBookingResult> {
+    const customer = await this.providerCustomer();
     const selected = await this.providerStep('SELECTFR', () =>
       this.selectFlight(offer),
     );
-    const parameters = this.bookingParameters(selected, passengers, contact);
+    const parameters = this.bookingParameters(selected, passengers, contact, customer);
     console.log(12121212121212)
     console.log(prettyJson(parameters))
     const result = await this.providerStep('CREATEBR', () =>
@@ -225,12 +228,24 @@ export class TtbookingFlightBookingProvider
     offer: FlightOrderOfferSnapshot,
     passengers: FlightBookingPassenger[],
     contact: FlightOrderContact,
+    customer: Awaited<ReturnType<TtbookingFlightBookingProvider['providerCustomer']>>,
   ) {
     return {
       token: offer.providerReference.searchToken,
       flightsGroup: this.flightGroup(offer),
-      customer: { name: contact.name, email: contact.email, countryCode: contact.countryCode, areaCode: contact.areaCode, phoneNumber: contact.phone },
+      customer,
       passengers: this.passengers(passengers, contact),
+    };
+  }
+
+  private async providerCustomer() {
+    const settings = await this.settings.ttbookingCustomer();
+    return {
+      name: settings.ttbookingCustomerName,
+      email: settings.ttbookingCustomerEmail,
+      countryCode: settings.ttbookingCustomerCountryCode,
+      areaCode: settings.ttbookingCustomerAreaCode,
+      phoneNumber: settings.ttbookingCustomerPhoneNumber,
     };
   }
 

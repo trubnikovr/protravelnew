@@ -18,6 +18,8 @@
   TTBooking/mock provider adapters and offer persistence constraints.
 - [Flight orders](order-flight.md) — isolated airline order domain, booking
   state machine, idempotency and TTBooking booking commands.
+- [Application settings](settings.md) — administrator-controlled application
+  and TTBooking contact settings.
 - [Tour bookings](order-tour.md) — administrative booking lifecycle, paid
   status and private booking documents.
 - [Payments](payments.md) — hosted Raiffeisen checkout, signed webhooks and

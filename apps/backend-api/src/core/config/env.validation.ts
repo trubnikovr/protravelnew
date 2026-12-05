@@ -76,6 +76,11 @@ export const envValidationSchema = Joi.object({
     .max(60_000)
     .default(15_000),
   FLIGHT_PROVIDER: Joi.string().valid('mock', 'ttbooking').default('mock'),
+  TTBOOKING_CUSTOMER_NAME: Joi.string().trim().max(160).allow('').default(''),
+  TTBOOKING_CUSTOMER_EMAIL: Joi.string().email().allow('').default(''),
+  TTBOOKING_CUSTOMER_COUNTRY_CODE: Joi.string().pattern(/^\d{1,3}$/).allow('').default(''),
+  TTBOOKING_CUSTOMER_AREA_CODE: Joi.string().pattern(/^\d{1,6}$/).allow('').default(''),
+  TTBOOKING_CUSTOMER_PHONE_NUMBER: Joi.string().pattern(/^\d{1,15}$/).allow('').default(''),
   TTBOOKING_BASE_URL: Joi.string().uri().allow('').default(''),
   TTBOOKING_FARE_RULES_URL: Joi.string().uri().allow('').default(''),
   TTBOOKING_AGENCY_ID: Joi.string().allow('').default(''),

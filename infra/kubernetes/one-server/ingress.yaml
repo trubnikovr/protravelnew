@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: protravel
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [api.protravel.example, admin.protravel.example]
+      secretName: protravel-public-tls
+  rules:
+    - host: api.protravel.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: protravel-backend
+                port:
+                  number: 3000
+    - host: admin.protravel.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: protravel-dashboard
+                port:
+                  number: 8080

@@ -11,3 +11,4 @@ export * from '@modules/content/infrastructure/persistence/news.schema';
 export * from '@modules/content/infrastructure/persistence/system-message.schema';
 export * from '@modules/content/infrastructure/persistence/travel-fact.schema';
 export * from '@modules/payments/infrastructure/persistence/payment.schema';
+export * from '@modules/app-settings/infrastructure/app-settings.schema';

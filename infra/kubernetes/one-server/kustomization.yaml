@@ -1,0 +1,79 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: protravel-prod
+resources:
+  - base
+  - postgres.yaml
+  - ingress.yaml
+configMapGenerator:
+  - name: protravel-domains
+    envs:
+      - domains.env
+generatorOptions:
+  disableNameSuffixHash: true
+replacements:
+  - source:
+      kind: ConfigMap
+      name: protravel-domains
+      fieldPath: data.API_DOMAIN
+    targets:
+      - select:
+          kind: Ingress
+          name: protravel
+        fieldPaths:
+          - spec.rules.0.host
+          - spec.tls.0.hosts.0
+      - select:
+          kind: ConfigMap
+          name: protravel-backend-config
+        fieldPaths:
+          - data.PUBLIC_API_URL
+        options:
+          delimiter: /
+          index: 2
+      - select:
+          kind: ConfigMap
+          name: protravel-dashboard-runtime
+        fieldPaths:
+          - data.config\.js
+        options:
+          delimiter: "'"
+          index: 3
+  - source:
+      kind: ConfigMap
+      name: protravel-domains
+      fieldPath: data.ADMIN_DOMAIN
+    targets:
+      - select:
+          kind: Ingress
+          name: protravel
+        fieldPaths:
+          - spec.rules.1.host
+          - spec.tls.0.hosts.1
+      - select:
+          kind: ConfigMap
+          name: protravel-backend-config
+        fieldPaths:
+          - data.CORS_ORIGINS
+        options:
+          delimiter: /
+          index: 2
+images:
+  - name: protravel/backend-api
+    newName: ghcr.io/trubnikovr/protravelnew-backend
+    newTag: replace-with-git-sha
+  - name: protravel/backend-migrator
+    newName: ghcr.io/trubnikovr/protravelnew-migrator
+    newTag: replace-with-git-sha
+  - name: protravel/admin-dashboard
+    newName: ghcr.io/trubnikovr/protravelnew-dashboard
+    newTag: replace-with-git-sha
+patches:
+  - path: remove-02.yaml
+  - path: remove-03.yaml
+  - path: remove-04.yaml
+  - path: backend.yaml
+  - path: dashboard.yaml
+  - path: config.yaml
+  - path: dashboard-config.yaml
+  - path: storage.yaml

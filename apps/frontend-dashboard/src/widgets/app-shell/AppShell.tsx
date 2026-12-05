@@ -12,6 +12,7 @@ import {
   Moon,
   Newspaper,
   Search,
+  Settings,
   Sun,
   Map,
   Plane,
@@ -52,6 +53,7 @@ export function AppShell() {
             {[
               { to: "/", label: t("overview"), icon: LayoutDashboard },
               { to: "/tours", label: t("tours"), icon: Map },
+              ...(admin.role === "super_admin" ? [{ to: "/settings", label: t("settingsTitle"), icon: Settings }] : []),
               {
                 to: "/featured-flight-locations",
                 label: t("featuredFlightLocations"),

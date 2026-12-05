@@ -11,6 +11,7 @@ libraries.
 - [Localization](localization.md) — Russian-only administrative UI behavior.
 - [Deployment configuration](deployment.md) — local API URL and Kubernetes
   runtime configuration.
+- [Settings](settings.md) — application availability and TTBooking contact.
 - [Tour management](tours.md) — Russian content form, dates, pricing and images.
 - [Customer management](customers.md) — customer accounts, family members and
   encrypted documents.

@@ -68,7 +68,12 @@ clients should display it instead of concatenating the raw amount and currency.
 Contact details are loaded from the authenticated customer's profile. A valid
 email and international phone number are required before contacting TTBooking.
 The legacy `contact` request field is optional and ignored. The backend stores
-a contact snapshot on the order and sends `customer.phoneNumber` to TTBooking.
+a contact snapshot on the order. TTBooking `customer` uses the contact stored
+in admin settings. Before the first save, the `TTBOOKING_CUSTOMER_*` environment
+values are used as defaults. Name, email and all three phone parts must be set
+before a TTBooking booking; the phone parts contain digits only.
+The first passenger's phone remains the profile phone; the configured provider
+contact does not replace the order's stored contact.
 
 `book` loads selected traveler documents through the public
 `CustomerTravelersService` application API. Decrypted document numbers exist only in

@@ -6,6 +6,20 @@ export type AdminLanguage = (typeof supportedLanguages)[number];
 const storageKey = "protravel.admin.language";
 
 const ru = {
+  settingsTitle: "Настройки",
+  settingsApplication: "Мобильное приложение",
+  settingsMobileEnabled: "Приложение включено",
+  settingsMobileHint: "Отключение приложения будет доступно после согласования режима работы.",
+  settingsTtbooking: "Контакт агентства для TTBooking",
+  settingsTtbookingHint: "Эти данные передаются в поле customer при бронировании авиабилета.",
+  settingsCustomerName: "Имя",
+  settingsCustomerEmail: "Электронная почта",
+  settingsCountryCode: "Код страны",
+  settingsAreaCode: "Код оператора или города",
+  settingsPhoneNumber: "Номер телефона",
+  settingsLoadError: "Не удалось загрузить настройки.",
+  settingsSaveError: "Не удалось сохранить настройки. Проверьте заполненные поля.",
+  settingsSaved: "Настройки сохранены.",
   customer: "Клиент",
   customerList: "Список клиентов",
   addCustomer: "Добавить клиента",
@@ -334,6 +348,7 @@ const ru = {
 type TranslationKey = keyof typeof ru;
 
 const uz: Record<TranslationKey, string> = {
+  ...ru,
   travelFacts: "Sayohat faktlari",
   travelFactsSubtitle: "Qidiruv kutish ekrani uchun mamlakatlar va aeroportlar haqidagi faktlar.",
   addTravelFact: "Fakt qo‘shish",
@@ -657,6 +672,7 @@ const uz: Record<TranslationKey, string> = {
 };
 
 const en: Record<TranslationKey, string> = {
+  ...ru,
   travelFacts: "Travel facts",
   travelFactsSubtitle: "Country and airport facts for the search waiting screen.",
   addTravelFact: "Add fact",

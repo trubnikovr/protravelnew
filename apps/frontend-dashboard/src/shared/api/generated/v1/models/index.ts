@@ -15,6 +15,8 @@ export * from './AdminNewsList200Response';
 export * from './AdminProfileMe200Response';
 export * from './AdminResponseDto';
 export * from './AdminSessionsRevokedResponseDto';
+export * from './AdminSettingsDto';
+export * from './AdminSettingsGet200Response';
 export * from './AdminSystemMessagesCreate201Response';
 export * from './AdminSystemMessagesList200Response';
 export * from './AdminTourBookingsCreate201Response';

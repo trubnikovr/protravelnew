@@ -3453,6 +3453,122 @@
           "admin/travel-facts"
         ]
       }
+    },
+    "/api/v1/admin/settings": {
+      "get": {
+        "operationId": "AdminSettings_get",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Response language. Defaults to ru.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "uz",
+                "en"
+              ],
+              "default": "ru"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminSettingsDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin/settings"
+        ]
+      },
+      "put": {
+        "operationId": "AdminSettings_save",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Response language. Defaults to ru.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "uz",
+                "en"
+              ],
+              "default": "ru"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminSettingsDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin/settings"
+        ]
+      }
     }
   },
   "info": {
@@ -5879,6 +5995,37 @@
             "default": false
           }
         }
+      },
+      "AdminSettingsDto": {
+        "type": "object",
+        "properties": {
+          "mobileEnabled": {
+            "type": "boolean"
+          },
+          "ttbookingCustomerName": {
+            "type": "string"
+          },
+          "ttbookingCustomerEmail": {
+            "type": "string"
+          },
+          "ttbookingCustomerCountryCode": {
+            "type": "string"
+          },
+          "ttbookingCustomerAreaCode": {
+            "type": "string"
+          },
+          "ttbookingCustomerPhoneNumber": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mobileEnabled",
+          "ttbookingCustomerName",
+          "ttbookingCustomerEmail",
+          "ttbookingCustomerCountryCode",
+          "ttbookingCustomerAreaCode",
+          "ttbookingCustomerPhoneNumber"
+        ]
       }
     }
   }

@@ -7,6 +7,7 @@ export * from './AdminFeaturedFlightLocationsApi';
 export * from './AdminFilesApi';
 export * from './AdminNewsApi';
 export * from './AdminProfileApi';
+export * from './AdminSettingsApi';
 export * from './AdminSystemMessagesApi';
 export * from './AdminTourBookingsApi';
 export * from './AdminToursApi';

@@ -20,6 +20,9 @@ data:
   DEFAULT_LOCALE: ru
   DEFAULT_CURRENCY: RUB
   APP_TIME_ZONE: Asia/Tashkent
+  SMS_PROVIDER: smspilot
+  SMSPILOT_FROM: ""
+  SMSPILOT_TIMEOUT_MS: "15000"
   PAYMENT_PROVIDER: mock
   PAYMENT_RETURN_URL: protravel://payments/result
   FLIGHT_PROVIDER: ttbooking

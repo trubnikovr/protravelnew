@@ -1,21 +1,19 @@
+# Example only: Argo CD cannot render the overlay until domains.env is supplied
+# to its manifest generator outside Git. Do not apply before configuring that.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: protravel-production
+  name: protravel-server
   namespace: argocd
 spec:
   project: default
   source:
-    repoURL: https://replace-with-your-git-repository.example/protravel.git
+    repoURL: https://github.com/trubnikovr/protravelnew.git
     targetRevision: main
-    path: infra/kubernetes/overlays/production
+    path: infra/kubernetes/one-server
   destination:
     server: https://kubernetes.default.svc
     namespace: protravel-prod
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
     syncOptions:
-      - CreateNamespace=true
       - ServerSideApply=true

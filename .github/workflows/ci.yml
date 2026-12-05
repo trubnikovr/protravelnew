@@ -1,0 +1,27 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run backend:typecheck
+      - run: npm run backend:lint
+      - run: npm run dashboard:typecheck
+      - run: npm run dashboard:lint
+      - run: npm run backend:build
+      - run: npm run dashboard:build
+      - name: Render Kubernetes manifests
+        run: |
+          cp infra/kubernetes/one-server/domains.env.example infra/kubernetes/one-server/domains.env
+          kubectl kustomize infra/kubernetes/one-server > /tmp/protravel-server.yaml

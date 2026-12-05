@@ -34,6 +34,7 @@ const messages: Record<SupportedLocale, Record<string, string>> = {
     OFFER_EXPIRED: 'Срок действия предложения истёк. Повторите поиск и выберите рейс заново.',
     PRICE_CHANGED: 'Цена рейса изменилась. Повторите поиск и выберите актуальное предложение.',
     FLIGHT_BOOKING_FAILED: 'Не удалось создать бронирование авиабилета',
+    TTBOOKING_CUSTOMER_NOT_CONFIGURED: 'Бронирование временно недоступно. Обратитесь в поддержку.',
     FLIGHT_CONTACT_EMAIL_REQUIRED: 'Укажите действующую электронную почту в профиле',
     FLIGHT_CONTACT_PHONE_REQUIRED: 'Укажите действующий номер телефона в профиле',
     FLIGHT_BOOKING_PHONE_MUST_DIFFER: 'Авиакомпания требует разные номера телефона покупателя и пассажира. Обратитесь в поддержку для оформления.',

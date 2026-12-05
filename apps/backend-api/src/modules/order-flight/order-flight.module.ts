@@ -18,6 +18,7 @@ import { DrizzleFlightOrderRepository } from './infrastructure/persistence/drizz
 import { TtbookingFlightBookingProvider } from './infrastructure/providers/ttbooking-flight-booking.provider';
 import { MockFlightBookingProvider } from './infrastructure/providers/mock-flight-booking.provider';
 import { TtbookingErrorMapper } from '@app/integrations/ttbooking/ttbooking-error.mapper';
+import { AppSettingsModule } from '@modules/app-settings';
 
 const useCases = [
   CreateFlightOrderUseCase,
@@ -31,7 +32,7 @@ const useCases = [
   ListFlightOrdersUseCase,
 ];
 @Module({
-  imports: [FlightsOrderBridgeModule, CustomerTravelersModule, CustomersModule],
+  imports: [FlightsOrderBridgeModule, CustomerTravelersModule, CustomersModule, AppSettingsModule],
   providers: [
     ...useCases,
     DrizzleFlightOrderRepository,

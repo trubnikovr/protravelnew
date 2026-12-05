@@ -1,0 +1,9 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: protravel-dashboard
+spec:
+  replicas: 1
+  template:
+    spec:
+      topologySpreadConstraints: null

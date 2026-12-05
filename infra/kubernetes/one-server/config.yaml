@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: protravel-backend-config
+data:
+  CORS_ORIGINS: https://admin.protravel.example
+  PUBLIC_API_URL: https://api.protravel.example
+  TTBOOKING_BASE_URL: https://replace-with-ttbooking-endpoint.example
+  TTBOOKING_FARE_RULES_URL: https://replace-with-ttbooking-rules.example
+  DATABASE_HOST: protravel-postgres-rw
+  SMS_PROVIDER: smspilot
+  SMSPILOT_FROM: ""
+  SMSPILOT_TIMEOUT_MS: "15000"
+  OTEL_ENABLED: "false"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://127.0.0.1:4318
+  GRAFANA_HEALTH_URL: ""
+  OTEL_COLLECTOR_HEALTH_URL: ""
+  TEMPO_HEALTH_URL: ""
+  LOKI_HEALTH_URL: ""
+  PROMETHEUS_HEALTH_URL: ""

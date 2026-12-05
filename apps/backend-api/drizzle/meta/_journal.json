@@ -246,6 +246,13 @@
       "when": 1794212042995,
       "tag": "0034_fast_tomas",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795092684388,
+      "tag": "0035_daffy_invaders",
+      "breakpoints": true
     }
   ]
 }

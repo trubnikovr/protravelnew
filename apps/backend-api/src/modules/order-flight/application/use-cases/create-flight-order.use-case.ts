@@ -28,6 +28,7 @@ import type {
 } from '../../domain/flight-order.types';
 import { FlightOrderEventMapper } from '../mappers/flight-order-event.mapper';
 import { AppLogger } from '@core/logging/app-logger';
+import { AppSettingsService } from '@modules/app-settings';
 import {
   FLIGHT_OFFER_READER,
   type FlightOfferReaderPort,
@@ -57,6 +58,7 @@ export class CreateFlightOrderUseCase {
     private readonly travelersService: CustomerTravelersService,
     private readonly customerProfiles: GetCustomerForFlightBookingUseCase,
     private readonly logger: AppLogger,
+    private readonly settings: AppSettingsService,
   ) {
     this.logger.setContext(CreateFlightOrderUseCase.name);
   }
@@ -75,6 +77,7 @@ export class CreateFlightOrderUseCase {
     const contact = await this.step('validate_contact', () => this.profileContact(input.customerId));
     const order = this.createOrder(input, offer, contact);
     const orderId = order.id.toString();
+    await this.settings.checkFlightBookingConfiguration();
     this.logger.info({ orderId, offerId: input.offerId, provider: order.provider }, 'Flight order prepared in memory');
     await this.step('reserve_attempt', () => this.reserveAttempt(input), orderId);
     // FLIGHT_PROVIDER=ttbooking: ../../infrastructure/providers/ttbooking-flight-booking.provider.ts

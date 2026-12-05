@@ -16,17 +16,17 @@ backend --OTLP--> collector --metrics--> Prometheus --\
 Create the Grafana credentials without committing them:
 
 ```bash
-cp infra/kubernetes/observability/secrets.env.example \
-  infra/kubernetes/observability/secrets.env
+cp infra/kubernetes/multi-node/observability/secrets.env.example \
+  infra/kubernetes/multi-node/observability/secrets.env
 kubectl create namespace observability --dry-run=client -o yaml | kubectl apply -f -
 kubectl -n observability create secret generic observability-secrets \
-  --from-env-file=infra/kubernetes/observability/secrets.env
+  --from-env-file=infra/kubernetes/multi-node/observability/secrets.env
 ```
 
 Render, inspect and deploy:
 
 ```bash
-kubectl kustomize infra/kubernetes/observability > /tmp/protravel-observability.yaml
+kubectl kustomize infra/kubernetes/multi-node/observability > /tmp/protravel-observability.yaml
 kubectl apply --server-side --dry-run=server -f /tmp/protravel-observability.yaml
 kubectl apply --server-side -f /tmp/protravel-observability.yaml
 kubectl -n observability wait --for=condition=Available \

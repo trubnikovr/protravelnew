@@ -20,6 +20,7 @@ import { NewsScreen } from "@/screens/news/ui/NewsScreen";
 import { SystemMessagesScreen } from "@/screens/system-messages/ui/SystemMessagesScreen";
 import { FeaturedFlightLocationsScreen } from "@/screens/featured-flight-locations/ui/FeaturedFlightLocationsScreen";
 import { TravelFactsScreen } from "@/screens/travel-facts/ui/TravelFactsScreen";
+import { SettingsScreen } from "@/screens/settings/ui/SettingsScreen";
 import { AppShell } from "@/widgets/app-shell/AppShell";
 
 interface RouterContext {
@@ -197,6 +198,16 @@ const featuredFlightLocationsRoute = createRoute({
   component: FeaturedFlightLocationsScreen,
 });
 
+const settingsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/settings",
+  beforeLoad: async ({ context }) => {
+    const admin = await context.queryClient.ensureQueryData(currentAdminQueryOptions());
+    if (admin.role !== "super_admin") throw redirect({ to: "/" });
+  },
+  component: SettingsScreen,
+});
+
 const routeTree = rootRoute.addChildren([
   loginRoute,
   authenticatedRoute.addChildren([
@@ -211,6 +222,7 @@ const routeTree = rootRoute.addChildren([
     systemMessagesRoute,
     travelFactsRoute,
     featuredFlightLocationsRoute,
+    settingsRoute,
   ]),
 ]);
 

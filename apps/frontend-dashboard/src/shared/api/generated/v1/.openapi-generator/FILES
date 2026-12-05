@@ -6,6 +6,7 @@ apis/AdminFeaturedFlightLocationsApi.ts
 apis/AdminFilesApi.ts
 apis/AdminNewsApi.ts
 apis/AdminProfileApi.ts
+apis/AdminSettingsApi.ts
 apis/AdminSystemMessagesApi.ts
 apis/AdminTourBookingsApi.ts
 apis/AdminToursApi.ts
@@ -34,6 +35,9 @@ docs/AdminProfileApi.md
 docs/AdminProfileMe200Response.md
 docs/AdminResponseDto.md
 docs/AdminSessionsRevokedResponseDto.md
+docs/AdminSettingsApi.md
+docs/AdminSettingsDto.md
+docs/AdminSettingsGet200Response.md
 docs/AdminSystemMessagesApi.md
 docs/AdminSystemMessagesCreate201Response.md
 docs/AdminSystemMessagesList200Response.md
@@ -117,6 +121,8 @@ models/AdminNewsList200Response.ts
 models/AdminProfileMe200Response.ts
 models/AdminResponseDto.ts
 models/AdminSessionsRevokedResponseDto.ts
+models/AdminSettingsDto.ts
+models/AdminSettingsGet200Response.ts
 models/AdminSystemMessagesCreate201Response.ts
 models/AdminSystemMessagesList200Response.ts
 models/AdminTourBookingsCreate201Response.ts

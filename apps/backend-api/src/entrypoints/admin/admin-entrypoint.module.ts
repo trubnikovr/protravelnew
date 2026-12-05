@@ -24,6 +24,8 @@ import { AdminNewsController } from './news/admin-news.controller';
 import { ReferenceModule } from '@core/submodules/reference';
 import { AdminFeaturedFlightLocationsController } from './reference/admin-featured-flight-locations.controller';
 import { AdminTravelFactsController } from './travel-facts/admin-travel-facts.controller';
+import { AppSettingsModule } from '@modules/app-settings';
+import { AdminSettingsController } from './settings/admin-settings.controller';
 
 @Module({
   imports: [
@@ -37,6 +39,7 @@ import { AdminTravelFactsController } from './travel-facts/admin-travel-facts.co
     ReferenceModule,
     PassportModule,
     JwtModule.register({}),
+    AppSettingsModule,
   ],
   controllers: [
     AdminAuthController,
@@ -50,6 +53,7 @@ import { AdminTravelFactsController } from './travel-facts/admin-travel-facts.co
     AdminNewsController,
     AdminFeaturedFlightLocationsController,
     AdminTravelFactsController,
+    AdminSettingsController,
   ],
   providers: [
     AdminAuthService,

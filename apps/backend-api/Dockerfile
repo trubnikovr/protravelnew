@@ -16,6 +16,7 @@ FROM dependencies AS migrator
 ENV NODE_ENV=production
 COPY tsconfig.base.json ./
 COPY apps/backend-api apps/backend-api
+USER node
 CMD ["npm", "run", "backend:db:migrate"]
 
 FROM node:24-bookworm-slim AS runtime
