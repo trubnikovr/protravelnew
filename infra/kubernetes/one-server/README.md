@@ -92,3 +92,15 @@ dashboard, validates the migration journal and renders this overlay. Image
 publishing does not deploy to the cluster: the operator-run release script is
 not yet connected to a remote CD workflow. A successful CI run does not mean that
 backups, payment configuration or a production rollout have been verified.
+
+## GitHub Actions deployment
+
+The manual `Deploy server` workflow verifies that the selected SHA is on `main`
+and passed push CI, builds and publishes the three SHA-tagged images, then calls
+`/usr/local/sbin/caravantur-deploy` over a dedicated restricted SSH key. The
+server receiver rechecks main membership and successful CI before running the
+migration-first `release.py` procedure. Configure `DEPLOY_HOST`, `DEPLOY_USER`,
+`DEPLOY_PORT`, `DEPLOY_KNOWN_HOSTS` variables and `DEPLOY_SSH_PRIVATE_KEY`
+secret in GitHub Actions. The private SSH key must have a forced command on the
+server and must not grant shell access. DNS, production config, Kubernetes
+secrets, registry access and verified backups are prerequisites for release.
