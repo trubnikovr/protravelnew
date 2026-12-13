@@ -28,6 +28,9 @@ import { AppSettingsModule } from '@modules/app-settings';
 import { AdminSettingsController } from './settings/admin-settings.controller';
 import { TtbookingIntegrationModule } from '@app/integrations/ttbooking/ttbooking-integration.module';
 import { AdminTtbookingExchangesController } from './ttbooking-exchanges/admin-ttbooking-exchanges.controller';
+import { AdminOrdersController } from './orders/admin-orders.controller';
+import { OrderReviewService } from '@modules/order-review/order-review.service';
+import { HealthScoreModule } from '@core/health/health-score.module';
 
 @Module({
   imports: [
@@ -43,6 +46,7 @@ import { AdminTtbookingExchangesController } from './ttbooking-exchanges/admin-t
     JwtModule.register({}),
     AppSettingsModule,
     TtbookingIntegrationModule,
+    HealthScoreModule,
   ],
   controllers: [
     AdminAuthController,
@@ -58,12 +62,14 @@ import { AdminTtbookingExchangesController } from './ttbooking-exchanges/admin-t
     AdminTravelFactsController,
     AdminSettingsController,
     AdminTtbookingExchangesController,
+    AdminOrdersController,
   ],
   providers: [
     AdminAuthService,
     AdminJwtStrategy,
     AdminJwtAuthGuard,
     PermissionsGuard,
+    OrderReviewService,
   ],
 })
 export class DashboardEntrypointModule {}

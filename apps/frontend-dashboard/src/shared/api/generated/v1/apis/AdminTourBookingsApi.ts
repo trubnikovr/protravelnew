@@ -76,6 +76,7 @@ export interface AdminTourBookingsListRequest {
     limit?: number;
     sortBy?: string;
     sortDirection?: AdminTourBookingsListSortDirectionEnum;
+    onlyNew?: boolean;
     search?: string;
     status?: AdminTourBookingsListStatusEnum;
     acceptLanguage?: AdminTourBookingsListAcceptLanguageEnum;
@@ -208,6 +209,7 @@ export interface AdminTourBookingsApiInterface {
      * @param {number} [limit] 
      * @param {string} [sortBy] 
      * @param {'asc' | 'desc'} [sortDirection] 
+     * @param {boolean} [onlyNew] Only bookings not yet viewed by an administrator
      * @param {string} [search] 
      * @param {'pending' | 'confirmed' | 'awaiting_payment' | 'paid' | 'completed' | 'cancelled'} [status] 
      * @param {'ru' | 'uz' | 'en'} [acceptLanguage] Response language. Defaults to ru.
@@ -615,6 +617,10 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
 
         if (requestParameters['sortDirection'] != null) {
             queryParameters['sortDirection'] = requestParameters['sortDirection'];
+        }
+
+        if (requestParameters['onlyNew'] != null) {
+            queryParameters['onlyNew'] = requestParameters['onlyNew'];
         }
 
         if (requestParameters['search'] != null) {

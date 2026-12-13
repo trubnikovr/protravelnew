@@ -16,6 +16,8 @@ import { CustomerDetailScreen } from "@/screens/customers/ui/CustomerDetailScree
 import { CustomerDocumentsScreen } from "@/screens/customers/ui/CustomerDocumentsScreen";
 import { TourBookingsScreen } from "@/screens/tour-bookings/ui/TourBookingsScreen";
 import { TourBookingDetailScreen } from "@/screens/tour-bookings/ui/TourBookingDetailScreen";
+import { FlightOrdersScreen } from "@/screens/flight-orders/ui/FlightOrdersScreen";
+import { TransactionsScreen } from "@/screens/transactions/ui/TransactionsScreen";
 import { NewsScreen } from "@/screens/news/ui/NewsScreen";
 import { SystemMessagesScreen } from "@/screens/system-messages/ui/SystemMessagesScreen";
 import { FeaturedFlightLocationsScreen } from "@/screens/featured-flight-locations/ui/FeaturedFlightLocationsScreen";
@@ -130,6 +132,7 @@ const tourBookingsRoute = createRoute({
   path: "/tour-bookings",
   validateSearch: (search: Record<string, unknown>) => ({
     page: Number(search.page) > 0 ? Number(search.page) : 1,
+    onlyNew: search.onlyNew === true || search.onlyNew === "true" ? true : undefined,
     search: typeof search.search === "string" ? search.search : undefined,
     status: [
       "pending",
@@ -149,6 +152,25 @@ const tourBookingsRoute = createRoute({
       : undefined,
   }),
   component: TourBookingsScreen,
+});
+
+const flightOrdersRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/flight-orders",
+  beforeLoad: async ({ context }) => {
+    const admin = await context.queryClient.ensureQueryData(currentAdminQueryOptions());
+    if (!admin.permissions.includes("orders.read")) throw redirect({ to: "/" });
+  },
+  component: FlightOrdersScreen,
+});
+const transactionsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/transactions",
+  beforeLoad: async ({ context }) => {
+    const admin = await context.queryClient.ensureQueryData(currentAdminQueryOptions());
+    if (!admin.permissions.includes("orders.read")) throw redirect({ to: "/" });
+  },
+  component: TransactionsScreen,
 });
 
 const tourBookingDetailRoute = createRoute({
@@ -225,6 +247,8 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     toursRoute,
     tourBookingsRoute,
+    flightOrdersRoute,
+    transactionsRoute,
     tourBookingDetailRoute,
     customersRoute,
     customerDocumentsRoute,

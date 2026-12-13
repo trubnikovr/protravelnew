@@ -78,6 +78,17 @@ exposes only ownership, amount, status and expiry. Mobile opens the provider
 URL in a system in-app browser and treats the signed backend webhook, not the
 deep-link return, as the source of truth. `payment.succeeded.v1` updates the
 owning product without direct runtime imports between domains.
+Payment success and its pending delivery are stored atomically in PostgreSQL;
+the worker retries order updates. Uncertain ticket issuance remains a manual
+reconciliation case to avoid an unsafe repeat at the provider.
+
+The dashboard groups tour and flight orders under Orders. A shared server-side
+review marker records whether any administrator has opened an order; it is
+independent of booking and payment states and is available through the dashboard
+v1 API. Each order domain remains responsible for its own lifecycle.
+The dashboard overview reads today's order counts and successful payment totals
+from the backend, with day boundaries defined by `APP_TIME_ZONE`; its health
+card uses the current backend health-score calculation.
 
 Документация принадлежит приложению, которое отвечает за описанную область.
 Кросс-приложенческие решения остаются в корневой `docs`.

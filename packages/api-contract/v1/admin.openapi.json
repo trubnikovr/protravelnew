@@ -1981,6 +1981,15 @@
             }
           },
           {
+            "name": "onlyNew",
+            "required": false,
+            "in": "query",
+            "description": "Only bookings not yet viewed by an administrator",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "search",
             "required": false,
             "in": "query",

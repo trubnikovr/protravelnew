@@ -8,5 +8,5 @@ export type ProfileStackParamList = {
   TravelerDetails: {travelerId: string; documentId?: string};
   Bookings: undefined;
   FlightBookings: undefined;
-  FlightBookingDetails: {orderId: string};
+  FlightBookingDetails: {orderId: string; afterBooking?: boolean};
 };

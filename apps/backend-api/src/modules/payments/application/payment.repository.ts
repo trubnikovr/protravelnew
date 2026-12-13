@@ -5,6 +5,7 @@ export const PAYMENT_REPOSITORY = Symbol('PAYMENT_REPOSITORY');
 
 export interface PaymentRepository {
   save(payment: Payment): Promise<void>;
+  saveSucceeded(payment: Payment, webhook?: { provider: string; eventKey: string; payload: Record<string, unknown> }): Promise<void>;
   findById(customerId: string, paymentId: string): Promise<Payment | null>;
   findByIdempotencyKey(
     customerId: string,

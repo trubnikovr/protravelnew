@@ -56,9 +56,11 @@ X-Api-Signature-SHA256: <HMAC-SHA256>
 ```
 
 The signature is verified before processing. Provider `publicId`, order ID
-and exact minor-unit amount must match the stored payment. Webhooks are audited
-in `payment_webhooks`; a completed event is recorded only after the payment
-and order-side effect finish, so a non-200 response remains retryable.
+and exact minor-unit amount must match the stored payment. A successful payment,
+its webhook record and an outbox record are persisted in one database transaction.
+Repeated notifications do not create additional success events. A background
+worker retries pending order updates and coordinates competing workers in
+PostgreSQL; failures remain visible as pending outbox records.
 
 Successful processing publishes and awaits `payment.succeeded.v1`. The bridge
 moves `tour_booking` from `awaiting_payment` to `paid`, or `flight_order` from
@@ -74,6 +76,14 @@ an external bank. Migration `0023_nebulous_patch.sql` adds `payments`,
 `payment_webhooks`, payment enums and order statuses. Refund statuses are
 reserved; refund commands and dashboard controls are not implemented yet.
 
-The current event transport is awaited but in-process. A transactional outbox
-is still required before production to close the process-crash gap between
-payment persistence and downstream fulfillment.
+Successful payment processing uses a durable outbox. For flights, the order
+is marked paid before ticket issuance. An issuance that is `issuing` or
+`failed` is not automatically repeated after an uncertain provider result:
+staff must reconcile it with TTBooking. Existing successful payments created
+before the outbox migration are not replayed automatically; their processing
+state needs manual review. Provider reconciliation and operational alerting
+are still needed before accepting live payments.
+
+Dashboard `GET /api/v1/dashboard/orders/transactions` requires `orders.read` and
+returns paginated payments and order-processing state without payment URLs or
+raw webhook payloads. It is a payment history, not a bank reconciliation ledger.

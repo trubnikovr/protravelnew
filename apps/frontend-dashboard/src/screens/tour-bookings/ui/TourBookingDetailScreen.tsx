@@ -8,7 +8,7 @@ import {
   Upload,
   Users,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   changeTourBookingStatus,
@@ -24,6 +24,7 @@ import type { TourBookingTravelerResponseDto } from "@/shared/api/generated/v1/m
 import type { TourBookingResponseDtoStatusEnum } from "@/shared/api/generated/v1/models";
 import { Button } from "@/shared/ui/Button";
 import { Select } from "@/shared/ui/Select";
+import { orderCountsKey, viewOrder } from "@/features/orders/api/orders.api";
 
 const transitions: Record<
   TourBookingResponseDtoStatusEnum,
@@ -47,9 +48,19 @@ export function TourBookingDetailScreen() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
+  const [reviewError, setReviewError] = useState(false);
   const [editingTraveler, setEditingTraveler] = useState<TourBookingTravelerResponseDto | null | undefined>(undefined);
   const [documentsTraveler, setDocumentsTraveler] = useState<TourBookingTravelerResponseDto | null>(null);
   const booking = useQuery(tourBookingQueryOptions(bookingId));
+  const loadedBookingId = booking.data?.id;
+  useEffect(() => {
+    if (!loadedBookingId) return;
+    void viewOrder("tour", bookingId).then(() => {
+      setReviewError(false);
+      void queryClient.invalidateQueries({ queryKey: orderCountsKey });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "new-tour-orders"] });
+    }).catch(() => setReviewError(true));
+  }, [loadedBookingId, bookingId, queryClient]);
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: ["admin", "tour-bookings"] });
   const statusMutation = useMutation({
@@ -100,7 +111,7 @@ export function TourBookingDetailScreen() {
       <Button asChild variant="ghost" className="mb-5 -ml-3">
         <Link
           to="/tour-bookings"
-          search={{ page: 1, search: undefined, status: undefined }}
+          search={{ page: 1, search: undefined, status: undefined, onlyNew: undefined }}
         >
           <ArrowLeft className="size-4" /> {t("backBookings")}
         </Link>
@@ -142,6 +153,7 @@ export function TourBookingDetailScreen() {
           {errors.message}
         </p>
       )}
+      {reviewError && <p className="mt-5 rounded-lg border border-destructive/20 p-3 text-sm text-destructive">{t("orderReviewError")}</p>}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_1fr]">
         <section className="rounded-xl border bg-card p-5 shadow-sm">

@@ -1,5 +1,15 @@
 # Flight orders
 
+The dashboard exposes paginated flight orders at `GET /api/v1/dashboard/orders/flights`
+for administrators with `orders.read`. It returns booking and customer contact
+snapshots, ticket issuance state and provider-management availability without
+provider tokens or passport data. `onlyNew=true` filters orders not yet viewed
+by any administrator. `POST /api/v1/dashboard/orders/flights/:id/viewed`
+marks an order viewed for the whole team, independently of payment status.
+`GET /api/v1/dashboard/orders/today` returns today's flight and tour order
+counts and successful payment amounts, using `APP_TIME_ZONE` for day boundaries.
+`GET /api/v1/dashboard/orders/health` returns the current backend health score.
+
 TTBooking receives a date five years after booking when a domestic passport or
 birth certificate has no expiry. This provider-only fallback does not alter the
 saved document.
@@ -137,6 +147,10 @@ TTBooking enums and domain mappings shared by search and booking live in
 The order stores `ticketIssueStatus` and issued ticket numbers separately from
 payment status. A paid order without a booking token cannot be issued and needs
 TTBooking support to resolve the token.
+
+Payment-success outbox retries may resume a paid order whose ticket issuance
+has not started. An issuance in `issuing` or `failed` state is left for manual
+provider reconciliation rather than automatically issuing a second time.
 
 `order-flight` does not import the `flights` domain or its use cases. Its
 application layer depends on `FlightOfferReaderPort` and

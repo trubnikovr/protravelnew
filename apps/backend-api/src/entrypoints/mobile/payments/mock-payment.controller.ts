@@ -3,7 +3,6 @@ import {
   Get,
   Header,
   HttpCode,
-  NotFoundException,
   Param,
   ParseUUIDPipe,
   Post,

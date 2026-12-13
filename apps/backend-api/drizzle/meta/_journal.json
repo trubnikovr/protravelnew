@@ -295,6 +295,20 @@
       "when": 1796992462726,
       "tag": "0041_curvy_white_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797141486105,
+      "tag": "0042_quick_nicolaos",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797143345652,
+      "tag": "0043_absurd_psylocke",
+      "breakpoints": true
     }
   ]
 }

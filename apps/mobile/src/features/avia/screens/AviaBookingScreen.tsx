@@ -51,7 +51,7 @@ export function AviaBookingScreen({ navigation, route }: Props) {
     navigation.popToTop();
     navigation.getParent<BottomTabNavigationProp<MainTabParamList>>()?.navigate('Profile', {
       screen: 'FlightBookingDetails',
-      params: { orderId: booking.data.id },
+      params: { orderId: booking.data.id, afterBooking: true },
     });
   }, [booking.data, navigation]);
 

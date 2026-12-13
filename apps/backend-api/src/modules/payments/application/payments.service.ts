@@ -6,14 +6,12 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AppLogger } from '@core/logging/app-logger';
-import { DomainEventPublisher } from '@core/events/domain-event.publisher';
 import { CurrencyCode } from '@shared/domain/enums';
 import {
   DateTimeValueObject,
   MoneyValueObject,
 } from '@shared/domain/value-objects';
 import { Payment } from '../domain/payment';
-import { PaymentSucceededDomainEvent } from '../domain/payment.events';
 import { PaymentStatus, type PaymentMethod, type PaymentPayableType } from '../domain/payment.types';
 import {
   PAYMENT_PROVIDER,
@@ -40,7 +38,6 @@ export class PaymentsService {
     private readonly provider: PaymentProviderPort,
     @Inject(PAYMENT_SUBJECT_READER)
     private readonly subjects: PaymentSubjectReaderPort,
-    private readonly events: DomainEventPublisher,
     private readonly logger: AppLogger,
     private readonly config: ConfigService,
   ) {
@@ -165,8 +162,7 @@ export class PaymentsService {
       payment.paymentMethod ?? 'ACQUIRING',
       DateTimeValueObject.now(),
     );
-    await this.repository.save(payment);
-    await this.publishSucceeded(payment);
+    await this.repository.saveSucceeded(payment);
     return payment;
   }
 
@@ -215,24 +211,7 @@ export class PaymentsService {
       return;
     }
 
-    await Promise.all([
-      this.repository.save(payment),
-      this.recordWebhook(webhook.eventKey, webhook.raw),
-    ]);
-
-    try {
-      await this.publishSucceeded(payment);
-    } catch (error) {
-      this.logger.error(
-        {
-          err: error,
-          paymentId: payment.id.toString(),
-          eventKey: webhook.eventKey,
-        },
-        'Failed to publish payment success event',
-      );
-      //throw error;
-    }
+    await this.repository.saveSucceeded(payment, { provider: this.provider.name, eventKey: webhook.eventKey, payload: webhook.raw });
   }
 
   private async recordWebhook(
@@ -240,22 +219,6 @@ export class PaymentsService {
     raw: Record<string, unknown>,
   ): Promise<void> {
     await this.repository.recordWebhook(this.provider.name, eventKey, raw);
-  }
-
-  private async publishSucceeded(payment: Payment): Promise<void> {
-    await this.events.publishAsync(
-      new PaymentSucceededDomainEvent(payment.id.toString(), {
-        payableType: payment.payableType,
-        payableId: payment.payableId,
-        provider: this.provider.name,
-        providerPaymentId: payment.providerPaymentId!,
-        amount: {
-          amount: payment.amount.amount,
-          currency: CurrencyCode.RUB,
-        },
-        paidAt: payment.paidAt!.toISOString(),
-      }),
-    );
   }
 
   private expiration(subjectExpiresAt: string | null): Date {

@@ -7,6 +7,7 @@ export * from '@modules/order-flight/infrastructure/persistence/flight-order.sch
 export * from '@modules/flights/infrastructure/persistence/flight-offer.schema';
 export * from '@modules/flights/infrastructure/persistence/flight-share.schema';
 export * from '@modules/order-tour/infrastructure/persistence/tour-booking.schema';
+export * from '@modules/order-review/infrastructure/order-review.schema';
 export * from '@modules/content/infrastructure/persistence/news.schema';
 export * from '@modules/content/infrastructure/persistence/system-message.schema';
 export * from '@modules/content/infrastructure/persistence/travel-fact.schema';

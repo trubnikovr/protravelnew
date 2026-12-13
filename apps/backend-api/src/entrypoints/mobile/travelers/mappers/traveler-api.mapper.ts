@@ -18,7 +18,7 @@ export class TravelerApiMapper {
       email: traveler.email,
       createdAt: traveler.createdAt.toString(),
       updatedAt: traveler.updatedAt.toString(),
-      documents: traveler.documents.map(TravelerApiMapper.toDocumentResponse),
+      documents: traveler.documents.map(document => TravelerApiMapper.toDocumentResponse(document)),
     };
   }
 

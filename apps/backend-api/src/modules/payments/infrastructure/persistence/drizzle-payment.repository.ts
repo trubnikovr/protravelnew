@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, gt, inArray, desc } from 'drizzle-orm';
+import { and, eq, gt, inArray, desc, ne } from 'drizzle-orm';
 import { DRIZZLE_DB } from '@core/database/database.constants';
 import type { Database } from '@core/database/database.types';
 import type { PaymentRepository } from '../../application/payment.repository';
 import type { Payment } from '../../domain/payment';
 import { PaymentPersistenceMapper } from './payment-persistence.mapper';
 import { PaymentPayableType, PaymentStatus } from '../../domain/payment.types';
-import { paymentWebhooks, payments } from './payment.schema';
+import { paymentSuccessOutbox, paymentWebhooks, payments } from './payment.schema';
 
 type PaymentInsert = typeof payments.$inferInsert;
 
@@ -30,7 +30,21 @@ export class DrizzlePaymentRepository implements PaymentRepository {
           failureCode: values.failureCode,
           updatedAt: values.updatedAt,
         },
+        setWhere: ne(payments.status, PaymentStatus.SUCCEEDED),
       });
+  }
+
+  async saveSucceeded(payment: Payment, webhook?: { provider: string; eventKey: string; payload: Record<string, unknown> }): Promise<void> {
+    const values = this.toInsert(payment);
+    await this.database.transaction(async tx => {
+      const [current] = await tx.select({ status: payments.status }).from(payments).where(eq(payments.id, values.id)).for('update');
+      if (!current) throw new Error('Payment not found while recording success');
+      if (current.status !== PaymentStatus.SUCCEEDED) {
+        await tx.update(payments).set({ status: values.status, providerPaymentId: values.providerPaymentId, paymentMethod: values.paymentMethod, paidAt: values.paidAt, failureCode: null, updatedAt: values.updatedAt }).where(eq(payments.id, values.id));
+        await tx.insert(paymentSuccessOutbox).values({ paymentId: values.id }).onConflictDoNothing();
+      }
+      if (webhook) await tx.insert(paymentWebhooks).values({ ...webhook, processedAt: new Date() }).onConflictDoNothing();
+    });
   }
 
   findById(customerId: string, paymentId: string): Promise<Payment | null> {

@@ -49,13 +49,10 @@ export interface CreateFlightOrderInput {
 @Injectable()
 export class CreateFlightOrderUseCase {
   constructor(
-    @Inject(FLIGHT_ORDER_REPOSITORY)
-    private readonly orders: FlightOrderRepository,
-    @Inject(FLIGHT_OFFER_READER)
-    private readonly offers: FlightOfferReaderPort,
+    @Inject(FLIGHT_ORDER_REPOSITORY) private readonly orders: FlightOrderRepository,
+    @Inject(FLIGHT_OFFER_READER) private readonly offers: FlightOfferReaderPort,
     private readonly events: DomainEventPublisher,
-    @Inject(FLIGHT_BOOKING_PROVIDER)
-    private readonly provider: FlightBookingProviderPort,
+    @Inject(FLIGHT_BOOKING_PROVIDER) private readonly provider: FlightBookingProviderPort,
     private readonly travelersService: CustomerTravelersService,
     private readonly documentCipher: DocumentCipherService,
     private readonly customerProfiles: GetCustomerForFlightBookingUseCase,
@@ -79,28 +76,7 @@ export class CreateFlightOrderUseCase {
     const passengers = await this.step('validate_travelers', () => this.travelersService.getBookingSnapshots(input.customerId, input.travelers));
     validateFlightPassengerPhones(passengers);
     const contact = await this.step('validate_contact', () => this.profileContact(input.customerId));
-    const passengerSnapshots = passengers.map(passenger => {
-      const encrypted = this.documentCipher.encrypt(passenger.document.number);
-      return {
-        passengerType: passenger.passengerType,
-        firstName: passenger.firstName,
-        lastName: passenger.lastName,
-        middleName: passenger.middleName,
-        gender: passenger.gender,
-        birthDate: passenger.birthDate,
-        citizenshipCountryCode: passenger.citizenshipCountryCode,
-        documentType: passenger.document.type,
-        documentNumberEncrypted: encrypted.encrypted,
-        documentNumberIv: encrypted.iv,
-        documentNumberAuthTag: encrypted.authTag,
-        documentNumberLast4: encrypted.last4,
-        issuingCountryCode: passenger.document.issuingCountryCode,
-        issuedAt: passenger.document.issuedAt,
-        expiresAt: passenger.document.expiresAt,
-        firstNameLatin: passenger.document.firstNameLatin,
-        lastNameLatin: passenger.document.lastNameLatin,
-      };
-    });
+    const passengerSnapshots = passengers.map(passenger => this.passengerSnapshot(passenger));
     const order = this.createOrder(input, offer, contact, passengerSnapshots);
     const orderId = order.id.toString();
     this.logger.info({ orderId, offerId: input.offerId, provider: order.provider }, 'Flight order prepared in memory');
@@ -109,10 +85,29 @@ export class CreateFlightOrderUseCase {
     // Иначе: ../../infrastructure/providers/mock-flight-booking.provider.ts (выбор в order-flight.module.ts).
 
     const booking = await this.step('provider_booking', () => this.provider.book(order.offerSnapshot, passengers, order.contact), orderId);
+    return this.finishBooking(order, booking);
+  }
+
+  private async finishBooking(order: FlightOrder, booking: Awaited<ReturnType<FlightBookingProviderPort['book']>>): Promise<FlightOrder> {
     order.confirm(booking);
-    await this.step('save_order', () => this.orders.save(order), orderId);
+    await this.step('save_order', () => this.orders.save(order), order.id.toString());
     this.publishBooking(order);
     return order;
+  }
+
+  private passengerSnapshot(passenger: Awaited<ReturnType<CustomerTravelersService['getBookingSnapshots']>>[number]) {
+    const encrypted = this.documentCipher.encrypt(passenger.document.number);
+    return {
+      passengerType: passenger.passengerType, firstName: passenger.firstName,
+      lastName: passenger.lastName, middleName: passenger.middleName,
+      gender: passenger.gender, birthDate: passenger.birthDate,
+      citizenshipCountryCode: passenger.citizenshipCountryCode,
+      documentType: passenger.document.type, documentNumberEncrypted: encrypted.encrypted,
+      documentNumberIv: encrypted.iv, documentNumberAuthTag: encrypted.authTag,
+      documentNumberLast4: encrypted.last4, issuingCountryCode: passenger.document.issuingCountryCode,
+      issuedAt: passenger.document.issuedAt, expiresAt: passenger.document.expiresAt,
+      firstNameLatin: passenger.document.firstNameLatin, lastNameLatin: passenger.document.lastNameLatin,
+    };
   }
 
   private publishBooking(order: FlightOrder): void {
@@ -232,9 +227,7 @@ export class CreateFlightOrderUseCase {
   }
 
   private createOrder(
-    input: CreateFlightOrderInput,
-    offer: FlightOfferForOrderContract,
-    contact: FlightOrderContact,
+    input: CreateFlightOrderInput, offer: FlightOfferForOrderContract, contact: FlightOrderContact,
     passengerSnapshots: import('../../domain/flight-order.types').FlightOrderPassengerSnapshot[],
   ): FlightOrder {
     return FlightOrder.create({

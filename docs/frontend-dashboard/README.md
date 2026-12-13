@@ -11,12 +11,18 @@ libraries.
 - [Localization](localization.md) — Russian-only administrative UI behavior.
 - [Deployment configuration](deployment.md) — local API URL and Kubernetes
   runtime configuration.
+- Overview shows today's flight and tour order counts, successfully paid
+  amounts grouped by currency, and the current backend health score. The day
+  follows the backend `APP_TIME_ZONE`; figures require `orders.read`.
 - [Settings](settings.md) — application availability and TTBooking contact.
 - [Tour management](tours.md) — Russian content form, dates, pricing and images.
 - [Customer management](customers.md) — customer accounts, family members and
   encrypted documents.
 - [Tour booking management](tour-bookings.md) — booking creation, statuses,
   payments and private document uploads.
+- [Flight orders](flight-orders.md) — flight bookings and team-wide review state.
+- Transactions under Orders show payment history, provider IDs, statuses and
+  pending order processing; access requires `orders.read`.
 - [News management](news.md) — mobile news drafts, categories and publishing.
 - [System messages](system-messages.md) — operational mobile banners.
 - [Featured flight locations](featured-flight-locations.md) — ordered popular

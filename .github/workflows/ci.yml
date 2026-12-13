@@ -19,6 +19,9 @@ jobs:
       - run: npm run backend:lint
       - run: npm run dashboard:typecheck
       - run: npm run dashboard:lint
+      - run: npm run mobile:typecheck
+      - run: npm run mobile:lint
+      - run: npm run backend:db:check
       - run: npm run backend:build
       - run: npm run dashboard:build
       - name: Render Kubernetes manifests

@@ -39,7 +39,7 @@ export class UpdateFlightOrderPaymentStatusUseCase {
       this.invalid(error);
     }
     await this.orders.save(order);
-    if (!wasPaid) await this.events.publishAsync(new FlightPaidDomainEvent(id, { orderId: id }));
+    if (!wasPaid || order.ticketIssueStatus === 'not_issued') await this.events.publishAsync(new FlightPaidDomainEvent(id, { orderId: id }));
   }
 
   private async get(id: string) {

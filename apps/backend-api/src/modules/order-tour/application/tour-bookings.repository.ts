@@ -32,6 +32,7 @@ export interface TourBookingListFilter {
   page: number;
   limit: number;
   search?: string;
+  onlyNew?: boolean;
   status?: TourBookingStatus;
   customerId?: string;
   sortDirection: 'asc' | 'desc';

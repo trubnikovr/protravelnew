@@ -20,9 +20,11 @@ import { DataTable } from "@/shared/ui/DataTable";
 import { Input } from "@/shared/ui/Input";
 import { Pagination } from "@/shared/ui/Pagination";
 import { Select } from "@/shared/ui/Select";
+import { newTourIds } from "@/features/orders/api/orders.api";
 
 interface TourBookingsSearch {
   page?: number;
+  onlyNew?: boolean;
   search?: string;
   status?: TourBookingResponseDtoStatusEnum;
 }
@@ -37,11 +39,14 @@ export function TourBookingsScreen() {
     tourBookingsQueryOptions({
       page: search.page ?? 1,
       limit: 20,
+      onlyNew: search.onlyNew,
       search: search.search || undefined,
       status: search.status,
       sortDirection: "desc",
     })
   );
+  const bookingIds = bookings.data?.data.map(item => item.id) ?? [];
+  const newBookings = useQuery({ queryKey: ["admin", "new-tour-orders", bookingIds], queryFn: () => newTourIds(bookingIds), enabled: bookingIds.length > 0 });
   const createMutation = useMutation({
     mutationFn: (payload: CreateTourBookingRequestDto) =>
       createTourBooking(payload),
@@ -69,6 +74,7 @@ export function TourBookingsScreen() {
             >
               {row.original.bookingNumber}
             </Link>
+            {newBookings.data?.includes(row.original.id) && <span className="ml-2 rounded-full bg-primary/10 px-2 py-1 text-xs text-primary">{t("newOrder")}</span>}
             <p className="text-xs text-muted-foreground">
               {row.original.createdAt.toLocaleDateString(i18n.language)}
             </p>
@@ -122,13 +128,14 @@ export function TourBookingsScreen() {
         ),
       },
     ],
-    [i18n.language, t]
+    [i18n.language, t, newBookings.data]
   );
   const updateSearch = (patch: Partial<TourBookingsSearch>) =>
     void navigate({
       to: "/tour-bookings",
       search: {
         page: patch.page ?? search.page ?? 1,
+        onlyNew: "onlyNew" in patch ? patch.onlyNew : search.onlyNew,
         search: "search" in patch ? patch.search : search.search,
         status: "status" in patch ? patch.status : search.status,
       },
@@ -152,6 +159,7 @@ export function TourBookingsScreen() {
         </Button>
       </div>
       <div className="my-6 flex flex-wrap gap-3">
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(search.onlyNew)} onChange={event => updateSearch({ onlyNew: event.target.checked || undefined, page: 1 })} />{t("onlyNewOrders")}</label>
         <div className="relative min-w-64 flex-1">
           <Search className="absolute left-3.5 top-3.5 size-4 text-muted-foreground" />
           <Input
@@ -189,6 +197,7 @@ export function TourBookingsScreen() {
           {bookings.error.message}
         </p>
       )}
+      {newBookings.isError && <p className="mb-4 rounded-lg border border-destructive/20 p-3 text-sm text-destructive">{t("orderReviewError")}</p>}
       <DataTable
         columns={columns}
         data={bookings.data?.data ?? []}

@@ -33,7 +33,7 @@ export function LoginScreen() {
         </div>
 
         <p className="relative z-10 text-sm text-slate-500">
-          © {new Date().getFullYear()} ProTravel
+          © {new Date().getFullYear()} CaravanTur
         </p>
       </section>
 

@@ -1,5 +1,10 @@
 # Tour bookings
 
+Dashboard tour booking lists accept `onlyNew=true` to show bookings not yet
+viewed by any administrator. `POST /api/v1/dashboard/orders/tours/:id/viewed`
+records a team-wide view without changing the booking status. Order counters
+and viewing require `orders.read`.
+
 `order-tour` owns administrative tour bookings independently from flight
 orders. A booking stores the selected customer and tour, departure date,
 traveler count, notes, and an immutable total price snapshot calculated from

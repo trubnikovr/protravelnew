@@ -3,6 +3,10 @@
 The dashboard exposes tour bookings under `/tour-bookings` and an individual
 booking under `/tour-bookings/:bookingId`.
 
+The Orders sidebar contains tour and flight bookings, with team-wide counts of
+unviewed orders. The tour list marks new bookings and can filter to new ones;
+opening a booking marks it viewed for all administrators.
+
 The list supports server-side search by booking number, customer, email, or
 tour and filtering by status. An administrator can create a booking for an
 active customer and a published tour, optionally choosing one of its listed

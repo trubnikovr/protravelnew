@@ -7,11 +7,13 @@ import { PAYMENT_REPOSITORY } from './application/payment.repository';
 import { DrizzlePaymentRepository } from './infrastructure/persistence/drizzle-payment.repository';
 import { MockPaymentProvider } from './infrastructure/providers/mock-payment.provider';
 import { RaiffeisenPaymentProvider } from './infrastructure/providers/raiffeisen-payment.provider';
+import { PaymentOutboxWorker } from './application/payment-outbox.worker';
 
 @Module({
   imports: [PaymentsOrdersBridgeModule],
   providers: [
     PaymentsService,
+    PaymentOutboxWorker,
     DrizzlePaymentRepository,
     MockPaymentProvider,
     RaiffeisenPaymentProvider,

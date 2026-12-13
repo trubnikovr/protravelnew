@@ -462,7 +462,7 @@ example().catch(console.error);
 
 ## adminTourBookingsList
 
-> AdminTourBookingsList200Response adminTourBookingsList(page, limit, sortBy, sortDirection, search, status, acceptLanguage)
+> AdminTourBookingsList200Response adminTourBookingsList(page, limit, sortBy, sortDirection, onlyNew, search, status, acceptLanguage)
 
 List tour bookings
 
@@ -492,6 +492,8 @@ async function example() {
     sortBy: sortBy_example,
     // 'asc' | 'desc' (optional)
     sortDirection: sortDirection_example,
+    // boolean | Only bookings not yet viewed by an administrator (optional)
+    onlyNew: true,
     // string (optional)
     search: search_example,
     // 'pending' | 'confirmed' | 'awaiting_payment' | 'paid' | 'completed' | 'cancelled' (optional)
@@ -521,6 +523,7 @@ example().catch(console.error);
 | **limit** | `number` |  | [Optional] [Defaults to `20`] |
 | **sortBy** | `string` |  | [Optional] [Defaults to `&#39;createdAt&#39;`] |
 | **sortDirection** | `asc`, `desc` |  | [Optional] [Defaults to `&#39;desc&#39;`] [Enum: asc, desc] |
+| **onlyNew** | `boolean` | Only bookings not yet viewed by an administrator | [Optional] [Defaults to `undefined`] |
 | **search** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **status** | `pending`, `confirmed`, `awaiting_payment`, `paid`, `completed`, `cancelled` |  | [Optional] [Defaults to `undefined`] [Enum: pending, confirmed, awaiting_payment, paid, completed, cancelled] |
 | **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |

@@ -21,6 +21,11 @@ counts per booking; the backend validates these bounds.
 Mobile tour booking creation accepts a traveler count with optional saved
 traveler IDs; existing requests containing IDs alone remain supported.
 The admin contract supports adding and editing booking-specific traveler details.
+The dashboard v1 contract also exposes flight order listings and team-wide
+review markers and counters for flight and tour orders.
+It also exposes today's order/payment totals and the current health score.
+The dashboard v1 contract exposes paginated payment transactions and their
+order-processing state.
 
 Flight sharing adds `POST /api/v1/flights/offers/{offerId}/share` to the mobile
 v1 contract. It returns a public URL and expiry; the URL serves backend-rendered

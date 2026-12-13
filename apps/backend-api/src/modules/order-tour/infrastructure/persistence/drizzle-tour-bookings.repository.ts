@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, ilike, or, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
+import { orderReviews } from '@modules/order-review/infrastructure/order-review.schema';
 import { DRIZZLE_DB } from '@core/database/database.constants';
 import type { Database } from '@core/database/database.types';
 import type {
@@ -199,6 +200,7 @@ export class DrizzleTourBookingsRepository implements TourBookingsRepository {
 
   private where(filter: TourBookingListFilter): SQL | undefined {
     const conditions: SQL[] = [];
+    if (filter.onlyNew) conditions.push(sql`NOT EXISTS (SELECT 1 FROM ${orderReviews} WHERE ${orderReviews.type} = 'tour' AND ${orderReviews.orderId} = ${tourBookings.id})`);
     if (filter.status) conditions.push(eq(tourBookings.status, filter.status));
     if (filter.customerId)
       conditions.push(eq(tourBookings.customerId, filter.customerId));

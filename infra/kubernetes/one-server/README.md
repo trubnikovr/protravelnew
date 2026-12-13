@@ -18,7 +18,10 @@ backups to another machine or object storage before storing important data.
    `config.yaml`. Set the email in
    `cluster-issuer.example.yaml`, then apply that file after cert-manager is
    ready. Its solver uses Traefik HTTP-01 and requires port 80 reachability.
-3. Publish images using GitHub Actions and replace the three image tags in
+3. After a successful CI run for a push to `main`, GitHub Actions builds and
+   publishes the three images using that commit's full SHA. A maintainer may
+   also publish an already verified `main` commit with the manual
+   `Publish images` workflow. Replace the three image tags in
    `kustomization.yaml` with the same full commit SHA. GHCR packages may be
    private: grant a read-only registry credential to both the `default` and
    `protravel-backend` ServiceAccounts using `imagePullSecrets`.
@@ -26,10 +29,40 @@ backups to another machine or object storage before storing important data.
    from a private env file based on `../secrets.env.example`. Do not commit
    real credentials. In particular SMSPilot uses `SMSPILOT_API_KEY`, and
    `SMS_PROVIDER=smspilot` is configured in the overlay.
+   Fill the local, private env file from `../secrets.env.example`, then run
+   `kubectl create namespace protravel-prod` and
+   `kubectl -n protravel-prod create secret generic protravel-backend-secrets --from-env-file=/path/to/private/secrets.env`.
+   The file contains database and Redis passwords, JWT and encryption keys,
+   SMS and provider credentials. Never commit it or paste it into a chat.
+   Configure `PAYMENT_PROVIDER=raiffeisen` and
+   `RAIFFEISEN_BASE_URL=https://pay.raif.ru` in `config.yaml` before release.
 5. Create and validate independent backups for PostgreSQL and the uploads and
    Redis volumes. Select server capacity, restore procedures and monitoring.
 
 ## Deployment order
+
+The checked-in `release.py` is an operator-run release procedure for this
+single server. It uses Python 3 and kubectl, and must run on the server from a
+checkout of the exact published commit. It defaults to preview only:
+
+```sh
+python3 infra/kubernetes/one-server/release.py --sha FULL_40_CHARACTER_GIT_SHA
+python3 infra/kubernetes/one-server/release.py --sha FULL_40_CHARACTER_GIT_SHA --context SERVER_CONTEXT --apply
+```
+
+Before `--apply`, provision the namespace and Secret, registry pull credentials,
+DNS, cert-manager, ClusterIssuer and off-server backups as described above.
+The script validates the checkout, domains, production provider settings and
+required Secret values; then it applies infrastructure, waits for PostgreSQL
+and Redis, creates a uniquely named migration Job, waits for its completion,
+and only then applies and waits for both application Deployments. It sets all
+three image tags and the Sentry release to the supplied SHA without editing the
+checkout. Failure stops later steps; it does not roll back database migrations.
+An unfinished Job blocks another release. Investigate a failed Job before using
+`--retry-after-failure`. A timeout can leave the Job running: check its status
+before doing anything else. The local process lock protects concurrent runs on
+the same server only; do not run it alongside Argo CD or a separate deployer.
+The procedure has not yet been exercised on the target server.
 
 Render and review the manifest with `kubectl kustomize
 infra/kubernetes/one-server`. Initial provisioning must create the
@@ -53,3 +86,9 @@ and PostgreSQL have no HA, payment defaults to mock, and no backup is included.
 Do not scale backend replicas until login challenges and other process-local
 state are shared. Also confirm provider configuration, SMS sender approval,
 secrets, backup restoration and application security before public use.
+
+CI validates backend, dashboard and mobile TypeScript/lint, builds backend and
+dashboard, validates the migration journal and renders this overlay. Image
+publishing does not deploy to the cluster: the operator-run release script is
+not yet connected to a remote CD workflow. A successful CI run does not mean that
+backups, payment configuration or a production rollout have been verified.

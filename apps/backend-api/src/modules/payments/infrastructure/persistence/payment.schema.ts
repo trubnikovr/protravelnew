@@ -2,6 +2,7 @@ import {
   index,
   jsonb,
   numeric,
+  integer,
   pgEnum,
   pgTable,
   timestamp,
@@ -106,3 +107,11 @@ export const paymentWebhooks = pgTable(
 );
 
 export type PaymentRecord = typeof payments.$inferSelect;
+export const paymentSuccessOutbox = pgTable('payment_success_outbox', {
+  paymentId: uuid('payment_id').primaryKey().references(() => payments.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  processedAt: timestamp('processed_at', { withTimezone: true }),
+  attempts: integer('attempts').notNull().default(0),
+  nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
+  lastError: varchar('last_error', { length: 255 }),
+}, table => [index('payment_success_outbox_pending_idx').on(table.processedAt, table.createdAt)]);

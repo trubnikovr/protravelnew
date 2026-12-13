@@ -34,6 +34,7 @@ export interface TourBookingsListFilters {
   limit: number;
   sortDirection: "asc" | "desc";
   search?: string;
+  onlyNew?: boolean;
   status?: AdminTourBookingsListStatusEnum;
 }
 

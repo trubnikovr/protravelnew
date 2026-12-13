@@ -24,12 +24,23 @@ type Segment = {
 
 export function FlightBookingDetailsScreen({ navigation, route }: Props) {
   const { t } = useTranslation();
+  React.useLayoutEffect(() => {
+    if (!route.params.afterBooking) return;
+    navigation.reset({
+      index: 2,
+      routes: [
+        { name: 'ProfileOverview' },
+        { name: 'FlightBookings' },
+        { name: 'FlightBookingDetails', params: { orderId: route.params.orderId } },
+      ],
+    });
+  }, [navigation, route.params.afterBooking, route.params.orderId]);
   const order = useQuery({
     queryKey: ['customer', 'flight-bookings', route.params.orderId],
     queryFn: () => getCustomerFlightBooking(route.params.orderId),
   });
   const payment = useHostedPayment();
-  const payable = Boolean(order.data?.providerManagementAvailable) && ['booked', 'payment_pending'].includes(order.data?.status ?? '');
+  const payable = (__DEV__ || Boolean(order.data?.providerManagementAvailable)) && ['booked', 'payment_pending'].includes(order.data?.status ?? '');
   const options = useQuery({
     queryKey: ['customer', 'flight-payment-options', route.params.orderId],
     queryFn: () => getPaymentOptions({ payableType: 'flight_order', payableId: route.params.orderId }),
