@@ -17,7 +17,14 @@ interface; the backend remains the authoritative validator.
 When fewer traveler snapshots are supplied than the booked count, the detail
 page shows how many travelers still need details and prompts manager follow-up.
 Managers can add missing travelers and edit names, gender, birth date and
-citizenship directly in the booking. Edits affect the booking snapshot only.
+citizenship directly in the booking. The form can link a snapshot to a traveler
+profile belonging to that booking's customer; the backend validates ownership.
+Passport data stays in the encrypted customer profile and does not get copied
+into the booking snapshot. From the tour booking, managers can add, edit or
+remove documents for a linked traveler. If the traveler has no profile yet,
+create the traveler and documents in the customer profile, then link the profile
+from the booking traveler form. The booking's uploaded files are separate
+attachments and are not passport data.
 
 The documents panel uploads PDF, image, Word, and Excel files up to 25 MB.
 Downloads use the generated authenticated API client rather than public file

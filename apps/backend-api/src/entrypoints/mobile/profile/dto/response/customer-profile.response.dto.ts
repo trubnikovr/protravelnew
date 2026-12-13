@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { EntityResponseDto } from '@entrypoints/common/dto/response/entity.response.dto';
+import { EntityResponseDto } from '@entrypoints/mobile/common/dto/response/entity.response.dto';
 import { CurrencyCode, SupportedLocale } from '@shared/domain/enums';
 import { CustomerStatus } from '@modules/customers';
 

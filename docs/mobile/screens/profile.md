@@ -11,6 +11,7 @@ PDF pages 42 and 54–64.
 - Profile stack: `EditProfile`.
 - Profile stack: `Settings`.
 - Profile stack: `Travelers`.
+- Profile stack: `Documents`.
 - Profile stack: `AddTraveler`.
 - Profile stack: `TravelerDetails`.
 - Profile stack: `Bookings`.
@@ -26,10 +27,18 @@ of profile routes. A successful phone/SMS login replaces it with
 - overview has no screen header, avatar badge or displayed customer name;
 - edit account details without a circular avatar; the form is vertically centered;
 - currency and time-zone settings;
-- personal travelers list with add, edit and delete actions;
+- personal travelers list with add, tap-to-edit cards, and swipe-to-delete with confirmation;
+- traveler list loading state uses animated card skeletons;
+- separate documents list showing each document and its traveler; tapping opens the selected document for editing, while swiping left offers deletion with confirmation. The API verifies document ownership for the authenticated customer;
 - traveler details with encrypted passport/document data management;
-- add-traveller form with document and contact data; citizenship is selected from the country reference and saved as its ISO alpha-2 code;
+- traveler document dates are selected with a calendar; issuing country is chosen from the searchable country list; the masked number is shown in the editable field and clears on focus, while an empty value preserves the stored number; traveler and document forms live under `src/components/forms/`;
+- flight and tour checkout reuse the traveler and document fields in a combined form;
+- calendar headers allow direct selection of both month and year;
+- document type uses the shared two-column segmented radio group without a visible label;
+- add-traveller form with personal and contact data; citizenship is read from the traveler's documents;
+- traveler gender uses a two-option segmented radio group without a visible label;
 - separate shortcuts to flight orders and tour bookings;
+- flight bookings without a provider management token display a support message;
 - logout action.
 
 The overview contact details, account menu beginning with “Изменить данные”
@@ -51,6 +60,8 @@ standard backgrounds.
   the authenticated Profile stack.
 - “Персональные данные” opens the traveler list. Each traveler can be edited,
   removed, and given encrypted document records.
+- Traveler deletion is available from the details screen header. Document rows
+  open on tap and delete by swipe after confirmation.
 - “Добавить человека” opens `AddTraveler`.
 - Save actions persist through the backend and return to the previous screen.
 - First name and last name are required when the customer saves profile data.
@@ -68,7 +79,8 @@ Feature-owned: `TravelerCard`.
 
 In development (`__DEV__`), AddTraveler starts with editable sample data
 from `features/profile/data/traveler.mock.json`, including when opened from
-tour booking. Production keeps the empty form and default UZ citizenship.
+tour booking. Production keeps the empty form. Citizenship is read from the
+traveler's saved documents.
 Prefilling does not save anything until the user submits the form.
 
 API failures use the shared [error-message catalog](../api-errors.md) in the

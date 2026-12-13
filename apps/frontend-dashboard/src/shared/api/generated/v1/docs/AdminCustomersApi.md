@@ -4,12 +4,12 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminCustomersCreate**](AdminCustomersApi.md#admincustomerscreate) | **POST** /api/v1/admin/customers | Create a customer account |
-| [**adminCustomersDelete**](AdminCustomersApi.md#admincustomersdelete) | **DELETE** /api/v1/admin/customers/{customerId} | Delete a customer without order history |
-| [**adminCustomersGet**](AdminCustomersApi.md#admincustomersget) | **GET** /api/v1/admin/customers/{customerId} | Get a customer |
-| [**adminCustomersList**](AdminCustomersApi.md#admincustomerslist) | **GET** /api/v1/admin/customers | List customers |
-| [**adminCustomersUpdate**](AdminCustomersApi.md#admincustomersupdate) | **PATCH** /api/v1/admin/customers/{customerId} | Update a customer account |
-| [**adminCustomersUpdateStatus**](AdminCustomersApi.md#admincustomersupdatestatus) | **PATCH** /api/v1/admin/customers/{customerId}/status | Block or activate a customer |
+| [**adminCustomersCreate**](AdminCustomersApi.md#admincustomerscreate) | **POST** /api/v1/dashboard/customers | Create a customer account |
+| [**adminCustomersDelete**](AdminCustomersApi.md#admincustomersdelete) | **DELETE** /api/v1/dashboard/customers/{customerId} | Delete a customer without order history |
+| [**adminCustomersGet**](AdminCustomersApi.md#admincustomersget) | **GET** /api/v1/dashboard/customers/{customerId} | Get a customer |
+| [**adminCustomersList**](AdminCustomersApi.md#admincustomerslist) | **GET** /api/v1/dashboard/customers | List customers |
+| [**adminCustomersUpdate**](AdminCustomersApi.md#admincustomersupdate) | **PATCH** /api/v1/dashboard/customers/{customerId} | Update a customer account |
+| [**adminCustomersUpdateStatus**](AdminCustomersApi.md#admincustomersupdatestatus) | **PATCH** /api/v1/dashboard/customers/{customerId}/status | Block or activate a customer |
 
 
 

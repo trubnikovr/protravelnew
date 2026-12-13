@@ -17,7 +17,8 @@ export enum PaymentStatus {
   REFUNDED = 'refunded',
 }
 
-export type PaymentMethod = 'SBP' | 'ACQUIRING';
+export const PAYMENT_METHODS = ['SBP', 'ACQUIRING'] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export interface PaymentMoney {
   amount: string;

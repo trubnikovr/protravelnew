@@ -34,9 +34,11 @@ creation use `POST /api/v1/flight-orders/create-flight-order`. The previous v1
 paths remain available for existing clients.
 Booking uses the authenticated customer's profile for phone and email; mobile
 can update a missing email through the profile API before submitting the order.
+TTBooking's customer email also comes from this profile; its configured customer
+name and phone are managed in dashboard settings.
 
 Destination-aware travel facts use the same content boundary. Admin CRUD lives
-under `/api/v1/admin/travel-facts`; mobile independently requests a bounded set
+under `/api/v1/dashboard/travel-facts`; mobile independently requests a bounded set
 of published facts from `/api/v1/travel-facts` and rotates them locally while
 flight search is running.
 
@@ -51,11 +53,11 @@ The published tours catalog is another shared v1 contract boundary:
 full customer-facing content. Mobile consumes generated v1 models rather than
 duplicating tour response interfaces.
 
-The news tab reads `GET /api/v1/news/unread-status` for its lightweight
-`hasUnread`/`unreadCount` badge state; the full feed remains under
-`GET /api/v1/news`. Feed items expose a short `summary` and full `content` for
+The news tab reads `GET /api/v1/news/unread-status` once per application launch
+for its badge state. The mobile and dashboard news feeds return pages of 10 by
+default with pagination metadata. Feed items expose a short `summary` and full `content` for
 the mobile detail screen. Dashboard publishing uses the shared admin v1
-contract under `/api/v1/admin/news`.
+contract under `/api/v1/dashboard/news`.
 
 Authenticated tour checkout uses `/api/v1/me/tour-bookings`. Mobile supplies
 the tour, departure, traveler count and optionally customer-owned traveler IDs; backend resolves the JWT
@@ -65,6 +67,10 @@ add or edit booking-specific traveler details without changing customer profiles
 Tour contracts expose optional minimum and maximum travelers per booking. The
 backend enforces them for quotes and booking creation; null means no additional
 bound. Departure seat availability is a separate constraint.
+
+Flight and tour checkout share traveler and document forms. The customer traveler
+API supports creating a traveler with a document, adding a document while
+updating a traveler, and updating both records in one database transaction.
 
 Hosted payments use the shared v1 `/api/v1/me/payments` contract. A payment
 points to either a tour booking or flight order, while an integration bridge

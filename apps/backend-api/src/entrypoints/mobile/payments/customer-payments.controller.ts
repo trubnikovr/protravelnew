@@ -18,10 +18,11 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  ApiArrayEnvelope,
   ApiEnvelope,
   ApiOkEnvelope,
 } from '@core/http/swagger/api-envelope.decorator';
-import { CurrentCustomer } from '@entrypoints/common/decorators/current-customer.decorator';
+import { CurrentCustomer } from '@entrypoints/mobile/common/decorators/current-customer.decorator';
 import {
   CustomerJwtAuthGuard,
   type AuthenticatedCustomer,
@@ -30,6 +31,7 @@ import { PaymentsService } from '@modules/payments';
 import { CreatePaymentRequestDto } from './dto/create-payment.request.dto';
 import { PaymentResponseDto } from './dto/payment.response.dto';
 import { PaymentApiMapper } from './payment-api.mapper';
+import { PaymentOptionResponseDto } from './dto/payment-option.response.dto';
 
 @ApiTags('me/payments')
 @ApiBearerAuth()
@@ -55,10 +57,21 @@ export class CustomerPaymentsController {
       customerId: customer.id,
       payableType: dto.payableType,
       payableId: dto.payableId,
+      paymentMethod: dto.paymentMethod,
       idempotencyKey: this.validateIdempotencyKey(key),
       returnUrl: this.config.getOrThrow<string>('PAYMENT_RETURN_URL'),
     });
     return PaymentApiMapper.toResponse(payment);
+  }
+
+  @Post('options')
+  @ApiOperation({ summary: 'List payment methods available for an owned order' })
+  @ApiArrayEnvelope(PaymentOptionResponseDto)
+  async options(
+    @CurrentCustomer() customer: AuthenticatedCustomer,
+    @Body() dto: CreatePaymentRequestDto,
+  ): Promise<PaymentOptionResponseDto[]> {
+    return this.payments.options({ customerId: customer.id, payableType: dto.payableType, payableId: dto.payableId });
   }
 
   /** @see GET /api/v1/me/payments/:id */

@@ -26,7 +26,7 @@ provide a Russian value. Do not hardcode strings in new screens.
 ## API client generation
 
 Backend API is the only owner of HTTP contracts. Its Swagger decorators produce
-`packages/api-contract/v1/admin.openapi.json` when NestJS starts. After a
+`packages/api-contract/v1/dashboard.openapi.json` when NestJS starts. After a
 backend contract change, regenerate the dashboard client:
 
 ```bash

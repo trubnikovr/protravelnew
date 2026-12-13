@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -17,12 +17,15 @@ import * as runtime from '../runtime';
 import type {
   CreatePaymentRequestDto,
   CustomerPaymentsCreate201Response,
+  CustomerPaymentsOptions200Response,
 } from '../models/index';
 import {
     CreatePaymentRequestDtoFromJSON,
     CreatePaymentRequestDtoToJSON,
     CustomerPaymentsCreate201ResponseFromJSON,
     CustomerPaymentsCreate201ResponseToJSON,
+    CustomerPaymentsOptions200ResponseFromJSON,
+    CustomerPaymentsOptions200ResponseToJSON,
 } from '../models/index';
 
 export interface CustomerPaymentsCreateRequest {
@@ -34,6 +37,11 @@ export interface CustomerPaymentsCreateRequest {
 export interface CustomerPaymentsGetRequest {
     id: string;
     acceptLanguage?: CustomerPaymentsGetAcceptLanguageEnum;
+}
+
+export interface CustomerPaymentsOptionsRequest {
+    createPaymentRequestDto: CreatePaymentRequestDto;
+    acceptLanguage?: CustomerPaymentsOptionsAcceptLanguageEnum;
 }
 
 /**
@@ -75,6 +83,22 @@ export interface MePaymentsApiInterface {
      * Get owned payment status
      */
     customerPaymentsGet(requestParameters: CustomerPaymentsGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerPaymentsCreate201Response>;
+
+    /**
+     * 
+     * @summary List payment methods available for an owned order
+     * @param {CreatePaymentRequestDto} createPaymentRequestDto 
+     * @param {'ru' | 'uz' | 'en'} [acceptLanguage] Response language. Defaults to ru.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof MePaymentsApiInterface
+     */
+    customerPaymentsOptionsRaw(requestParameters: CustomerPaymentsOptionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerPaymentsOptions200Response>>;
+
+    /**
+     * List payment methods available for an owned order
+     */
+    customerPaymentsOptions(requestParameters: CustomerPaymentsOptionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerPaymentsOptions200Response>;
 
 }
 
@@ -194,6 +218,57 @@ export class MePaymentsApi extends runtime.BaseAPI implements MePaymentsApiInter
         return await response.value();
     }
 
+    /**
+     * List payment methods available for an owned order
+     */
+    async customerPaymentsOptionsRaw(requestParameters: CustomerPaymentsOptionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerPaymentsOptions200Response>> {
+        if (requestParameters['createPaymentRequestDto'] == null) {
+            throw new runtime.RequiredError(
+                'createPaymentRequestDto',
+                'Required parameter "createPaymentRequestDto" was null or undefined when calling customerPaymentsOptions().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['acceptLanguage'] != null) {
+            headerParameters['Accept-Language'] = String(requestParameters['acceptLanguage']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/me/payments/options`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreatePaymentRequestDtoToJSON(requestParameters['createPaymentRequestDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CustomerPaymentsOptions200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * List payment methods available for an owned order
+     */
+    async customerPaymentsOptions(requestParameters: CustomerPaymentsOptionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerPaymentsOptions200Response> {
+        const response = await this.customerPaymentsOptionsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
 /**
@@ -214,3 +289,12 @@ export const CustomerPaymentsGetAcceptLanguageEnum = {
     en: 'en'
 } as const;
 export type CustomerPaymentsGetAcceptLanguageEnum = typeof CustomerPaymentsGetAcceptLanguageEnum[keyof typeof CustomerPaymentsGetAcceptLanguageEnum];
+/**
+ * @export
+ */
+export const CustomerPaymentsOptionsAcceptLanguageEnum = {
+    ru: 'ru',
+    uz: 'uz',
+    en: 'en'
+} as const;
+export type CustomerPaymentsOptionsAcceptLanguageEnum = typeof CustomerPaymentsOptionsAcceptLanguageEnum[keyof typeof CustomerPaymentsOptionsAcceptLanguageEnum];

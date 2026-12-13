@@ -17,8 +17,8 @@ import {
   ApiOkEnvelope,
   ApiPaginatedEnvelope,
 } from '@core/http/swagger/api-envelope.decorator';
-import { BaseListRequestDto } from '@entrypoints/common/dto/request/base-list.request.dto';
-import { CurrentCustomer } from '@entrypoints/common/decorators/current-customer.decorator';
+import { BaseListRequestDto } from '@entrypoints/mobile/common/dto/request/base-list.request.dto';
+import { CurrentCustomer } from '@entrypoints/mobile/common/decorators/current-customer.decorator';
 import {
   CustomerJwtAuthGuard,
   type AuthenticatedCustomer,
@@ -28,7 +28,7 @@ import { CustomerTourBookingApiMapper } from './customer-tour-booking-api.mapper
 import { CreateCustomerTourBookingRequestDto } from './dto/customer-tour-booking.request.dto';
 import { CustomerTourBookingResponseDto } from './dto/customer-tour-booking.response.dto';
 import { TourBookingPriceQuoteRequestDto } from './dto/tour-booking-price-quote.request.dto';
-import { MoneyResponseDto } from '@entrypoints/common/dto/response/money.response.dto';
+import { MoneyResponseDto } from '@entrypoints/mobile/common/dto/response/money.response.dto';
 
 @ApiTags('me/tour-bookings')
 @ApiBearerAuth()

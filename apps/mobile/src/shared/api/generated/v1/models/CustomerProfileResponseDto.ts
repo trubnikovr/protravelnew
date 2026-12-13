@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 

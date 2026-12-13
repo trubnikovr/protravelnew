@@ -45,15 +45,18 @@ Reusable domain primitives live in `src/shared/domain/value-objects`:
 - `DateTimeValueObject` — immutable absolute instant;
 - `TimeZoneValueObject` — validated IANA time-zone identifier.
 
-DTOs in `src/entrypoints/common` describe the HTTP representation of shared
-VOs. They are not domain objects. API mappers serialize domain objects into
-response DTOs; persistence mappers restore domain objects from database rows.
+DTOs in `src/entrypoints/mobile` and `src/entrypoints/dashboard` describe each
+API's HTTP representation of VOs. They are not domain objects. Keep DTOs and
+API mappers inside their owning entrypoint, even when both currently expose the
+same shape. API mappers serialize domain objects into response DTOs;
+persistence mappers restore domain objects from database rows.
 
-All entity response DTOs extend `EntityResponseDto`. All paginated requests
-extend `BaseListRequestDto`: the defaults are `page=1`, `limit=20`,
+Entity response DTOs extend the owning entrypoint's `EntityResponseDto`. All
+paginated requests extend that entrypoint's `BaseListRequestDto`: defaults are
+`page=1`, `limit=20`,
 `sortBy=createdAt`, `sortDirection=desc`. A concrete endpoint overrides the
-`sortBy` property with its own enum. Pagination output uses the shared
-`PaginationMetaResponseDto` inside `meta.pagination`.
+`sortBy` property with its own enum. Pagination output uses
+`meta.pagination` as described in `api-conventions.md`.
 
 ## Money contract
 

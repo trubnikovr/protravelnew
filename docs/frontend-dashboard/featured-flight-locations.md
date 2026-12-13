@@ -7,5 +7,5 @@ then add, remove, reorder, activate and deactivate up to 30 cities. The country
 and airport codes are shown as read-only context derived by backend.
 
 Saving replaces the list atomically through
-`PUT /api/v1/admin/featured-flight-locations`. Inactive rows remain visible in
+`PUT /api/v1/dashboard/featured-flight-locations`. Inactive rows remain visible in
 admin but are excluded from the public mobile endpoint.

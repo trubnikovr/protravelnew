@@ -12,8 +12,9 @@ Before implementing a screen, read:
 
 1. `docs/mobile/README.md`
 2. `docs/mobile/architecture.md`
-3. `docs/mobile/design-system.md`
-4. The matching file under `docs/mobile/screens/`
+3. `docs/mobile/forms-and-screens.md` when adding or changing a screen or form
+4. `docs/mobile/design-system.md`
+5. The matching file under `docs/mobile/screens/`
 
 ## Architecture
 
@@ -79,6 +80,15 @@ Rules:
 
 ## API contracts
 
+Copy `apps/mobile/.env.example` to `apps/mobile/.env` to configure the mobile
+API endpoint. Set `API_BASE_URL` to the full URL including `/api/v1`. An empty
+value uses `http://localhost:3000/api/v1` on the iOS Simulator and
+`http://10.0.2.2:3000/api/v1` on the Android Emulator in development. On a
+physical device, set an address reachable from the device. Release builds
+require an explicit URL. Restart Metro with `npm run mobile:start -- --reset-cache`
+after changing the file, and rebuild release bundles with the intended value.
+Values are embedded in the application bundle and must not contain secrets.
+
 - Request and response interfaces come from
   `packages/api-contract/v1/mobile.openapi.json`; do not duplicate backend DTOs
   by hand in a mobile feature.
@@ -92,6 +102,12 @@ Rules:
   and serializers.
 - Commit the backend DTO/controller, refreshed OpenAPI document and regenerated
   mobile client together.
+
+The root app-status gate checks the public `/app-config` endpoint at launch and
+when the app returns to the foreground. `apps/mobile/package.json` is the JS
+version source; keep its version aligned with Android `versionName` and iOS
+`MARKETING_VERSION` when releasing. Missing app settings fail open and leave the
+app usable.
 
 ## Verification
 

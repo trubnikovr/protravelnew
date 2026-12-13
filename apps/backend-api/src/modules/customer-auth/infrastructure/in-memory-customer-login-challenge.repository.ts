@@ -12,14 +12,18 @@ export class InMemoryCustomerLoginChallengeRepository implements CustomerLoginCh
     return Promise.resolve();
   }
 
-  consume(id: string, code: string): Promise<CustomerLoginChallenge | null> {
+  consume(
+    id: string,
+    code: string,
+    fallbackCode?: string,
+  ): Promise<CustomerLoginChallenge | null> {
     const challenge = this.challenges.get(id);
     if (!challenge || challenge.expiresAt.getTime() <= Date.now()) {
       this.challenges.delete(id);
       this.attempts.delete(id);
       return Promise.resolve(null);
     }
-    if (challenge.code !== code) {
+    if (challenge.code !== code && code !== fallbackCode) {
       const attempts = (this.attempts.get(id) ?? 0) + 1;
       if (attempts >= 5) {
         this.challenges.delete(id);

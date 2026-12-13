@@ -25,3 +25,5 @@ added to the catalog and consumed via this helper, not screen-specific switches.
 
 Covered categories include authentication, validation, travelers/documents,
 flight search and booking, tours, payment failures, news and connectivity.
+`FLIGHT_PASSENGER_PHONE_INVALID` asks the customer to correct a passenger's
+phone number in international format before retrying a flight booking.

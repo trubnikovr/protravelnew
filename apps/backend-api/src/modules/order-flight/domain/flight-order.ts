@@ -8,6 +8,9 @@ import type {
   FlightOrderContact,
   FlightOrderOfferSnapshot,
   FlightOrderTravelerSelection,
+  FlightOrderPassengerSnapshot,
+  FlightTicketIssueResult,
+  FlightTicketIssueStatus,
 } from './flight-order.types';
 import { FlightOrderStatus } from './flight-order.types';
 
@@ -22,12 +25,15 @@ export interface FlightOrderProperties {
   provider: string;
   contact: FlightOrderContact;
   travelers: FlightOrderTravelerSelection[];
+  passengerSnapshots: FlightOrderPassengerSnapshot[];
   offerSnapshot: FlightOrderOfferSnapshot;
   providerBookingToken: string | null;
   recordLocator: string | null;
   bookingExpiresAt: DateTimeValueObject | null;
   providerStatus: string | null;
   failureCode: string | null;
+  ticketIssueStatus: FlightTicketIssueStatus;
+  ticketNumbers: string[];
 }
 
 type NewFlightOrderProperties = Omit<
@@ -41,13 +47,18 @@ type NewFlightOrderProperties = Omit<
   | 'bookingExpiresAt'
   | 'providerStatus'
   | 'failureCode'
+  | 'ticketIssueStatus'
+  | 'ticketNumbers'
 >;
 
 export class FlightOrder extends DomainEntity<FlightOrderProperties> {
   static create(input: NewFlightOrderProperties): FlightOrder {
     const now = DateTimeValueObject.now();
-    return new FlightOrder({
-      ...input,
+    return new FlightOrder({ ...input, ...this.initialBookingState(now) });
+  }
+
+  private static initialBookingState(now: DateTimeValueObject) {
+    return {
       id: EntityIdValueObject.create(),
       createdAt: now,
       updatedAt: now,
@@ -57,7 +68,9 @@ export class FlightOrder extends DomainEntity<FlightOrderProperties> {
       bookingExpiresAt: null,
       providerStatus: null,
       failureCode: null,
-    });
+      ticketIssueStatus: 'not_issued' as const,
+      ticketNumbers: [],
+    };
   }
 
   static restore(properties: FlightOrderProperties): FlightOrder {
@@ -92,6 +105,10 @@ export class FlightOrder extends DomainEntity<FlightOrderProperties> {
     return this.entityProperties.travelers;
   }
 
+  get passengerSnapshots(): readonly FlightOrderPassengerSnapshot[] {
+    return this.entityProperties.passengerSnapshots;
+  }
+
   get offerSnapshot() {
     return this.entityProperties.offerSnapshot;
   }
@@ -114,6 +131,14 @@ export class FlightOrder extends DomainEntity<FlightOrderProperties> {
 
   get failureCode() {
     return this.entityProperties.failureCode;
+  }
+
+  get ticketIssueStatus() {
+    return this.entityProperties.ticketIssueStatus;
+  }
+
+  get ticketNumbers(): readonly string[] {
+    return this.entityProperties.ticketNumbers;
   }
 
   startBooking(): void {
@@ -167,6 +192,26 @@ export class FlightOrder extends DomainEntity<FlightOrderProperties> {
       throw new Error('Flight order has no pending payment');
     }
     this.entityProperties.status = FlightOrderStatus.PAID;
+    this.touch();
+  }
+
+  startTicketIssuance(): void {
+    if (this.ticketIssueStatus === 'issued' || this.ticketIssueStatus === 'issuing') return;
+    if (this.status !== FlightOrderStatus.PAID) throw new Error('Flight order must be paid before ticket issuance');
+    if (!this.providerBookingToken) throw new Error('Flight order has no provider booking token');
+    this.entityProperties.ticketIssueStatus = 'issuing';
+    this.touch();
+  }
+
+  completeTicketIssuance(result: FlightTicketIssueResult): void {
+    this.entityProperties.ticketNumbers = result.ticketNumbers;
+    this.entityProperties.providerStatus = result.providerStatus;
+    this.entityProperties.ticketIssueStatus = result.issued ? 'issued' : 'failed';
+    this.touch();
+  }
+
+  failTicketIssuance(): void {
+    if (this.ticketIssueStatus !== 'issued') this.entityProperties.ticketIssueStatus = 'failed';
     this.touch();
   }
 

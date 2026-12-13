@@ -7,6 +7,8 @@ export class FlightOrderApiMapper {
     return {
       ...this.identity(order),
       ...this.booking(order),
+      ticketIssueStatus: order.ticketIssueStatus,
+      ticketNumbers: [...order.ticketNumbers],
       offer: this.publicOffer(order),
     };
   }
@@ -51,6 +53,7 @@ export class FlightOrderApiMapper {
       recordLocator: order.recordLocator,
       bookingExpiresAt: order.bookingExpiresAt?.toISOString() ?? null,
       providerStatus: order.providerStatus,
+      providerManagementAvailable: Boolean(order.providerBookingToken),
       failureCode: order.failureCode,
     };
   }

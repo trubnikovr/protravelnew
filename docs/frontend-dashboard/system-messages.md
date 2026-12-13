@@ -9,6 +9,6 @@ creating, editing, activating, deactivating and deleting messages requires
 ## Behavior
 
 The table displays active and inactive operational messages from
-`GET /api/v1/admin/system-messages`. Administrators choose an `info` or `error`
+`GET /api/v1/dashboard/system-messages`. Administrators choose an `info` or `error`
 variant and may publish immediately or keep the record inactive. Active records
 appear on the mobile Home screen through the public system-messages endpoint.

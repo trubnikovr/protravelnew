@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -159,7 +159,7 @@ export class AdminSystemMessagesApi extends runtime.BaseAPI implements AdminSyst
             }
         }
 
-        let urlPath = `/api/v1/admin/system-messages`;
+        let urlPath = `/api/v1/dashboard/system-messages`;
 
         const response = await this.request({
             path: urlPath,
@@ -208,7 +208,7 @@ export class AdminSystemMessagesApi extends runtime.BaseAPI implements AdminSyst
             }
         }
 
-        let urlPath = `/api/v1/admin/system-messages/{id}`;
+        let urlPath = `/api/v1/dashboard/system-messages/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -249,7 +249,7 @@ export class AdminSystemMessagesApi extends runtime.BaseAPI implements AdminSyst
             }
         }
 
-        let urlPath = `/api/v1/admin/system-messages`;
+        let urlPath = `/api/v1/dashboard/system-messages`;
 
         const response = await this.request({
             path: urlPath,
@@ -306,7 +306,7 @@ export class AdminSystemMessagesApi extends runtime.BaseAPI implements AdminSyst
             }
         }
 
-        let urlPath = `/api/v1/admin/system-messages/{id}`;
+        let urlPath = `/api/v1/dashboard/system-messages/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({

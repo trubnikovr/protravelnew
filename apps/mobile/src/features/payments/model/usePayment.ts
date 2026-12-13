@@ -45,6 +45,10 @@ export function useHostedPayment() {
         queryClient.invalidateQueries({
           queryKey: ['customer', 'tour-bookings'],
         });
+      } else {
+        queryClient.invalidateQueries({
+          queryKey: ['customer', 'flight-bookings'],
+        });
       }
     },
   });

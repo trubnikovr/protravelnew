@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
-import { BaseListRequestDto } from '@entrypoints/common/dto/request/base-list.request.dto';
+import { BaseListRequestDto } from '@entrypoints/mobile/common/dto/request/base-list.request.dto';
 
 export enum ReferenceCountrySortField {
   NAME = 'name',

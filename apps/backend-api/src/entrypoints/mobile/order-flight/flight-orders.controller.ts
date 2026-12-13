@@ -24,8 +24,8 @@ import {
   ApiPaginatedEnvelope,
 } from '@core/http/swagger/api-envelope.decorator';
 import { PaginatedResult } from '@core/http/contracts/api-response.contract';
-import { BaseListRequestDto } from '@entrypoints/common/dto/request/base-list.request.dto';
-import { CurrentCustomer } from '@entrypoints/common/decorators/current-customer.decorator';
+import { BaseListRequestDto } from '@entrypoints/mobile/common/dto/request/base-list.request.dto';
+import { CurrentCustomer } from '@entrypoints/mobile/common/decorators/current-customer.decorator';
 import {
   CustomerJwtAuthGuard,
   type AuthenticatedCustomer,

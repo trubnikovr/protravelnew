@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, type SQL } from 'drizzle-orm';
 import { DRIZZLE_DB } from '@core/database/database.constants';
 import type { Database } from '@core/database/database.types';
 import type { FlightOrderRepository } from '../../application/flight-order.repository';
 import type { FlightOrder } from '../../domain/flight-order';
 import { FlightOrderPersistenceMapper } from './flight-order-persistence.mapper';
-import { flightBookingAttempts, flightOrders } from './flight-order.schema';
+import { flightBookingAttempts, flightOrders, orderFlightPassangers, type FlightOrderRecord } from './flight-order.schema';
 
 type FlightOrderInsert = typeof flightOrders.$inferInsert;
 
@@ -27,13 +27,11 @@ export class DrizzleFlightOrderRepository implements FlightOrderRepository {
   }
 
   async save(order: FlightOrder): Promise<void> {
-    await this.database
-      .insert(flightOrders)
-      .values(this.toInsert(order))
-      .onConflictDoUpdate({
-        target: flightOrders.id,
-        set: this.toUpdate(order),
-      });
+    await this.database.transaction(async tx => {
+      await tx.insert(flightOrders).values(this.toInsert(order)).onConflictDoUpdate({ target: flightOrders.id, set: this.toUpdate(order) });
+      await tx.delete(orderFlightPassangers).where(eq(orderFlightPassangers.orderId, order.id.toString()));
+      if (order.passengerSnapshots.length) await tx.insert(orderFlightPassangers).values(order.passengerSnapshots.map(passenger => ({ orderId: order.id.toString(), ...passenger })));
+    });
   }
 
   findById(customerId: string, orderId: string): Promise<FlightOrder | null> {
@@ -51,7 +49,7 @@ export class DrizzleFlightOrderRepository implements FlightOrderRepository {
       this.countCustomerRecords(customerId),
     ]);
     return {
-      items: records.map((record) => FlightOrderPersistenceMapper.toDomain(record)),
+      items: await this.withPassengers(records),
       total,
     };
   }
@@ -96,7 +94,15 @@ export class DrizzleFlightOrderRepository implements FlightOrderRepository {
       .from(flightOrders)
       .where(where)
       .limit(1);
-    return record ? FlightOrderPersistenceMapper.toDomain(record) : null;
+    return record ? (await this.withPassengers([record]))[0] : null;
+  }
+
+  private async withPassengers(records: FlightOrderRecord[]): Promise<FlightOrder[]> {
+    if (!records.length) return [];
+    const passengerRows = await this.database.select().from(orderFlightPassangers).where(inArray(orderFlightPassangers.orderId, records.map(record => record.id)));
+    const byOrder = new Map<string, typeof passengerRows>();
+    for (const row of passengerRows) byOrder.set(row.orderId, [...(byOrder.get(row.orderId) ?? []), row]);
+    return records.map(record => FlightOrderPersistenceMapper.toDomain(record, byOrder.get(record.id) ?? []));
   }
 
   private toInsert(order: FlightOrder): FlightOrderInsert {
@@ -137,6 +143,8 @@ export class DrizzleFlightOrderRepository implements FlightOrderRepository {
       bookingExpiresAt: order.bookingExpiresAt?.toDate() ?? null,
       providerStatus: order.providerStatus,
       failureCode: order.failureCode,
+      ticketIssueStatus: order.ticketIssueStatus,
+      ticketNumbers: [...order.ticketNumbers],
     };
   }
 

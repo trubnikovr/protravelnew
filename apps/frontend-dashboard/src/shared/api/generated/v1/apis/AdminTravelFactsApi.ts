@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -159,7 +159,7 @@ export class AdminTravelFactsApi extends runtime.BaseAPI implements AdminTravelF
             }
         }
 
-        let urlPath = `/api/v1/admin/travel-facts`;
+        let urlPath = `/api/v1/dashboard/travel-facts`;
 
         const response = await this.request({
             path: urlPath,
@@ -208,7 +208,7 @@ export class AdminTravelFactsApi extends runtime.BaseAPI implements AdminTravelF
             }
         }
 
-        let urlPath = `/api/v1/admin/travel-facts/{id}`;
+        let urlPath = `/api/v1/dashboard/travel-facts/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -249,7 +249,7 @@ export class AdminTravelFactsApi extends runtime.BaseAPI implements AdminTravelF
             }
         }
 
-        let urlPath = `/api/v1/admin/travel-facts`;
+        let urlPath = `/api/v1/dashboard/travel-facts`;
 
         const response = await this.request({
             path: urlPath,
@@ -306,7 +306,7 @@ export class AdminTravelFactsApi extends runtime.BaseAPI implements AdminTravelF
             }
         }
 
-        let urlPath = `/api/v1/admin/travel-facts/{id}`;
+        let urlPath = `/api/v1/dashboard/travel-facts/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({

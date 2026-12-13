@@ -52,7 +52,10 @@ to checkout after verification without discarding the selected tour.
 
 ## States
 
-- loading;
+Tour checkout uses the shared traveler and document form for adding or editing
+saved travelers. Both parts are saved together; traveler selection remains optional.
+
+- a two-column card skeleton during the initial catalog load;
 - recoverable backend error;
 - empty after filtering;
 - populated two-column catalog.

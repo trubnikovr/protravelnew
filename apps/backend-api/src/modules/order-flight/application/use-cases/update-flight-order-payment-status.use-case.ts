@@ -4,6 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { DomainEventPublisher } from '@core/events/domain-event.publisher';
+import { FlightPaidDomainEvent } from '../../domain/flight-order.events';
+import { FlightOrderStatus } from '../../domain/flight-order.types';
 import {
   FLIGHT_ORDER_REPOSITORY,
   type FlightOrderRepository,
@@ -14,6 +17,7 @@ export class UpdateFlightOrderPaymentStatusUseCase {
   constructor(
     @Inject(FLIGHT_ORDER_REPOSITORY)
     private readonly orders: FlightOrderRepository,
+    private readonly events: DomainEventPublisher,
   ) {}
 
   async startPayment(id: string): Promise<void> {
@@ -28,12 +32,14 @@ export class UpdateFlightOrderPaymentStatusUseCase {
 
   async markPaid(id: string): Promise<void> {
     const order = await this.get(id);
+    const wasPaid = order.status === FlightOrderStatus.PAID;
     try {
       order.markPaid();
     } catch (error) {
       this.invalid(error);
     }
     await this.orders.save(order);
+    if (!wasPaid) await this.events.publishAsync(new FlightPaidDomainEvent(id, { orderId: id }));
   }
 
   private async get(id: string) {

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsUUID } from 'class-validator';
-import { PaymentPayableType } from '@modules/payments';
+import { IsEnum, IsOptional, IsUUID } from 'class-validator';
+import { PaymentPayableType, PAYMENT_METHODS, type PaymentMethod } from '@modules/payments';
 
 export class CreatePaymentRequestDto {
   @ApiProperty({ enum: PaymentPayableType })
@@ -10,4 +10,9 @@ export class CreatePaymentRequestDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   payableId!: string;
+
+  @ApiProperty({ enum: PAYMENT_METHODS, required: false })
+  @IsOptional()
+  @IsEnum(PAYMENT_METHODS)
+  paymentMethod?: PaymentMethod;
 }

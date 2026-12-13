@@ -16,12 +16,12 @@ const newsApi = new AdminNewsApi(
 
 export const adminNewsQueryKey = ["admin", "news"] as const;
 
-export const adminNewsQueryOptions = () =>
+export const adminNewsQueryOptions = (page: number) =>
   queryOptions({
-    queryKey: adminNewsQueryKey,
+    queryKey: [...adminNewsQueryKey, page],
     queryFn: async () => {
       try {
-        return (await newsApi.adminNewsList()).data;
+        return await newsApi.adminNewsList({page, limit: 10});
       } catch (error) {
         throw await normalizeApiError(error);
       }

@@ -4,13 +4,13 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminCustomerTravelersAddDocument**](AdminCustomersTravelersApi.md#admincustomertravelersadddocument) | **POST** /api/v1/admin/customers/{customerId}/travelers/{travelerId}/documents | Add an encrypted traveler document |
-| [**adminCustomerTravelersCreate**](AdminCustomersTravelersApi.md#admincustomertravelerscreate) | **POST** /api/v1/admin/customers/{customerId}/travelers | Add the customer or a related traveler |
-| [**adminCustomerTravelersDelete**](AdminCustomersTravelersApi.md#admincustomertravelersdelete) | **DELETE** /api/v1/admin/customers/{customerId}/travelers/{travelerId} | Delete a traveler and their documents |
-| [**adminCustomerTravelersDeleteDocument**](AdminCustomersTravelersApi.md#admincustomertravelersdeletedocument) | **DELETE** /api/v1/admin/customers/{customerId}/travelers/{travelerId}/documents/{documentId} | Delete a traveler document |
-| [**adminCustomerTravelersList**](AdminCustomersTravelersApi.md#admincustomertravelerslist) | **GET** /api/v1/admin/customers/{customerId}/travelers | List customer and family travelers with masked documents |
-| [**adminCustomerTravelersUpdate**](AdminCustomersTravelersApi.md#admincustomertravelersupdate) | **PATCH** /api/v1/admin/customers/{customerId}/travelers/{travelerId} | Update a customer traveler |
-| [**adminCustomerTravelersUpdateDocument**](AdminCustomersTravelersApi.md#admincustomertravelersupdatedocument) | **PATCH** /api/v1/admin/customers/{customerId}/travelers/{travelerId}/documents/{documentId} | Update an encrypted traveler document |
+| [**adminCustomerTravelersAddDocument**](AdminCustomersTravelersApi.md#admincustomertravelersadddocument) | **POST** /api/v1/dashboard/customers/{customerId}/travelers/{travelerId}/documents | Add an encrypted traveler document |
+| [**adminCustomerTravelersCreate**](AdminCustomersTravelersApi.md#admincustomertravelerscreate) | **POST** /api/v1/dashboard/customers/{customerId}/travelers | Add the customer or a related traveler |
+| [**adminCustomerTravelersDelete**](AdminCustomersTravelersApi.md#admincustomertravelersdelete) | **DELETE** /api/v1/dashboard/customers/{customerId}/travelers/{travelerId} | Delete a traveler and their documents |
+| [**adminCustomerTravelersDeleteDocument**](AdminCustomersTravelersApi.md#admincustomertravelersdeletedocument) | **DELETE** /api/v1/dashboard/customers/{customerId}/travelers/{travelerId}/documents/{documentId} | Delete a traveler document |
+| [**adminCustomerTravelersList**](AdminCustomersTravelersApi.md#admincustomertravelerslist) | **GET** /api/v1/dashboard/customers/{customerId}/travelers | List customer and family travelers with masked documents |
+| [**adminCustomerTravelersUpdate**](AdminCustomersTravelersApi.md#admincustomertravelersupdate) | **PATCH** /api/v1/dashboard/customers/{customerId}/travelers/{travelerId} | Update a customer traveler |
+| [**adminCustomerTravelersUpdateDocument**](AdminCustomersTravelersApi.md#admincustomertravelersupdatedocument) | **PATCH** /api/v1/dashboard/customers/{customerId}/travelers/{travelerId}/documents/{documentId} | Update an encrypted traveler document |
 
 
 

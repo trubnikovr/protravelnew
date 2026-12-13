@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
-import { IsLocalDate } from '@entrypoints/common/validation/is-local-date.decorator';
+import { IsLocalDate } from '@entrypoints/mobile/common/validation/is-local-date.decorator';
 
 export class TourBookingPriceQuoteRequestDto {
   @ApiProperty({ format: 'uuid' })

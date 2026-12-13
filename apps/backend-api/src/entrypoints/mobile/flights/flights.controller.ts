@@ -41,7 +41,7 @@ import {
   renderUnavailableFlightSharePage,
 } from './flight-share-page.renderer';
 import { SupportedLocale } from '@shared/domain/enums';
-import { CurrentLocale } from '@entrypoints/common/decorators/current-locale.decorator';
+import { CurrentLocale } from '@entrypoints/mobile/common/decorators/current-locale.decorator';
 
 @ApiTags('flights')
 @Controller('flights')

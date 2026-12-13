@@ -11,6 +11,8 @@ import type {
   NewsArticleUpdateData,
   NewsArticleWriteData,
   NewsRepository,
+  NewsPagination,
+  NewsPage,
 } from '../../application/news.repository';
 import { NewsArticle } from '../../domain/news-article';
 import {
@@ -41,8 +43,8 @@ export class DrizzleNewsRepository implements NewsRepository {
     return records.length > 0;
   }
 
-  async listPublished(readerId: string): Promise<NewsFeedItem[]> {
-    const records = await this.database
+  async listPublished(readerId: string, pagination: NewsPagination): Promise<NewsPage<NewsFeedItem>> {
+    const [records, totals] = await Promise.all([this.database
       .select({ article: newsArticles, readAt: newsReads.readAt })
       .from(newsArticles)
       .leftJoin(
@@ -53,19 +55,25 @@ export class DrizzleNewsRepository implements NewsRepository {
         ),
       )
       .where(isNotNull(newsArticles.publishedAt))
-      .orderBy(desc(newsArticles.publishedAt), desc(newsArticles.id));
-    return records.map(({ article, readAt }) => ({
+      .orderBy(desc(newsArticles.publishedAt), desc(newsArticles.id))
+      .limit(pagination.limit).offset((pagination.page - 1) * pagination.limit),
+      this.database.select({value: count()}).from(newsArticles).where(isNotNull(newsArticles.publishedAt)),
+    ]);
+    return {total: totals[0].value, items: records.map(({ article, readAt }) => ({
       article: this.toDomain(article),
       readAt: readAt ? DateTimeValueObject.fromDate(readAt) : null,
-    }));
+    }))};
   }
 
-  async listAll(): Promise<NewsArticle[]> {
-    const records = await this.database
+  async listAll(pagination: NewsPagination): Promise<NewsPage<NewsArticle>> {
+    const [records, totals] = await Promise.all([this.database
       .select()
       .from(newsArticles)
-      .orderBy(desc(newsArticles.updatedAt), desc(newsArticles.id));
-    return records.map((record) => this.toDomain(record));
+      .orderBy(desc(newsArticles.updatedAt), desc(newsArticles.id))
+      .limit(pagination.limit).offset((pagination.page - 1) * pagination.limit),
+      this.database.select({value: count()}).from(newsArticles),
+    ]);
+    return {items: records.map((record) => this.toDomain(record)), total: totals[0].value};
   }
 
   async create(data: NewsArticleWriteData): Promise<NewsArticle> {

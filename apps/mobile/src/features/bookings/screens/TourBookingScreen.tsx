@@ -23,6 +23,7 @@ import {
   type CustomerTraveler,
 } from '../../profile';
 import { useAuthSession } from '../../auth';
+import { BookingTravelerModal } from '../../../components/forms/BookingTravelerModal';
 import {
   useCreateCustomerTourBooking,
   useTourBookingPriceQuote,
@@ -41,6 +42,9 @@ export function TourBookingScreen({ navigation, route }: Props) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTravelerIds, setSelectedTravelerIds] = useState<string[]>([]);
   const [travelersCount, setTravelersCount] = useState(1);
+  const [travelerModalVisible, setTravelerModalVisible] = useState(false);
+  const [editingTravelerId, setEditingTravelerId] = useState<string | null>(null);
+  const [editingDocumentId, setEditingDocumentId] = useState<string | null>(null);
   const countValid = (!tour.data?.minTravelers || travelersCount >= tour.data.minTravelers) &&
     (!tour.data?.maxTravelers || travelersCount <= tour.data.maxTravelers);
   const quoteEnabled = Boolean(tour.data) && countValid &&
@@ -163,6 +167,7 @@ export function TourBookingScreen({ navigation, route }: Props) {
           )}
           {travelers.data.length ? (
             travelers.data.map(traveler => (
+              <View key={traveler.id}>
               <TravelerOption
                 key={traveler.id}
                 disabled={!selectedTravelerIds.includes(traveler.id) && selectedTravelerIds.length >= travelersCount}
@@ -170,16 +175,20 @@ export function TourBookingScreen({ navigation, route }: Props) {
                 selected={selectedTravelerIds.includes(traveler.id)}
                 traveler={traveler}
               />
+              {traveler.documents.length ? traveler.documents.map(document => (
+                <Pressable key={document.id} onPress={() => { setEditingTravelerId(traveler.id); setEditingDocumentId(document.id); setTravelerModalVisible(true); }}>
+                  <Text style={styles.addTravelerText}>{t('search.booking.editPassenger')} · {t(`profile.documentTypes.${document.type}`)} · {document.maskedNumber}</Text>
+                </Pressable>
+              )) : <Pressable onPress={() => { setEditingTravelerId(traveler.id); setEditingDocumentId(null); setTravelerModalVisible(true); }}>
+                <Text style={styles.addTravelerText}>{t('profile.addDocument')}</Text>
+              </Pressable>}
+              </View>
             ))
           ) : (
             <Text style={styles.emptyText}>{t('tourBooking.noTravelers')}</Text>
           )}
           <Pressable
-            onPress={() =>
-              navigation.navigate('AddBookingTraveler', {
-                isCustomerDefault: travelers.data.length === 0,
-              })
-            }
+            onPress={() => { setEditingTravelerId(null); setEditingDocumentId(null); setTravelerModalVisible(true); }}
             style={styles.addTraveler}
           >
             <Plus color={theme.colors.primary} size={19} />
@@ -306,6 +315,14 @@ export function TourBookingScreen({ navigation, route }: Props) {
           title={t('tourBooking.confirm')}
         />
       </ScrollView>
+      <BookingTravelerModal
+        visible={travelerModalVisible}
+        travelers={travelers.data}
+        traveler={travelers.data.find(item => item.id === editingTravelerId)}
+        editingDocument={travelers.data.flatMap(item => item.documents).find(item => item.id === editingDocumentId)}
+        onClose={() => setTravelerModalVisible(false)}
+        onSaved={() => setTravelerModalVisible(false)}
+      />
     </SafeAreaView>
   );
 }

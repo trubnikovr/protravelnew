@@ -6,6 +6,7 @@ import type {
   FlightBookingResult,
   FlightOrderContact,
   FlightOrderOfferSnapshot,
+  FlightTicketIssueResult,
 } from '../domain/flight-order.types';
 
 export const FLIGHT_BOOKING_PROVIDER = Symbol('FLIGHT_BOOKING_PROVIDER');
@@ -16,6 +17,8 @@ export interface FlightBookingPassenger {
   middleName: string | null;
   gender: TravelerGender;
   birthDate: string;
+  phone: string | null;
+  email: string | null;
   citizenshipCountryCode: string;
   document: {
     type: TravelerDocumentType;
@@ -33,4 +36,5 @@ export interface FlightBookingProviderPort {
   ): Promise<FlightBookingResult>;
   refresh(providerBookingToken: string): Promise<FlightBookingResult>;
   cancel(providerBookingToken: string): Promise<FlightBookingResult>;
+  issueTickets(providerBookingToken: string): Promise<FlightTicketIssueResult>;
 }

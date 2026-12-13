@@ -6,6 +6,6 @@ import { CustomerTravelersService } from './customer-travelers.service';
 @Module({
   imports: [CustomersModule],
   providers: [CustomerTravelersService, DocumentCipherService],
-  exports: [CustomerTravelersService],
+  exports: [CustomerTravelersService, DocumentCipherService],
 })
 export class CustomerTravelersModule {}

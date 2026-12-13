@@ -12,6 +12,8 @@ import { ToursEntrypointModule } from './tours/tours-entrypoint.module';
 import { CustomerTourBookingsEntrypointModule } from './tour-bookings/customer-tour-bookings-entrypoint.module';
 import { PaymentsEntrypointModule } from './payments/payments-entrypoint.module';
 import { TravelFactsEntrypointModule } from './travel-facts/travel-facts-entrypoint.module';
+import { FilesEntrypointModule } from './files/files-entrypoint.module';
+import { AppConfigEntrypointModule } from './app-config/app-config-entrypoint.module';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { TravelFactsEntrypointModule } from './travel-facts/travel-facts-entrypo
     SystemMessagesEntrypointModule,
     ToursEntrypointModule,
     TravelFactsEntrypointModule,
+    FilesEntrypointModule,
+    AppConfigEntrypointModule,
   ],
 })
 export class MobileEntrypointModule {}

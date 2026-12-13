@@ -11,7 +11,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { IsLocalDate } from '@entrypoints/common/validation/is-local-date.decorator';
+import { IsLocalDate } from '@entrypoints/mobile/common/validation/is-local-date.decorator';
 
 export class CreateCustomerTourBookingRequestDto {
   @ApiProperty({ format: 'uuid' })

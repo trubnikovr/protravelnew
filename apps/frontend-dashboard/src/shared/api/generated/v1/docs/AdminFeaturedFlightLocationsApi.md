@@ -4,8 +4,8 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminFeaturedFlightLocationsList**](AdminFeaturedFlightLocationsApi.md#adminfeaturedflightlocationslist) | **GET** /api/v1/admin/featured-flight-locations |  |
-| [**adminFeaturedFlightLocationsReplace**](AdminFeaturedFlightLocationsApi.md#adminfeaturedflightlocationsreplace) | **PUT** /api/v1/admin/featured-flight-locations | Replace mobile featured flight locations |
+| [**adminFeaturedFlightLocationsList**](AdminFeaturedFlightLocationsApi.md#adminfeaturedflightlocationslist) | **GET** /api/v1/dashboard/featured-flight-locations |  |
+| [**adminFeaturedFlightLocationsReplace**](AdminFeaturedFlightLocationsApi.md#adminfeaturedflightlocationsreplace) | **PUT** /api/v1/dashboard/featured-flight-locations | Replace mobile featured flight locations |
 
 
 

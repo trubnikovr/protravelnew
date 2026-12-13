@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `payableType` | string
 `payableId` | string
+`paymentMethod` | string
 
 ## Example
 
@@ -18,6 +19,7 @@ import type { CreatePaymentRequestDto } from ''
 const example = {
   "payableType": null,
   "payableId": null,
+  "paymentMethod": null,
 } satisfies CreatePaymentRequestDto
 
 console.log(example)

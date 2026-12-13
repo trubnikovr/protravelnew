@@ -105,6 +105,7 @@ export function CustomerDetailScreen() {
         international_passport: "internationalPassport",
         id_card: "idCard",
         birth_certificate: "birthCertificate",
+        passport: "passportDocument",
       }[value] ?? value
     );
 
@@ -286,6 +287,8 @@ export function CustomerDetailScreen() {
         key={editing?.id ?? (creating ? "create" : "closed")}
         open={creating || Boolean(editing)}
         traveler={editing}
+        saving={saveTraveler.isPending}
+        error={saveTraveler.error?.message}
         onClose={() => {
           setCreating(false);
           setEditing(null);
@@ -298,6 +301,8 @@ export function CustomerDetailScreen() {
         key={editingDocument?.document.id ?? documentTraveler?.id ?? "closed"}
         open={Boolean(documentTraveler || editingDocument)}
         document={editingDocument?.document}
+        saving={addDocument.isPending}
+        error={addDocument.error?.message}
         onClose={() => {
           setDocumentTraveler(null);
           setEditingDocument(null);

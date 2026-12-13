@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   GetFlightOrderForPaymentUseCase,
   FlightOrderStatus,
+  RefreshFlightOrderUseCase,
   UpdateFlightOrderPaymentStatusUseCase,
 } from '@modules/order-flight';
 import { TourBookingStatus, TourBookingsService } from '@modules/order-tour';
@@ -16,7 +18,9 @@ export class PaymentSubjectReaderAdapter implements PaymentSubjectReaderPort {
   constructor(
     private readonly tours: TourBookingsService,
     private readonly getFlight: GetFlightOrderForPaymentUseCase,
+    private readonly refreshFlight: RefreshFlightOrderUseCase,
     private readonly flightPayment: UpdateFlightOrderPaymentStatusUseCase,
+    private readonly config: ConfigService,
   ) {}
 
   async get(
@@ -39,8 +43,13 @@ export class PaymentSubjectReaderAdapter implements PaymentSubjectReaderPort {
         expiresAt: null,
       };
     }
-    const order = await this.getFlight.execute(id);
+    let order = await this.getFlight.execute(id);
     if (!order) return null;
+    const mockCheckout = this.config.get<string>('PAYMENT_PROVIDER') === 'mock' &&
+      this.config.get<string>('NODE_ENV') !== 'production';
+    if (!mockCheckout && [FlightOrderStatus.BOOKED, FlightOrderStatus.PAYMENT_PENDING].includes(order.status) && order.providerBookingToken) {
+      order = await this.refreshFlight.execute(order.customerId.toString(), id);
+    }
     return {
       id,
       type,
@@ -48,7 +57,7 @@ export class PaymentSubjectReaderAdapter implements PaymentSubjectReaderPort {
       title: `Оплата авиабилетов ${id}`,
       amount: order.offerSnapshot.totalAmount,
       currency: order.offerSnapshot.currency,
-      payable: [
+      payable: (mockCheckout || Boolean(order.providerBookingToken)) && [
         FlightOrderStatus.BOOKED,
         FlightOrderStatus.PAYMENT_PENDING,
       ].includes(order.status),

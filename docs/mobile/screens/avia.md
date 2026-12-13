@@ -150,43 +150,68 @@ books the flight and creates its order in one idempotent request. Returning with
 reveals the same `AviaSearchResults` instance, preserving FlatList scroll position,
 loaded pages, selected filters and their draft state.
 
-Flight checkout shows saved passport documents grouped by traveler on one
-screen. Selecting a passport selects its owner as a passenger; selecting another
-passport for the same traveler replaces the document. Selection is limited to
-the required passenger count. Contact details and the booking action appear on
-the same screen. The add form creates a traveler and passport, and the list is
-reloaded after saving. Each selected traveler is submitted with the selected
-`documentId`.
-The traveler form follows the passenger data layout: gender, surname, first and
-middle name, birth date, citizenship, passport type and number, validity, and
-contact fields. The customer enters first and last name once, in Latin letters
-as written in the passport; these values are saved for both the traveler and
-the passport. Citizenship and the passport issuing country remain separate.
+Flight checkout shows a flat list of document and traveler pairs, including
+birth certificates. The shared checkout form places traveler fields above the
+document fields and saves both together through the traveler API. Each
+document is a separate option and displays its traveler; a traveler with two
+passports therefore has two options. Selecting another passport for the same
+traveler replaces the selected document. Selection is limited to one document
+per traveler and the required passenger count. When all passenger places are
+selected, choosing a different traveler replaces the last selected traveler,
+so the passenger list can be changed without manually clearing a selection
+first. Each row can be edited from checkout; passenger details and the selected
+passport are saved to the existing traveler and document. The API masks saved
+passport numbers, so the number remains unchanged when its edit field is left
+empty. Contact details and the booking action appear on the same screen. The add
+form creates a traveler and passport, and the list is reloaded after saving.
+Each selected traveler is submitted with its selected `documentId`.
+The traveler form collects gender, names, birth date and contact fields. Gender
+uses a two-option segmented radio group without a visible label. The document
+form collects names as written in the document. Flight passenger
+citizenship is taken from the selected document's issuing country.
 Flight checkout displays the profile phone and email. If email is missing, the
 customer adds it in a modal, which saves it to the profile before booking.
+The phone stored on a passenger is sent to the provider for that passenger;
+if it is absent, the passenger uses the profile contact phone. A supplied
+passenger phone must be valid and include its international country code.
 Both contacts are required; the booking request does not contain contact data.
-When an offer has a valid nonzero expiry, the details and checkout screens show
-the remaining time. Once expired they direct the customer back to search and
+After successful booking, backend stores an immutable passenger and document
+snapshot with the order, independent of the profile traveler records. Deleting
+or editing a saved traveler later does not rewrite past flight orders.
+When an offer has a valid nonzero expiry, the checkout screen shows the remaining
+time. Once expired, the details and checkout screens direct the customer back to search and
 prevent booking. Missing, zero or invalid expiry does not enable a client-side
 expiry restriction. The server independently validates availability.
 When the airline rejects identical buyer and passenger phone numbers, checkout
-explains the restriction and directs the customer to support. A confirmed
-rejection resets the idempotency key for a new attempt; ambiguous network or
-server errors retain it to avoid duplicate bookings.
+explains the restriction and directs the customer to support. Any booking
+error resets the idempotency key for a new attempt. When the response was lost
+or the server outcome is ambiguous, the earlier booking must be checked with
+the provider before another attempt because a new key can create a duplicate.
 When order creation reports `FLIGHT_OFFER_NOT_FOUND` or `OFFER_EXPIRED`, the
 screen explains that the offer is unavailable and asks the customer to return
 to search for a current flight. The booking action is replaced with a button
 that returns to the search form; unavailable provider offers behave the same
 way. When that error is displayed, the header back action also returns to the
-search form; otherwise it returns to the previous screen. The successful booking
-screen displays the amount stored in the order.
+search form; otherwise it returns to the previous screen. After booking succeeds,
+the app navigates to the new order's separate ticket page under Profile and
+clears the Flights stack back to search, so the checkout flow cannot be reopened
+with Back. Profile → Flight bookings remains the order list (currently loads the
+first 100 orders); tapping an order opens its ticket page with the saved
+itinerary, carrier, booking reference, status and price. The page requests
+available payment methods as an array, renders each with its local icon, and
+creates one selected-method `flight_order` invoice through
+`POST /api/v1/me/payments`. After the verified Raiffeisen payment event, backend
+asks TTBooking to issue the tickets; the page shows ticket numbers and issuance
+status. If TTBooking does not return `bookingFile.token`, payment methods are
+unavailable because the booking cannot be checked or issued.
+When TTBooking confirms a booking and PNR but omits the token needed to manage
+it, the booking is shown with a support message and payment is unavailable.
 The passenger-data modal has a fixed top header with a back arrow that closes
 the form without saving; the fields scroll below it.
-In development (`__DEV__`), the passenger/passport modal starts with editable
-fictional values from `features/avia/data/passport.mock.json` on each opening.
-The mock includes Latin document names, passport number and expiry, birth date
-and contacts. Production keeps the empty form with its existing country and
-document-type defaults. Data is saved only after explicit submission.
+The shared checkout form starts empty for a new traveler. Data is saved only
+after explicit submission. Russian domestic and international passport numbers
+are checked for TTBooking formats; missing expiry for a domestic passport or
+birth certificate is supplied to TTBooking as five years from booking time.
 
 The share action creates a 30-day public link to a backend-rendered responsive
 HTML itinerary. Recipients can open it in a browser without installing the app
@@ -240,6 +265,7 @@ slow vertical fade transition.
 
 Flight details show each segment’s baggage allowance inside that segment’s
 route card, so outbound and return legs can display different conditions.
+Route section headings use the shared `SectionHeader` without an action.
 Each segment also has an information action showing its flight number, route
 and available baggage allowance. Segment headers, timeline spacing and transfer
 panels follow the flight card in Figma node `2062:1427`.

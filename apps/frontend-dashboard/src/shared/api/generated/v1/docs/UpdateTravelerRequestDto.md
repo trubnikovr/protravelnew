@@ -14,7 +14,6 @@ Name | Type
 `lastNameLatin` | string
 `gender` | string
 `birthDate` | Date
-`citizenshipCountryCode` | string
 `phone` | string
 `email` | string
 
@@ -33,7 +32,6 @@ const example = {
   "lastNameLatin": null,
   "gender": null,
   "birthDate": null,
-  "citizenshipCountryCode": UZ,
   "phone": null,
   "email": null,
 } satisfies UpdateTravelerRequestDto

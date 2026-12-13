@@ -26,7 +26,18 @@ Flight sharing adds `POST /api/v1/flights/offers/{offerId}/share` to the mobile
 v1 contract. It returns a public URL and expiry; the URL serves backend-rendered
 HTML and is intentionally not part of the JSON client contract.
 
+The mobile traveler contract includes atomic traveler-and-document creation,
+addition and editing operations shared by flight and tour checkout.
+
+The admin v1 contract exposes a super-administrator-only TTBooking exchange
+journal with paginated metadata and separately audited payload access.
+
+The mobile and dashboard v1 news list contracts accept `page` and `limit`
+and return pagination metadata, with a default page size of 10.
+
 Flight order creation reads contact details from the authenticated profile.
+The mobile flight-order response includes `providerManagementAvailable`, so
+clients can display created bookings that still require provider follow-up.
 The old `contact` request field is optional and ignored for compatibility.
 The preferred v1 endpoints are `POST /api/v1/flights/search` and
 `POST /api/v1/flight-orders/create-flight-order`; their former paths remain

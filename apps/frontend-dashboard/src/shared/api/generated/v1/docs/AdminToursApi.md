@@ -4,11 +4,11 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminToursCreate**](AdminToursApi.md#admintourscreate) | **POST** /api/v1/admin/tours | Create a typed tour with route and departures |
-| [**adminToursDelete**](AdminToursApi.md#admintoursdelete) | **DELETE** /api/v1/admin/tours/{id} | Delete a tour and all related records |
-| [**adminToursGet**](AdminToursApi.md#admintoursget) | **GET** /api/v1/admin/tours/{id} | Get an administrative tour |
-| [**adminToursList**](AdminToursApi.md#admintourslist) | **GET** /api/v1/admin/tours | List tours for administration |
-| [**adminToursUpdate**](AdminToursApi.md#admintoursupdate) | **PATCH** /api/v1/admin/tours/{id} | Update a typed tour |
+| [**adminToursCreate**](AdminToursApi.md#admintourscreate) | **POST** /api/v1/dashboard/tours | Create a typed tour with route and departures |
+| [**adminToursDelete**](AdminToursApi.md#admintoursdelete) | **DELETE** /api/v1/dashboard/tours/{id} | Delete a tour and all related records |
+| [**adminToursGet**](AdminToursApi.md#admintoursget) | **GET** /api/v1/dashboard/tours/{id} | Get an administrative tour |
+| [**adminToursList**](AdminToursApi.md#admintourslist) | **GET** /api/v1/dashboard/tours | List tours for administration |
+| [**adminToursUpdate**](AdminToursApi.md#admintoursupdate) | **PATCH** /api/v1/dashboard/tours/{id} | Update a typed tour |
 
 
 

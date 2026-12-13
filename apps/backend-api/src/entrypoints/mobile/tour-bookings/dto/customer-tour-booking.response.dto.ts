@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { EntityResponseDto } from '@entrypoints/common/dto/response/entity.response.dto';
-import { MoneyResponseDto } from '@entrypoints/common/dto/response/money.response.dto';
+import { EntityResponseDto } from '@entrypoints/mobile/common/dto/response/entity.response.dto';
+import { MoneyResponseDto } from '@entrypoints/mobile/common/dto/response/money.response.dto';
 import { TourBookingStatus } from '@modules/order-tour';
 
 export class CustomerTourBookingTravelerResponseDto {

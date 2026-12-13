@@ -12,4 +12,5 @@ export * from './AdminSystemMessagesApi';
 export * from './AdminTourBookingsApi';
 export * from './AdminToursApi';
 export * from './AdminTravelFactsApi';
+export * from './AdminTtbookingExchangesApi';
 export * from './ReferenceApi';

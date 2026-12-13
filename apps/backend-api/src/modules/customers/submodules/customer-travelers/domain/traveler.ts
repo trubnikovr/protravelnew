@@ -66,7 +66,6 @@ export interface TravelerProperties extends DomainEntityProperties {
   lastNameLatin: string | null;
   gender: TravelerGender;
   birthDate: LocalDateValueObject | null;
-  citizenshipCountryCode: string | null;
   phone: string | null;
   email: string | null;
   documents: TravelerDocument[];
@@ -105,9 +104,6 @@ export class Traveler extends DomainEntity<TravelerProperties> {
   }
   get birthDate() {
     return this.properties.birthDate;
-  }
-  get citizenshipCountryCode() {
-    return this.properties.citizenshipCountryCode;
   }
   get phone() {
     return this.properties.phone;

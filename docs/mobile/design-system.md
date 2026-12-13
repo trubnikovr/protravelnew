@@ -34,6 +34,23 @@ The exported `typography` object contains ready-to-use text presets. Screens
 should spread a preset and only override its color with another theme token
 when necessary.
 
+### Heading scale
+
+Use the semantic presets below instead of choosing font sizes in screen styles:
+
+| Preset | Size / line height | Use |
+| --- | --- | --- |
+| `typography.display` | 34 / 40 | Rare, large hero or success number |
+| `typography.heading` | 28 / 34 | Main content heading |
+| `typography.title` | 23 / 29 | Screen or prominent content title |
+| `typography.titleSmall` | 19 / 24 | Card and compact section title |
+| `typography.sectionTitle` | 18 / 18 | Section headings; used by Home's “Рекомендуемые” and the traveler “Документы” section |
+
+`SectionHeader` uses `typography.sectionTitle` for its heading; its action can
+be hidden and its bottom spacing removed for a heading with supporting text. Inner screens
+use `ScreenHeader` for navigation titles. Keep card titles and body copy on the
+body presets rather than applying a heading style to list rows.
+
 The product typeface is SF Pro Display. On iOS it is provided through the
 native `System` family so it works on physical devices with the correct Apple
 font metrics. Android uses the platform sans-serif fallback because Apple font
@@ -56,6 +73,36 @@ Location: `apps/mobile/src/shared/ui/AppTextField.tsx`
 Standard outlined form field with a floating-style label and an optional
 trailing action/icon. Profile forms use it for text, date, select, telephone
 and password inputs.
+
+### `CalendarDateField`
+
+Location: `apps/mobile/src/shared/ui/forms/CalendarDateField.tsx`
+
+Use for date values selected from the localized calendar. It stores dates as
+`YYYY-MM-DD`, displays them as `DD.MM.YYYY`, and accepts an optional maximum
+date for values such as a traveler's birth date or a document issue date. Tap
+the month or year in the calendar header to select either directly. Months
+after the maximum date are unavailable.
+
+### `CountrySelectField`
+
+Location: `apps/mobile/src/shared/ui/forms/CountrySelectField.tsx`
+
+Use for country codes that should be selected from the backend reference list.
+The field opens a searchable bottom sheet and displays the country name while
+forms store its ISO code.
+
+### `SegmentedRadioGroup`
+
+Location: `apps/mobile/src/shared/ui/forms/SegmentedRadioGroup.tsx`
+
+Use for mutually exclusive choices in forms, such as gender and document
+type. When a visible label is needed, place it above the control; omit it for
+self-explanatory groups and provide `accessibilityLabel` for screen readers.
+Options share a single outlined border, sit side by side, and the selected
+option uses the primary fill with white text. Set `columns` for a compact grid
+when a form has several options. Use `FilterChoice` for standalone filter
+pills, not form radio groups.
 
 ### `FilterChoice`
 

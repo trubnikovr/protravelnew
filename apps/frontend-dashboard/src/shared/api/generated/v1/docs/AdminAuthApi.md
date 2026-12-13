@@ -4,8 +4,8 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminAuthLogin**](AdminAuthApi.md#adminauthlogin) | **POST** /api/v1/admin/auth/login | Sign in to the administrative API |
-| [**adminAuthRevokeAll**](AdminAuthApi.md#adminauthrevokeall) | **POST** /api/v1/admin/auth/revoke-all | Revoke all access tokens of the current administrator |
+| [**adminAuthLogin**](AdminAuthApi.md#adminauthlogin) | **POST** /api/v1/dashboard/auth/login | Sign in to the administrative API |
+| [**adminAuthRevokeAll**](AdminAuthApi.md#adminauthrevokeall) | **POST** /api/v1/dashboard/auth/revoke-all | Revoke all access tokens of the current administrator |
 
 
 

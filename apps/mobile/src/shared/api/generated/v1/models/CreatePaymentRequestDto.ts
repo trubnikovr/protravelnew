@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -31,6 +31,12 @@ export interface CreatePaymentRequestDto {
      * @memberof CreatePaymentRequestDto
      */
     payableId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreatePaymentRequestDto
+     */
+    paymentMethod?: CreatePaymentRequestDtoPaymentMethodEnum;
 }
 
 
@@ -42,6 +48,15 @@ export const CreatePaymentRequestDtoPayableTypeEnum = {
     flight_order: 'flight_order'
 } as const;
 export type CreatePaymentRequestDtoPayableTypeEnum = typeof CreatePaymentRequestDtoPayableTypeEnum[keyof typeof CreatePaymentRequestDtoPayableTypeEnum];
+
+/**
+ * @export
+ */
+export const CreatePaymentRequestDtoPaymentMethodEnum = {
+    SBP: 'SBP',
+    ACQUIRING: 'ACQUIRING'
+} as const;
+export type CreatePaymentRequestDtoPaymentMethodEnum = typeof CreatePaymentRequestDtoPaymentMethodEnum[keyof typeof CreatePaymentRequestDtoPaymentMethodEnum];
 
 
 /**
@@ -65,6 +80,7 @@ export function CreatePaymentRequestDtoFromJSONTyped(json: any, ignoreDiscrimina
         
         'payableType': json['payableType'],
         'payableId': json['payableId'],
+        'paymentMethod': json['paymentMethod'] == null ? undefined : json['paymentMethod'],
     };
 }
 
@@ -81,6 +97,7 @@ export function CreatePaymentRequestDtoToJSONTyped(value?: CreatePaymentRequestD
         
         'payableType': value['payableType'],
         'payableId': value['payableId'],
+        'paymentMethod': value['paymentMethod'],
     };
 }
 

@@ -13,7 +13,7 @@ must not construct the envelope manually.
   },
   "meta": {
     "timestamp": "2026-08-03T10:00:00.000Z",
-    "path": "/api/v1/admin/me",
+    "path": "/api/v1/dashboard/me",
     "statusCode": 200,
     "requestId": "local-request-id",
     "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
@@ -31,7 +31,7 @@ identifies the local HTTP request; `traceId` correlates distributed work.
   "data": [],
   "meta": {
     "timestamp": "2026-08-03T10:00:00.000Z",
-    "path": "/api/v1/admin/users?page=1&limit=20",
+    "path": "/api/v1/dashboard/users?page=1&limit=20",
     "statusCode": 200,
     "requestId": "local-request-id",
     "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
@@ -49,10 +49,16 @@ Pagination values belong to `meta.pagination`; list items remain in `data`.
 Controllers return `new PaginatedResult(items, pagination)` and the global
 interceptor places both parts into the contract shown above.
 
-List request DTOs extend `BaseListRequestDto`, which provides `page`, `limit`,
-`sortBy` and `sortDirection`. Each endpoint replaces `sortBy` with its own enum;
-repositories map that enum through a whitelist and never interpolate a client
-column name into SQL.
+Paginated list endpoints must use `BaseListRequestDto` from the owning API
+entrypoint's common directory (`mobile/common` or `dashboard/common`), which
+provides `page`, `limit`, `sortBy` and `sortDirection` with validation and
+defaults.
+Use it directly if no extra filters are needed. Otherwise extend it and declare
+only endpoint-specific filters or required overrides; do not recreate the
+shared pagination fields in a separate DTO. When sorting is supported, restrict
+`sortBy` to the endpoint's allowed values and map them through a repository
+whitelist; never interpolate a client-supplied column name into SQL. Use
+`ApiPaginatedEnvelope` for the OpenAPI response.
 
 Dates, money, images and time zones follow the shared contracts documented in
 [`domain-modeling.md`](domain-modeling.md).
@@ -70,7 +76,7 @@ Errors are produced by the global `AllExceptionsFilter`:
   },
   "meta": {
     "timestamp": "2026-08-03T10:00:00.000Z",
-    "path": "/api/v1/admin/me",
+    "path": "/api/v1/dashboard/me",
     "statusCode": 404,
     "requestId": "local-request-id",
     "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"

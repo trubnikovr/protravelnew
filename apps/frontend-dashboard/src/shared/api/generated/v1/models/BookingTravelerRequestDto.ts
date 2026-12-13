@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -19,6 +19,12 @@ import { mapValues } from '../runtime';
  * @interface BookingTravelerRequestDto
  */
 export interface BookingTravelerRequestDto {
+    /**
+     * Linked customer traveler profile; its encrypted documents can be managed from the booking.
+     * @type {string}
+     * @memberof BookingTravelerRequestDto
+     */
+    profileTravelerId?: string | null;
     /**
      * 
      * @type {string}
@@ -89,6 +95,7 @@ export function BookingTravelerRequestDtoFromJSONTyped(json: any, ignoreDiscrimi
     }
     return {
         
+        'profileTravelerId': json['profileTravelerId'] == null ? undefined : json['profileTravelerId'],
         'firstName': json['firstName'],
         'lastName': json['lastName'],
         'middleName': json['middleName'] == null ? undefined : json['middleName'],
@@ -109,6 +116,7 @@ export function BookingTravelerRequestDtoToJSONTyped(value?: BookingTravelerRequ
 
     return {
         
+        'profileTravelerId': value['profileTravelerId'],
         'firstName': value['firstName'],
         'lastName': value['lastName'],
         'middleName': value['middleName'],

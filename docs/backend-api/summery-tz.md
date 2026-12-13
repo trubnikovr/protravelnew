@@ -192,7 +192,6 @@ DELETE /me
 - `middle_name`;
 - `gender`;
 - `birth_date`;
-- `citizenship_country_code`;
 - `phone`;
 - `email`;
 - `is_account_owner`;
@@ -220,12 +219,18 @@ GET    /me/travelers/{traveler_id}
 PATCH  /me/travelers/{traveler_id}
 DELETE /me/travelers/{traveler_id}
 POST   /me/travelers/{traveler_id}/documents
-PATCH  /me/travelers/{traveler_id}/documents/{document_id}
-DELETE /me/travelers/{traveler_id}/documents/{document_id}
+GET    /me/documents/{document_id}
+PATCH  /me/documents/{document_id}
+DELETE /me/documents/{document_id}
 ```
+
+Document read, update and delete use only the document ID. The backend verifies
+that the document belongs to a traveler owned by the authenticated customer.
 
 Номер документа и другие чувствительные данные должны храниться в
 зашифрованном виде. В обычных списках номер возвращается маскированным.
+При обновлении документа значение номера с `*` считается маской и не заменяет
+сохранённый номер.
 
 ### 5.4. Reference data
 
@@ -305,10 +310,10 @@ POST /news/{news_id}/read
 GET /me/tour-bookings
 GET /me/tour-bookings/{booking_id}
 POST /me/tour-bookings
-GET /admin/news
-POST /admin/news
-PATCH /admin/news/{news_id}
-DELETE /admin/news/{news_id}
+GET /dashboard/news
+POST /dashboard/news
+PATCH /dashboard/news/{news_id}
+DELETE /dashboard/news/{news_id}
 GET /promotions
 GET /promotions/{promotion_id}
 GET /destinations
@@ -322,9 +327,12 @@ GET /articles/{article_id}
 создавать, редактировать, включать и выключать эти сообщения.
 
 `GET /news` возвращает только опубликованные материалы, короткий `summary`,
-полный `content` и поля `isRead` / `readAt`.
+полный `content` и поля `isRead` / `readAt`. Мобильный и административный
+списки используют `page` и `limit`, по умолчанию 10 записей на страницу;
+общее количество и число страниц находятся в `meta.pagination`.
 `GET /news/unread-status` возвращает `hasUnread` и `unreadCount` для
-лёгкого обновления индикатора в нижней навигации без загрузки всей ленты.
+индикатора в нижней навигации без загрузки всей ленты. Мобильное приложение
+запрашивает статус один раз при запуске и обновляет его при чтении новостей.
 Пока мобильное приложение запускается без обязательной авторизации,
 backend идентифицирует читателя долгоживущей HTTP-only cookie и хранит отметки
 в `news_reads`. После возврата обязательного входа reader должен привязываться

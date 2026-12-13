@@ -15,6 +15,7 @@ import { MockFlightProvider } from './infrastructure/providers/mock/mock-flight.
 import { TtbookingErrorMapper } from '@app/integrations/ttbooking/ttbooking-error.mapper';
 import { FlightSearchAggregator } from './application/services/flight-search-aggregator';
 import { FLIGHT_SHARE_REPOSITORY } from './application/ports/flight-share.repository';
+import { TtbookingIntegrationModule } from '@app/integrations/ttbooking/ttbooking-integration.module';
 
 const useCases = [
   SearchFlightsUseCase,
@@ -25,6 +26,7 @@ const useCases = [
 ];
 
 @Module({
+  imports: [TtbookingIntegrationModule],
   providers: [
     ...useCases,
     DrizzleFlightOfferRepository,

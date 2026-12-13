@@ -18,4 +18,5 @@ export enum TravelerDocumentType {
   INTERNATIONAL_PASSPORT = 'international_passport',
   ID_CARD = 'id_card',
   BIRTH_CERTIFICATE = 'birth_certificate',
+  PASSPORT = 'passport',
 }

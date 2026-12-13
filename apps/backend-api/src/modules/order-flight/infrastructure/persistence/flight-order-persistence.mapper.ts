@@ -4,15 +4,26 @@ import {
   EntityIdValueObject,
 } from '@shared/domain/value-objects';
 import { FlightOrder } from '../../domain/flight-order';
-import type { FlightOrderRecord } from './flight-order.schema';
+import type { FlightOrderPassengerSnapshot } from '../../domain/flight-order.types';
+import type { FlightOrderRecord, OrderFlightPassangerRecord } from './flight-order.schema';
 
 export class FlightOrderPersistenceMapper {
-  static toDomain(record: FlightOrderRecord): FlightOrder {
+  static toDomain(record: FlightOrderRecord, passengers: OrderFlightPassangerRecord[] = []): FlightOrder {
     return FlightOrder.restore({
       ...this.identity(record),
       ...this.business(record),
+      passengerSnapshots: this.passengerSnapshots(passengers),
       ...this.booking(record),
       ...this.timestamps(record),
+    });
+  }
+
+  private static passengerSnapshots(rows: OrderFlightPassangerRecord[]): FlightOrderPassengerSnapshot[] {
+    return rows.map(({ id, orderId, createdAt, ...snapshot }) => {
+      void id;
+      void orderId;
+      void createdAt;
+      return snapshot;
     });
   }
 
@@ -52,6 +63,8 @@ export class FlightOrderPersistenceMapper {
         : null,
       providerStatus: record.providerStatus,
       failureCode: record.failureCode,
+      ticketIssueStatus: record.ticketIssueStatus,
+      ticketNumbers: record.ticketNumbers,
     };
   }
 

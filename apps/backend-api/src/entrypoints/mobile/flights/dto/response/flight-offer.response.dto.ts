@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CurrencyCode } from '@shared/domain/enums';
 import { FlightCabinClass } from '@modules/flights';
-import { EntityResponseDto } from '@entrypoints/common/dto/response/entity.response.dto';
+import { EntityResponseDto } from '@entrypoints/mobile/common/dto/response/entity.response.dto';
 
 export class FlightLocationResponseDto {
   @ApiProperty() code!: string;

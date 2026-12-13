@@ -8,25 +8,25 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, ChevronDown } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type {
   CreateTravelerDocumentRequestDto,
-  ReferenceCountryResponseDto,
   TravelerResponseDto,
+  TravelerDocumentResponseDto,
 } from '../../../shared/api/generated/v1/models';
-import { ReferenceCountryResponseDtoFromJSON } from '../../../shared/api/generated/v1/models';
-import { apiRequestWithMeta } from '../../../shared/api/api-client';
-import { AppTextField, PrimaryButton, ScreenHeader } from '../../../shared/ui';
+import { AppTextField, CountrySelectField, PrimaryButton, ScreenHeader, SegmentedRadioGroup } from '../../../shared/ui';
 import { theme, typography } from '../../../shared/theme/theme';
+import { useCountries } from '../../../shared/reference/useCountries';
 import {
   createCustomerTraveler,
   createCustomerTravelerDocument,
+  updateCustomerTraveler,
+  updateCustomerTravelerDocument,
 } from '../../profile/api/travelers.api';
 import { customerTravelersQueryKey } from '../../profile/model/useCustomerTravelers';
 import passportMock from '../data/passport.mock.json';
@@ -36,9 +36,11 @@ type Props = {
   travelers: TravelerResponseDto[];
   onClose: () => void;
   onSaved: () => void;
+  traveler?: TravelerResponseDto;
+  editingDocument?: TravelerDocumentResponseDto;
 };
 
-type DocumentType = 'national_passport' | 'international_passport';
+type DocumentType = 'national_passport' | 'international_passport' | 'passport';
 type Gender = 'male' | 'female';
 
 function initialPassportForm() {
@@ -47,7 +49,6 @@ function initialPassportForm() {
     lastName: '',
     middleName: '',
     birthDate: '',
-    citizenship: 'UZ',
     number: '',
     issuingCountry: 'UZ',
     expiresAt: '',
@@ -61,6 +62,8 @@ export function AviaBookingDocumentModal({
   travelers,
   onClose,
   onSaved,
+  traveler,
+  editingDocument,
 }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -71,32 +74,31 @@ export function AviaBookingDocumentModal({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [documentTypeExpanded, setDocumentTypeExpanded] = useState(false);
-  const [citizenshipExpanded, setCitizenshipExpanded] = useState(false);
-  const [countrySearch, setCountrySearch] = useState('');
-  const countries = useQuery({
-    enabled: visible,
-    queryKey: ['reference', 'countries'],
-    queryFn: ({ signal }) => listCountries(signal),
-  });
+  const countries = useCountries(visible);
   const hasSelf = useMemo(
     () => travelers.some(traveler => traveler.relationship === 'self'),
     [travelers],
-  );
-  const selectedCitizenship = countries.data?.find(country => country.code === form.citizenship);
-  const filteredCountries = (countries.data ?? []).filter(country =>
-    `${country.name} ${country.code}`.toLowerCase().includes(countrySearch.toLowerCase()),
   );
 
   useEffect(() => {
     if (!visible) return;
     setError(null);
-    setDocumentType('international_passport');
-    setGender('male');
-    setForm(initialPassportForm());
+    const passport = traveler?.documents.find(item => item.id === editingDocument?.id);
+    setDocumentType(passport?.type === 'national_passport' || passport?.type === 'passport' ? passport.type : 'international_passport');
+    setGender(traveler?.gender === 'female' ? 'female' : 'male');
+    setForm(traveler ? {
+      firstName: passport?.firstNameLatin ?? traveler.firstNameLatin ?? traveler.firstName,
+      lastName: passport?.lastNameLatin ?? traveler.lastNameLatin ?? traveler.lastName,
+      middleName: traveler.middleName ?? '',
+      birthDate: traveler.birthDate ? formatDateInput(traveler.birthDate) : '',
+      number: '',
+      issuingCountry: passport?.issuingCountryCode ?? 'UZ',
+      expiresAt: passport?.expiresAt ? formatDateInput(passport.expiresAt) : '',
+      phone: traveler.phone ?? '',
+      email: traveler.email ?? '',
+    } : initialPassportForm());
     setDocumentTypeExpanded(false);
-    setCitizenshipExpanded(false);
-    setCountrySearch('');
-  }, [visible]);
+  }, [visible, traveler, editingDocument?.id]);
 
   const update = (key: keyof typeof form, value: string) =>
     setForm(current => ({ ...current, [key]: value }));
@@ -114,7 +116,7 @@ export function AviaBookingDocumentModal({
         return;
       }
       if (
-        !form.number.trim() ||
+        (!editingDocument && !form.number.trim()) ||
         !/^[A-Za-z]{2}$/.test(form.issuingCountry.trim()) ||
         (form.expiresAt.trim() && !parseDateInput(form.expiresAt))
       ) {
@@ -124,23 +126,25 @@ export function AviaBookingDocumentModal({
       if (
         !form.firstName.trim() ||
         !form.lastName.trim() ||
-        !parseDateInput(form.birthDate) ||
-        !/^[A-Za-z]{2}$/.test(form.citizenship.trim())
+        !parseDateInput(form.birthDate)
       ) {
         setError(t('search.booking.saveError'));
         return;
       }
-      const owner = await createCustomerTraveler({
+      const travelerInput = {
         relationship: hasSelf ? 'other' : 'self',
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         middleName: form.middleName.trim() || null,
         gender,
         birthDate: parseDateInput(form.birthDate),
-        citizenshipCountryCode: form.citizenship.trim().toUpperCase(),
+        citizenshipCountryCode: form.issuingCountry.trim().toUpperCase(),
         phone: form.phone.trim() || null,
         email: form.email.trim() || null,
-      });
+      } as const;
+      const owner = traveler
+        ? await updateCustomerTraveler(traveler.id, travelerInput)
+        : await createCustomerTraveler(travelerInput);
       createdTravelerId = owner.id;
 
       const document: CreateTravelerDocumentRequestDto = {
@@ -153,7 +157,18 @@ export function AviaBookingDocumentModal({
         firstNameLatin: form.firstName.trim().toUpperCase(),
         lastNameLatin: form.lastName.trim().toUpperCase(),
       };
-      await createCustomerTravelerDocument(owner.id, document);
+      if (editingDocument && traveler) {
+        await updateCustomerTravelerDocument(editingDocument.id, {
+          type: documentType,
+          ...(form.number.trim() ? { number: form.number.trim() } : {}),
+          issuingCountryCode: form.issuingCountry.trim().toUpperCase(),
+          expiresAt: form.expiresAt.trim() ? parseDateInput(form.expiresAt) : null,
+          firstNameLatin: form.firstName.trim().toUpperCase(),
+          lastNameLatin: form.lastName.trim().toUpperCase(),
+        });
+      } else {
+        await createCustomerTravelerDocument(owner.id, document);
+      }
       await queryClient.invalidateQueries({ queryKey: customerTravelersQueryKey });
       onSaved();
     } catch (caughtError) {
@@ -178,7 +193,7 @@ export function AviaBookingDocumentModal({
       <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
         <ScreenHeader
           onBack={onClose}
-          title={t('search.booking.passengerData')}
+          title={t(traveler ? 'search.booking.editPassenger' : 'search.booking.passengerData')}
         />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -189,23 +204,15 @@ export function AviaBookingDocumentModal({
             keyboardShouldPersistTaps="handled"
           >
             <Text style={styles.subtitle}>{t('search.booking.passengerDataHint')}</Text>
-            <View style={styles.genderRow}>
-              <Text style={styles.genderLabel}>{t('search.booking.gender')}:</Text>
-              {(['male', 'female'] as const).map(value => (
-                <Pressable
-                  key={value}
-                  onPress={() => setGender(value)}
-                  style={[
-                    styles.genderChoice,
-                    gender === value && styles.genderChoiceActive,
-                  ]}
-                >
-                  <Text style={[styles.choiceText, gender === value && styles.genderChoiceTextActive]}>
-                    {t(`search.booking.${value}`)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <SegmentedRadioGroup
+              accessibilityLabel={t('search.booking.gender')}
+              onChange={setGender}
+              options={(['male', 'female'] as const).map(value => ({
+                value,
+                label: t(`search.booking.${value}`),
+              }))}
+              value={gender}
+            />
             <View style={styles.formCard}>
               <AppTextField
                 autoCapitalize="characters"
@@ -231,50 +238,6 @@ export function AviaBookingDocumentModal({
                 trailing={<CalendarDays color={theme.colors.primary} size={19} />}
                 value={form.birthDate}
               />
-              {countries.isError ? (
-                <AppTextField
-                  label={t('search.booking.citizenship')}
-                  maxLength={2}
-                  onChangeText={value => update('citizenship', value)}
-                  placeholder="UZ"
-                  value={form.citizenship}
-                />
-              ) : (
-                <Pressable onPress={() => setCitizenshipExpanded(value => !value)} style={styles.selectField}>
-                  <View style={styles.selectText}>
-                    <Text style={styles.selectLabel}>{t('search.booking.citizenship')}</Text>
-                    <Text style={styles.selectValue}>{selectedCitizenship?.name ?? form.citizenship}</Text>
-                  </View>
-                  <ChevronDown color={theme.colors.textSecondary} size={19} />
-                </Pressable>
-              )}
-              {citizenshipExpanded && !countries.isError ? (
-                <View style={styles.countryMenu}>
-                  <TextInput
-                    onChangeText={setCountrySearch}
-                    placeholder={t('search.booking.searchCountry')}
-                    placeholderTextColor={theme.colors.inputPlaceholder}
-                    style={styles.countrySearch}
-                    value={countrySearch}
-                  />
-                  <ScrollView nestedScrollEnabled style={styles.countryList}>
-                    {filteredCountries.map(country => (
-                      <Pressable
-                        key={country.id}
-                        onPress={() => {
-                          update('citizenship', country.code);
-                          setCitizenshipExpanded(false);
-                          setCountrySearch('');
-                        }}
-                        style={styles.countryOption}
-                      >
-                        <Text style={styles.choiceText}>{country.name}</Text>
-                        <Text style={styles.countryCode}>{country.code}</Text>
-                      </Pressable>
-                    ))}
-                  </ScrollView>
-                </View>
-              ) : null}
             </View>
 
             <Text style={styles.label}>{t('search.booking.documentDetails')}</Text>
@@ -282,15 +245,16 @@ export function AviaBookingDocumentModal({
               <Pressable onPress={() => setDocumentTypeExpanded(value => !value)} style={styles.selectField}>
                 <View style={styles.selectText}>
                   <Text style={styles.selectLabel}>{t('search.booking.documentType')}</Text>
-                  <Text style={styles.selectValue}>{t(documentType === 'national_passport' ? 'search.booking.nationalPassport' : 'search.booking.internationalPassport')}</Text>
+                  <Text style={styles.selectValue}>{t(`profile.documentTypes.${documentType}`)}</Text>
                 </View>
                 <ChevronDown color={theme.colors.textSecondary} size={19} />
               </Pressable>
               {documentTypeExpanded ? (
                 <View style={styles.documentTypeChoices}>
                   {([
-                    ['national_passport', 'search.booking.nationalPassport'],
+                    ['passport', 'profile.documentTypes.passport'],
                     ['international_passport', 'search.booking.internationalPassport'],
+                    ['national_passport', 'search.booking.nationalPassport'],
                   ] as const).map(([value, label]) => (
                     <Pressable key={value} onPress={() => { setDocumentType(value); setDocumentTypeExpanded(false); }} style={styles.documentTypeChoice}>
                       <Text style={styles.choiceText}>{t(label)}</Text>
@@ -305,12 +269,13 @@ export function AviaBookingDocumentModal({
                 placeholder={t('search.booking.documentNumber')}
                 value={form.number}
               />
-              <AppTextField
-                autoCapitalize="characters"
+              {editingDocument ? <Text style={styles.subtitle}>{t('search.booking.documentNumberHidden', { number: editingDocument.maskedNumber })}</Text> : null}
+              <CountrySelectField
+                countries={countries.data ?? []}
+                error={countries.isError ? t('profile.countriesLoadError') : undefined}
                 label={t('search.booking.issuingCountry')}
-                maxLength={2}
-                onChangeText={value => update('issuingCountry', value)}
-                placeholder="UZ"
+                loading={countries.isPending}
+                onChange={value => update('issuingCountry', value)}
                 value={form.issuingCountry}
               />
               <AppTextField
@@ -354,22 +319,6 @@ export function AviaBookingDocumentModal({
   );
 }
 
-async function listCountries(signal?: AbortSignal): Promise<ReferenceCountryResponseDto[]> {
-  const allCountries: ReferenceCountryResponseDto[] = [];
-  let page = 1;
-  let totalPages = 1;
-  do {
-    const response = await apiRequestWithMeta<unknown[], { pagination?: { totalPages: number } }>(
-      `/reference/countries?page=${page}&limit=100`,
-      { signal },
-    );
-    allCountries.push(...response.data.map(ReferenceCountryResponseDtoFromJSON));
-    totalPages = response.meta?.pagination?.totalPages ?? page;
-    page += 1;
-  } while (page <= totalPages);
-  return allCountries;
-}
-
 function parseDateInput(value: string): Date | null {
   const trimmed = value.trim();
   const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(trimmed);
@@ -378,13 +327,20 @@ function parseDateInput(value: string): Date | null {
   const month = match ? Number(match[2]) : Number(isoMatch?.[2]);
   const year = match ? Number(match[3]) : Number(isoMatch?.[1]);
   if (!day || !month || !year) return null;
-  const date = new Date(year, month - 1, day);
+  // Birth dates are calendar dates, not instants. Keep them at UTC midnight
+  // because the generated API serializer formats Date values with toISOString().
+  const date = new Date(Date.UTC(year, month - 1, day));
   if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
   ) return null;
   return date;
+}
+
+function formatDateInput(value: Date): string {
+  const date = new Date(value);
+  return `${String(date.getUTCDate()).padStart(2, '0')}.${String(date.getUTCMonth() + 1).padStart(2, '0')}.${date.getUTCFullYear()}`;
 }
 
 const styles = StyleSheet.create({
@@ -399,16 +355,6 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
     padding: theme.spacing.md,
   },
-  genderRow: { alignItems: 'center', flexDirection: 'row', marginBottom: theme.spacing.md },
-  genderLabel: { ...typography.bodySemibold, marginRight: theme.spacing.sm },
-  genderChoice: {
-    borderColor: theme.colors.primary,
-    borderWidth: 1,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-  },
-  genderChoiceActive: { backgroundColor: theme.colors.primary },
-  genderChoiceTextActive: { color: theme.colors.white },
   choiceText: { ...typography.bodySmall },
   selectField: {
     alignItems: 'center',
@@ -423,18 +369,6 @@ const styles = StyleSheet.create({
   selectText: { flex: 1 },
   selectLabel: { ...typography.inputPlaceholder, marginBottom: theme.sizes.inputLabelGap },
   selectValue: { ...typography.inputValue },
-  countryMenu: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.sm,
-    borderWidth: 1,
-    marginBottom: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.sm,
-  },
-  countrySearch: { ...typography.inputValue, borderBottomColor: theme.colors.border, borderBottomWidth: 1, minHeight: theme.sizes.inputHeight },
-  countryList: { maxHeight: 200 },
-  countryOption: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', paddingVertical: theme.spacing.sm },
-  countryCode: { ...typography.caption },
   documentTypeChoices: { marginBottom: theme.spacing.sm },
   documentTypeChoice: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm },
   secondaryText: { ...typography.bodySemibold, color: theme.colors.primary },

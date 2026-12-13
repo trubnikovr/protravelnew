@@ -40,5 +40,5 @@ values.
 
 An administrator uploads one main image and up to 12 additional gallery
 images. Accepted formats are JPEG, PNG and WebP, up to 10 MB per file. Uploads
-are sent to `POST /api/v1/admin/files/images`; the returned URLs are persisted
+are sent to `POST /api/v1/dashboard/files/images`; the returned URLs are persisted
 in the tour contract. The dashboard never reads local backend filesystem paths.

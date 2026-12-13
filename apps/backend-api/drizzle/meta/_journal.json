@@ -253,6 +253,48 @@
       "when": 1795092684388,
       "tag": "0035_daffy_invaders",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796890000000,
+      "tag": "0036_flight_order_passengers",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796890100000,
+      "tag": "0037_add_generic_passport_document_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796896828477,
+      "tag": "0038_windy_amazoness",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796966814530,
+      "tag": "0039_ttbooking_exchange_journal",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796988951556,
+      "tag": "0040_magenta_fixer",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796992462726,
+      "tag": "0041_curvy_white_queen",
+      "breakpoints": true
     }
   ]
 }

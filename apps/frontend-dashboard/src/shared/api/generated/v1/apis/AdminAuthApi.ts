@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -104,7 +104,7 @@ export class AdminAuthApi extends runtime.BaseAPI implements AdminAuthApiInterfa
         }
 
 
-        let urlPath = `/api/v1/admin/auth/login`;
+        let urlPath = `/api/v1/dashboard/auth/login`;
 
         const response = await this.request({
             path: urlPath,
@@ -146,7 +146,7 @@ export class AdminAuthApi extends runtime.BaseAPI implements AdminAuthApiInterfa
             }
         }
 
-        let urlPath = `/api/v1/admin/auth/revoke-all`;
+        let urlPath = `/api/v1/dashboard/auth/revoke-all`;
 
         const response = await this.request({
             path: urlPath,

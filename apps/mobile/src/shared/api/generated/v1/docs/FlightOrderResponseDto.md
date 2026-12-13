@@ -15,7 +15,10 @@ Name | Type
 `recordLocator` | object
 `bookingExpiresAt` | object
 `providerStatus` | object
+`providerManagementAvailable` | boolean
 `failureCode` | object
+`ticketIssueStatus` | string
+`ticketNumbers` | Array&lt;string&gt;
 
 ## Example
 
@@ -33,7 +36,10 @@ const example = {
   "recordLocator": null,
   "bookingExpiresAt": null,
   "providerStatus": null,
+  "providerManagementAvailable": null,
   "failureCode": null,
+  "ticketIssueStatus": null,
+  "ticketNumbers": null,
 } satisfies FlightOrderResponseDto
 
 console.log(example)

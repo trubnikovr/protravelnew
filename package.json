@@ -21,7 +21,7 @@
     "backend:build": "npm run build --workspace @protravel/backend-api",
     "backend:db:check": "drizzle-kit check --config apps/backend-api/drizzle.config.ts",
     "backend:db:generate": "drizzle-kit generate --config apps/backend-api/drizzle.config.ts",
-    "backend:db:migrate": "drizzle-kit migrate --config apps/backend-api/drizzle.config.ts",
+    "backend:db:migrate": "node apps/backend-api/scripts/migrate-database.mjs",
     "backend:db:studio": "drizzle-kit studio --config apps/backend-api/drizzle.config.ts",
     "backend:dev": "npm run start:dev --workspace @protravel/backend-api",
     "backend:lint": "npm run lint --workspace @protravel/backend-api",

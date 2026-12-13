@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { Logger, ValidationPipe, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { inspect } from 'node:util';
 import { Logger as PinoLogger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { setupSwagger } from '@core/swagger/swagger';
@@ -11,6 +12,12 @@ import { setupSwagger } from '@core/swagger/swagger';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   const config = app.get(ConfigService);
+
+  if (config.get<string>('NODE_ENV') === 'development') {
+    inspect.defaultOptions.depth = null;
+    inspect.defaultOptions.maxArrayLength = null;
+    inspect.defaultOptions.maxStringLength = null;
+  }
 
   app.useLogger(app.get(PinoLogger));
   app.use(helmet());

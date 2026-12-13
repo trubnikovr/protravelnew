@@ -2,8 +2,8 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiArrayEnvelope } from '@core/http/swagger/api-envelope.decorator';
 import { SystemMessagesService } from '@modules/content';
-import { SystemMessageApiMapper } from '@entrypoints/common/system-messages/system-message-api.mapper';
-import { SystemMessageResponseDto } from '@entrypoints/common/system-messages/system-message.response.dto';
+import { SystemMessageApiMapper } from '@entrypoints/mobile/system-messages/mappers/system-message-api.mapper';
+import { SystemMessageResponseDto } from '@entrypoints/mobile/system-messages/dto/response/system-message.response.dto';
 
 @ApiTags('system-messages')
 @Controller('system-messages')

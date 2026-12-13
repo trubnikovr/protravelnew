@@ -26,3 +26,7 @@ export class FlightOrderCancelledDomainEvent extends DomainEvent<{
 }> {
   readonly name = 'flight-order.cancelled';
 }
+
+export class FlightPaidDomainEvent extends DomainEvent<{ orderId: string }> {
+  readonly name = 'flight_paid.v1';
+}

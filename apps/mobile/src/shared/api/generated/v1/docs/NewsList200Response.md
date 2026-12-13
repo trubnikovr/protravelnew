@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `data` | [Array&lt;NewsArticleResponseDto&gt;](NewsArticleResponseDto.md)
-`meta` | [ApiResponseMetaDto](ApiResponseMetaDto.md)
+`meta` | [NewsList200ResponseMeta](NewsList200ResponseMeta.md)
 
 ## Example
 

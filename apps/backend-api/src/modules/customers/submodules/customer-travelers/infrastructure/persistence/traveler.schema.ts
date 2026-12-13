@@ -35,6 +35,7 @@ export const travelerDocumentType = pgEnum('traveler_document_type', [
   'international_passport',
   'id_card',
   'birth_certificate',
+  'passport',
 ]);
 
 export const travelers = pgTable(
@@ -57,7 +58,6 @@ export const travelers = pgTable(
       .notNull()
       .default(TravelerGender.UNSPECIFIED),
     birthDate: date('birth_date'),
-    citizenshipCountryCode: varchar('citizenship_country_code', { length: 2 }),
     phone: varchar('phone', { length: 32 }),
     email: varchar('email', { length: 255 }),
     createdAt: timestamp('created_at', { withTimezone: true })

@@ -50,7 +50,7 @@ export interface AddTourBookingDocumentData {
   uploadedByAdminId: string;
 }
 
-export type BookingTravelerData = Omit<TourBookingTraveler, 'id' | 'travelerId'>;
+export type BookingTravelerData = Omit<TourBookingTraveler, 'id'>;
 
 export interface TourBookingsRepository {
   saveTraveler(bookingId: string, travelerId: string | null, data: BookingTravelerData): Promise<'saved' | 'full' | 'not_found'>;

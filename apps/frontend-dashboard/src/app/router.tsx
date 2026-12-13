@@ -22,6 +22,7 @@ import { FeaturedFlightLocationsScreen } from "@/screens/featured-flight-locatio
 import { TravelFactsScreen } from "@/screens/travel-facts/ui/TravelFactsScreen";
 import { SettingsScreen } from "@/screens/settings/ui/SettingsScreen";
 import { AppShell } from "@/widgets/app-shell/AppShell";
+import { TtbookingExchangesScreen } from "@/screens/ttbooking-exchanges/ui/TtbookingExchangesScreen";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -208,6 +209,16 @@ const settingsRoute = createRoute({
   component: SettingsScreen,
 });
 
+const ttbookingExchangesRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/ttbooking-exchanges",
+  beforeLoad: async ({context}) => {
+    const admin = await context.queryClient.ensureQueryData(currentAdminQueryOptions());
+    if (admin.role !== "super_admin") throw redirect({to: "/"});
+  },
+  component: TtbookingExchangesScreen,
+});
+
 const routeTree = rootRoute.addChildren([
   loginRoute,
   authenticatedRoute.addChildren([
@@ -223,6 +234,7 @@ const routeTree = rootRoute.addChildren([
     travelFactsRoute,
     featuredFlightLocationsRoute,
     settingsRoute,
+    ttbookingExchangesRoute,
   ]),
 ]);
 

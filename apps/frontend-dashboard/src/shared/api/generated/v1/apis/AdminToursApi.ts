@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -194,7 +194,7 @@ export class AdminToursApi extends runtime.BaseAPI implements AdminToursApiInter
             }
         }
 
-        let urlPath = `/api/v1/admin/tours`;
+        let urlPath = `/api/v1/dashboard/tours`;
 
         const response = await this.request({
             path: urlPath,
@@ -243,7 +243,7 @@ export class AdminToursApi extends runtime.BaseAPI implements AdminToursApiInter
             }
         }
 
-        let urlPath = `/api/v1/admin/tours/{id}`;
+        let urlPath = `/api/v1/dashboard/tours/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -291,7 +291,7 @@ export class AdminToursApi extends runtime.BaseAPI implements AdminToursApiInter
             }
         }
 
-        let urlPath = `/api/v1/admin/tours/{id}`;
+        let urlPath = `/api/v1/dashboard/tours/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -361,7 +361,7 @@ export class AdminToursApi extends runtime.BaseAPI implements AdminToursApiInter
             }
         }
 
-        let urlPath = `/api/v1/admin/tours`;
+        let urlPath = `/api/v1/dashboard/tours`;
 
         const response = await this.request({
             path: urlPath,
@@ -418,7 +418,7 @@ export class AdminToursApi extends runtime.BaseAPI implements AdminToursApiInter
             }
         }
 
-        let urlPath = `/api/v1/admin/tours/{id}`;
+        let urlPath = `/api/v1/dashboard/tours/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({

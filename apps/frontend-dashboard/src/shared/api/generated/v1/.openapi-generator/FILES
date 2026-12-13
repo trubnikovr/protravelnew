@@ -11,6 +11,7 @@ apis/AdminSystemMessagesApi.ts
 apis/AdminTourBookingsApi.ts
 apis/AdminToursApi.ts
 apis/AdminTravelFactsApi.ts
+apis/AdminTtbookingExchangesApi.ts
 apis/ReferenceApi.ts
 apis/index.ts
 docs/AdminAuthApi.md
@@ -52,6 +53,9 @@ docs/AdminTravelFactResponseDto.md
 docs/AdminTravelFactsApi.md
 docs/AdminTravelFactsCreate201Response.md
 docs/AdminTravelFactsList200Response.md
+docs/AdminTtbookingExchangesApi.md
+docs/AdminTtbookingExchangesGet200Response.md
+docs/AdminTtbookingExchangesList200Response.md
 docs/ApiResponseMetaDto.md
 docs/BookingTravelerRequestDto.md
 docs/CreateAdminNewsRequestDto.md
@@ -96,6 +100,9 @@ docs/TourProgramDayResponseDto.md
 docs/TourResponseDto.md
 docs/TravelerDocumentResponseDto.md
 docs/TravelerResponseDto.md
+docs/TtbookingExchangeDetailDto.md
+docs/TtbookingExchangeDto.md
+docs/TtbookingExchangeListDto.md
 docs/UpdateAdminNewsRequestDto.md
 docs/UpdateCustomerRequestDto.md
 docs/UpdateCustomerStatusRequestDto.md
@@ -133,6 +140,8 @@ models/AdminToursList200Response.ts
 models/AdminTravelFactResponseDto.ts
 models/AdminTravelFactsCreate201Response.ts
 models/AdminTravelFactsList200Response.ts
+models/AdminTtbookingExchangesGet200Response.ts
+models/AdminTtbookingExchangesList200Response.ts
 models/ApiResponseMetaDto.ts
 models/BookingTravelerRequestDto.ts
 models/CreateAdminNewsRequestDto.ts
@@ -176,6 +185,9 @@ models/TourProgramDayResponseDto.ts
 models/TourResponseDto.ts
 models/TravelerDocumentResponseDto.ts
 models/TravelerResponseDto.ts
+models/TtbookingExchangeDetailDto.ts
+models/TtbookingExchangeDto.ts
+models/TtbookingExchangeListDto.ts
 models/UpdateAdminNewsRequestDto.ts
 models/UpdateCustomerRequestDto.ts
 models/UpdateCustomerStatusRequestDto.ts

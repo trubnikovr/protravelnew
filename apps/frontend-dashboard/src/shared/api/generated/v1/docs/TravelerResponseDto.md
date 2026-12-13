@@ -18,7 +18,6 @@ Name | Type
 `lastNameLatin` | string
 `gender` | string
 `birthDate` | Date
-`citizenshipCountryCode` | string
 `phone` | string
 `email` | string
 `documents` | [Array&lt;TravelerDocumentResponseDto&gt;](TravelerDocumentResponseDto.md)
@@ -42,7 +41,6 @@ const example = {
   "lastNameLatin": null,
   "gender": null,
   "birthDate": null,
-  "citizenshipCountryCode": null,
   "phone": null,
   "email": null,
   "documents": null,

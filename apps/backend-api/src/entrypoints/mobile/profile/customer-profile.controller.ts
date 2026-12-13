@@ -6,7 +6,7 @@ import {
   type AuthenticatedCustomer,
 } from '@modules/customer-auth';
 import { CustomersService } from '@modules/customers';
-import { CurrentCustomer } from '@entrypoints/common/decorators/current-customer.decorator';
+import { CurrentCustomer } from '@entrypoints/mobile/common/decorators/current-customer.decorator';
 import { UpdateCustomerProfileRequestDto } from './dto/request/update-customer-profile.request.dto';
 import { CustomerProfileResponseDto } from './dto/response/customer-profile.response.dto';
 import { CustomerProfileApiMapper } from './customer-profile-api.mapper';

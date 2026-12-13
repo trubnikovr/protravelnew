@@ -8,6 +8,7 @@ import { i18n } from './src/shared/i18n';
 import { theme } from './src/shared/theme/theme';
 import { AuthSessionProvider } from './src/features/auth';
 import { ServerStateProvider } from './src/app/providers/ServerStateProvider';
+import { AppStatusGate } from './src/features/app-status';
 
 const navigationTheme: Theme = {
   dark: false,
@@ -50,7 +51,9 @@ function App() {
         <ServerStateProvider>
           <AuthSessionProvider>
             <NavigationContainer theme={navigationTheme}>
-              <AppNavigator />
+              <AppStatusGate>
+                <AppNavigator />
+              </AppStatusGate>
             </NavigationContainer>
           </AuthSessionProvider>
         </ServerStateProvider>

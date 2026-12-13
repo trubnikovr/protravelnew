@@ -18,15 +18,10 @@ export class CustomerAuthService {
 
   async createSession(customerId: string, phone: string) {
     const common = { sub: customerId, phone, scope: 'customer' as const };
-    const [accessToken, refreshToken] = await Promise.all([
-      this.signAccessToken(common),
-      this.signRefreshToken(common),
-    ]);
+    const accessToken = await this.signAccessToken(common);
     return {
       accessToken,
-      refreshToken,
       tokenType: 'Bearer' as const,
-      expiresIn: this.accessTokenTtl(),
     };
   }
 
@@ -61,24 +56,7 @@ export class CustomerAuthService {
       { ...common, type: 'access' } satisfies CustomerJwtPayload,
       {
         secret: this.config.getOrThrow<string>('CUSTOMER_JWT_ACCESS_SECRET'),
-        expiresIn: this.accessTokenTtl(),
       },
     );
-  }
-
-  private signRefreshToken(common: Omit<CustomerJwtPayload, 'type'>) {
-    return this.jwt.signAsync(
-      { ...common, type: 'refresh' } satisfies CustomerJwtPayload,
-      {
-        secret: this.config.getOrThrow<string>('CUSTOMER_JWT_REFRESH_SECRET'),
-        expiresIn: this.config.getOrThrow<number>(
-          'CUSTOMER_JWT_REFRESH_TTL_SECONDS',
-        ),
-      },
-    );
-  }
-
-  private accessTokenTtl(): number {
-    return this.config.getOrThrow<number>('CUSTOMER_JWT_ACCESS_TTL_SECONDS');
   }
 }

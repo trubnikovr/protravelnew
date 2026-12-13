@@ -37,6 +37,8 @@ import {
   TtbookingResponseTooLargeError,
 } from '@app/integrations/ttbooking/ttbooking-error.mapper';
 import { AppLogger } from '@core/logging/app-logger';
+import { sanitizeTtbookingDiagnostic } from '@app/integrations/ttbooking/ttbooking-log-sanitizer';
+import { TtbookingExchangeJournal, type TtbookingExchange } from '@app/integrations/ttbooking/ttbooking-exchange-journal.service';
 import { normalizeTtbookingBaggage } from './ttbooking-baggage';
 
 @Injectable()
@@ -46,6 +48,7 @@ export class TtbookingFlightProvider implements FlightProviderPort {
     private readonly config: ConfigService,
     private readonly errors: TtbookingErrorMapper,
     private readonly logger: AppLogger,
+    private readonly journal: TtbookingExchangeJournal,
   ) {
     this.logger.setContext(TtbookingFlightProvider.name);
   }
@@ -87,7 +90,10 @@ export class TtbookingFlightProvider implements FlightProviderPort {
 
   async getFareRules(offer: FlightOffer): Promise<FlightFareRules> {
     const url = this.config.get<string>('TTBOOKING_FARE_RULES_URL');
-    if (!url) throw this.errors.unavailable();
+    if (!url) {
+      this.logger.error({ command: 'FARE_RULES' }, 'TTBooking fare rules URL is not configured');
+      throw this.errors.unavailable();
+    }
     const ref = offer.data.providerReference;
     const response = await this.post<TtbookingRulesResponse>(url, {
       context: {
@@ -124,7 +130,7 @@ export class TtbookingFlightProvider implements FlightProviderPort {
           ],
         },
       },
-    });
+    }, 'FARE_RULES');
     return {
       sections: (response.respond?.remarkGroups?.remarkGroup ?? []).flatMap(
         (group) =>
@@ -167,10 +173,11 @@ export class TtbookingFlightProvider implements FlightProviderPort {
         command,
       },
       parameters,
-    });
+    }, command);
   }
 
-  private async post<T>(url: string, body: unknown): Promise<T> {
+  private async post<T>(url: string, body: unknown, command: string): Promise<T> {
+    const exchange = this.journal.begin(command, url, body, false);
     try {
       const response = await fetch(url, {
         method: 'POST',
@@ -184,21 +191,48 @@ export class TtbookingFlightProvider implements FlightProviderPort {
         ),
       });
 
-      if (!response.ok) throw new TtbookingHttpError(response.status);
-      return await this.readJson<T>(response);
+      exchange.httpStatus = response.status;
+      return await this.readResponse<T>(response, body, command, exchange);
     } catch (error) {
+      this.journal.setError(exchange, error);
+      this.logTransportError(command, error, body);
       throw this.errors.map(error);
-    }
+    } finally { this.journal.finish(exchange); }
   }
 
-  private async readJson<T>(response: Response): Promise<T> {
+  private async readResponse<T>(response: Response, body: unknown, command: string, exchange: TtbookingExchange): Promise<T> {
     const maximum =
       this.config.get<number>('TTBOOKING_MAX_RESPONSE_BYTES') ?? 10_485_760;
     const declared = Number(response.headers.get('content-length') ?? 0);
     if (declared > maximum) throw new TtbookingResponseTooLargeError();
     const buffer = Buffer.from(await response.arrayBuffer());
     if (buffer.byteLength > maximum) throw new TtbookingResponseTooLargeError();
-    return JSON.parse(buffer.toString('utf8')) as T;
+    const raw = buffer.toString('utf8');
+    this.journal.setResponse(exchange, response.status, raw);
+    let result: unknown;
+    try { result = JSON.parse(raw) as unknown; }
+    catch (error) {
+      this.logProviderResponse(command, response.status, raw, body, 'TTBooking response is not valid JSON');
+      if (!response.ok) throw new TtbookingHttpError(response.status);
+      throw error;
+    }
+    if (!response.ok) {
+      this.logProviderResponse(command, response.status, result, body, 'TTBooking returned an HTTP error');
+      throw new TtbookingHttpError(response.status);
+    }
+    return result as T;
+  }
+
+  private logProviderResponse(command: string, status: number, response: unknown, body: unknown, message: string): void {
+    this.logger.error({command, providerHttpStatus: status, providerResponse: sanitizeTtbookingDiagnostic(response, body)}, message);
+  }
+
+  private logTransportError(command: string, error: unknown, body: unknown): void {
+    if (error instanceof TtbookingHttpError || error instanceof SyntaxError) return;
+    const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+    const code = cause && typeof cause === 'object' && 'code' in cause && typeof cause.code === 'string' ? cause.code : undefined;
+    this.logger.error({command, errorName: error instanceof Error ? error.name : 'UnknownError', errorCode: code,
+      errorMessage: sanitizeTtbookingDiagnostic(cause instanceof Error ? cause.message : '', body)}, 'TTBooking request failed');
   }
 
   private mapOffers(

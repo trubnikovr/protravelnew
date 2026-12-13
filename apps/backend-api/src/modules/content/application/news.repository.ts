@@ -17,12 +17,14 @@ export type NewsArticleWriteData = {
 };
 
 export type NewsArticleUpdateData = Partial<NewsArticleWriteData>;
+export type NewsPagination = { page: number; limit: number };
+export type NewsPage<T> = { items: T[]; total: number };
 
 export interface NewsRepository {
   createReader(): Promise<string>;
   readerExists(readerId: string): Promise<boolean>;
-  listPublished(readerId: string): Promise<NewsFeedItem[]>;
-  listAll(): Promise<NewsArticle[]>;
+  listPublished(readerId: string, pagination: NewsPagination): Promise<NewsPage<NewsFeedItem>>;
+  listAll(pagination: NewsPagination): Promise<NewsPage<NewsArticle>>;
   create(data: NewsArticleWriteData): Promise<NewsArticle>;
   update(id: string, data: NewsArticleUpdateData): Promise<NewsArticle | null>;
   delete(id: string): Promise<boolean>;

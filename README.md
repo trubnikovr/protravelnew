@@ -58,7 +58,7 @@ Email, пароль и имя берутся из переменных `ADMIN_SE
 При старте backend обновляет контракты:
 
 - `packages/api-contract/v1/mobile.openapi.json`;
-- `packages/api-contract/v1/admin.openapi.json`.
+- `packages/api-contract/v1/dashboard.openapi.json`.
 
 После изменения admin API перегенерируйте TypeScript-клиент:
 
@@ -69,7 +69,7 @@ npm run dashboard:api:generate
 Swagger UI:
 
 - mobile: `http://localhost:3000/api/mobile/docs`;
-- admin: `http://localhost:3000/api/admin/docs`.
+- admin: `http://localhost:3000/api/dashboard/docs`.
 
 Проверить авторизацию можно через
 [`http-clients/admin-auth.http`](http-clients/admin-auth.http).

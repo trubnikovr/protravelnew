@@ -1,4 +1,5 @@
 export { CustomerTravelersModule } from './customer-travelers.module';
+export { DocumentCipherService } from './document-cipher.service';
 export {
   CustomerTravelersService,
   type BookingTravelerSelection,

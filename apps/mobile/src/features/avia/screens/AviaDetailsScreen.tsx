@@ -21,7 +21,7 @@ import type {
   FlightSegmentResponseDto,
 } from '../../../shared/api/generated/v1/models';
 import { theme, typography } from '../../../shared/theme/theme';
-import { PrimaryButton, TravelStateIcon } from '../../../shared/ui';
+import { PrimaryButton, SectionHeader, TravelStateIcon } from '../../../shared/ui';
 import { BookingAuthModal, useAuthSession } from '../../auth';
 import { formatFlightDuration } from '../components/AviaResultCard';
 import { useAviaOffer } from '../model/useAviaSearch';
@@ -191,9 +191,9 @@ export function AviaDetailsScreen({ navigation, route }: Props) {
             <Text style={styles.bookingPriceValue}>
               {data.formatted}
             </Text>
-            <Text style={styles.bookingPriceLabel}>
-              {expiry.expired ? t('search.offerExpired') : expiry.countdown ? t('search.offerExpiresIn', { time: expiry.countdown }) : t('search.details.ticketPrice')}
-            </Text>
+            {expiry.expired ? (
+              <Text style={styles.bookingPriceLabel}>{t('search.offerExpired')}</Text>
+            ) : null}
           </View>
           <View style={styles.bookingButton}>
             <PrimaryButton
@@ -271,9 +271,7 @@ function ItineraryDetails({
   if (!first || !last) return null;
   return (
     <View style={styles.itinerarySection}>
-      <Text style={styles.itineraryTitle}>
-        {locationLabel(first, true)} – {locationLabel(last, false)}
-      </Text>
+      <SectionHeader compact showAction={false} title={`${locationLabel(first, true)} – ${locationLabel(last, false)}`} />
       <Text style={styles.itineraryDuration}>
         {formatFlightDuration(
           itinerary.durationMinutes,
@@ -489,10 +487,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   itinerarySection: { marginTop: theme.spacing.md },
-  itineraryTitle: {
-    ...typography.flightDetailsAirline,
-    color: theme.colors.inputValue,
-  },
   itineraryDuration: {
     ...typography.flightBody,
     color: theme.colors.inputPlaceholder,

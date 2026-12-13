@@ -6,3 +6,10 @@ export async function listCustomerFlightBookings(): Promise<FlightOrderResponseD
   const data = await apiRequest<unknown[]>('/flight-orders?page=1&limit=100');
   return data.map(FlightOrderResponseDtoFromJSON);
 }
+
+export async function getCustomerFlightBooking(orderId: string): Promise<FlightOrderResponseDto> {
+  const response = await apiRequest<unknown>(`/flight-orders/${encodeURIComponent(orderId)}`);
+  const order = FlightOrderResponseDtoFromJSON(response);
+  if (!order) throw new Error('FLIGHT_ORDER_NOT_FOUND');
+  return order;
+}

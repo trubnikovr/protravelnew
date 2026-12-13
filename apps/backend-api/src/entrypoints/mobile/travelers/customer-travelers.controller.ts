@@ -13,20 +13,20 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentCustomer } from '@entrypoints/common/decorators/current-customer.decorator';
+import { CurrentCustomer } from '@entrypoints/mobile/common/decorators/current-customer.decorator';
 import { PaginatedResult } from '@core/http/contracts/api-response.contract';
 import {
   ApiEnvelope,
   ApiOkEnvelope,
   ApiPaginatedEnvelope,
 } from '@core/http/swagger/api-envelope.decorator';
-import { CreateTravelerDocumentRequestDto } from '@entrypoints/common/travelers/dto/request/create-traveler-document.request.dto';
-import { CreateTravelerRequestDto } from '@entrypoints/common/travelers/dto/request/create-traveler.request.dto';
-import { ListTravelersRequestDto } from '@entrypoints/common/travelers/dto/request/list-travelers.request.dto';
-import { UpdateTravelerDocumentRequestDto } from '@entrypoints/common/travelers/dto/request/update-traveler-document.request.dto';
-import { UpdateTravelerRequestDto } from '@entrypoints/common/travelers/dto/request/update-traveler.request.dto';
-import { TravelerResponseDto } from '@entrypoints/common/travelers/dto/response/traveler.response.dto';
-import { TravelerApiMapper } from '@entrypoints/common/travelers/traveler-api.mapper';
+import { CreateTravelerDocumentRequestDto } from '@entrypoints/mobile/travelers/dto/request/create-traveler-document.request.dto';
+import { CreateTravelerRequestDto } from '@entrypoints/mobile/travelers/dto/request/create-traveler.request.dto';
+import { AddTravelerDocumentWithDetailsRequestDto, CreateTravelerWithDocumentRequestDto, UpdateTravelerWithDocumentRequestDto } from '@entrypoints/mobile/travelers/dto/request/save-traveler-with-document.request.dto';
+import { ListTravelersRequestDto } from '@entrypoints/mobile/travelers/dto/request/list-travelers.request.dto';
+import { UpdateTravelerRequestDto } from '@entrypoints/mobile/travelers/dto/request/update-traveler.request.dto';
+import { TravelerResponseDto } from '@entrypoints/mobile/travelers/dto/response/traveler.response.dto';
+import { TravelerApiMapper } from '@entrypoints/mobile/travelers/mappers/traveler-api.mapper';
 import {
   CustomerJwtAuthGuard,
   type AuthenticatedCustomer,
@@ -61,6 +61,19 @@ export class CustomerTravelersController {
     );
   }
 
+  /** @see GET /api/v1/me/travelers/:travelerId */
+  @Get(':travelerId')
+  @ApiOperation({ summary: 'Get one owned traveler and their documents' })
+  @ApiOkEnvelope(TravelerResponseDto)
+  async getById(
+    @CurrentCustomer() customer: AuthenticatedCustomer,
+    @Param('travelerId', ParseUUIDPipe) travelerId: string,
+  ): Promise<TravelerResponseDto> {
+    return TravelerApiMapper.toResponse(
+      await this.travelers.getById(customer.id, travelerId),
+    );
+  }
+
   /** @see POST /api/v1/me/travelers */
   @Post()
   @ApiOperation({ summary: 'Add current customer or a family traveler' })
@@ -72,6 +85,30 @@ export class CustomerTravelersController {
     return TravelerApiMapper.toResponse(
       await this.travelers.create(customer.id, dto),
     );
+  }
+
+  /** @see POST /api/v1/me/travelers/with-document */
+  @Post('with-document')
+  @ApiOperation({ summary: 'Create an owned traveler and document together' })
+  @ApiEnvelope(TravelerResponseDto, HttpStatus.CREATED)
+  async createWithDocument(@CurrentCustomer() customer: AuthenticatedCustomer, @Body() dto: CreateTravelerWithDocumentRequestDto): Promise<TravelerResponseDto> {
+    return TravelerApiMapper.toResponse(await this.travelers.createWithDocument(customer.id, dto.traveler, dto.document));
+  }
+
+  /** @see PATCH /api/v1/me/travelers/:travelerId/documents/:documentId */
+  @Patch(':travelerId/documents/:documentId')
+  @ApiOperation({ summary: 'Update an owned traveler and document together' })
+  @ApiOkEnvelope(TravelerResponseDto)
+  async updateWithDocument(@CurrentCustomer() customer: AuthenticatedCustomer, @Param('travelerId', ParseUUIDPipe) travelerId: string, @Param('documentId', ParseUUIDPipe) documentId: string, @Body() dto: UpdateTravelerWithDocumentRequestDto): Promise<TravelerResponseDto> {
+    return TravelerApiMapper.toResponse(await this.travelers.updateWithDocument(customer.id, travelerId, documentId, dto.traveler, dto.document));
+  }
+
+  /** @see POST /api/v1/me/travelers/:travelerId/with-document */
+  @Post(':travelerId/with-document')
+  @ApiOperation({ summary: 'Update an owned traveler and add a document together' })
+  @ApiEnvelope(TravelerResponseDto, HttpStatus.CREATED)
+  async addDocumentWithDetails(@CurrentCustomer() customer: AuthenticatedCustomer, @Param('travelerId', ParseUUIDPipe) travelerId: string, @Body() dto: AddTravelerDocumentWithDetailsRequestDto): Promise<TravelerResponseDto> {
+    return TravelerApiMapper.toResponse(await this.travelers.addDocumentWithDetails(customer.id, travelerId, dto.traveler, dto.document));
   }
 
   /** @see PATCH /api/v1/me/travelers/:travelerId */
@@ -113,35 +150,4 @@ export class CustomerTravelersController {
     );
   }
 
-  /** @see PATCH /api/v1/me/travelers/:travelerId/documents/:documentId */
-  @Patch(':travelerId/documents/:documentId')
-  @ApiOperation({ summary: 'Update encrypted own traveler document' })
-  @ApiOkEnvelope(TravelerResponseDto)
-  async updateDocument(
-    @CurrentCustomer() customer: AuthenticatedCustomer,
-    @Param('travelerId', ParseUUIDPipe) travelerId: string,
-    @Param('documentId', ParseUUIDPipe) documentId: string,
-    @Body() dto: UpdateTravelerDocumentRequestDto,
-  ): Promise<TravelerResponseDto> {
-    return TravelerApiMapper.toResponse(
-      await this.travelers.updateDocument(
-        customer.id,
-        travelerId,
-        documentId,
-        dto,
-      ),
-    );
-  }
-
-  /** @see DELETE /api/v1/me/travelers/:travelerId/documents/:documentId */
-  @Delete(':travelerId/documents/:documentId')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete own traveler document' })
-  async deleteDocument(
-    @CurrentCustomer() customer: AuthenticatedCustomer,
-    @Param('travelerId', ParseUUIDPipe) travelerId: string,
-    @Param('documentId', ParseUUIDPipe) documentId: string,
-  ): Promise<void> {
-    await this.travelers.deleteDocument(customer.id, travelerId, documentId);
-  }
 }

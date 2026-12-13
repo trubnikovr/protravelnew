@@ -13,7 +13,7 @@ the ignored `http-client.private.env.json` file. Start the backend at
 Swagger:
 
 - mobile: `http://localhost:3000/api/mobile/docs`;
-- admin/backend: `http://localhost:3000/api/admin/docs`.
+- admin/backend: `http://localhost:3000/api/dashboard/docs`.
 
 Set request-specific IDs such as `tourId` in the JetBrains environment before
 running detail scenarios.

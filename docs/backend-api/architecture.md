@@ -91,9 +91,15 @@ reduce the core score or make the API unavailable.
 
 `src/entrypoints` is the API layer and contains three independent interfaces:
 
-- `backend/` — system endpoints owned by the backend itself;
+- `backend/` — system endpoints owned by the backend itself, such as health
+  checks;
 - `mobile/` — public and authenticated API used by the mobile application;
-- `admin/` — administrative API used by the back-office dashboard.
+- `dashboard/` — administrative API used by the back-office dashboard.
+
+Image transformation is a mobile API endpoint because the mobile client
+requests named image presets for its home cards. Dashboard image upload and
+management stay in `dashboard/files`; the dashboard currently uses the original
+uploaded image and does not expose a separate transformation endpoint.
 
 Each entrypoint is split into product submodules such as `auth`, `customers`,
 `search`, `orders`, `reviews`, `content` and `support`.
@@ -111,11 +117,15 @@ src/
 │   │   │   ├── auth.controller.ts
 │   │   │   └── auth-entrypoint.module.ts
 │   │   └── mobile-entrypoint.module.ts
-│   ├── admin/
+│   ├── dashboard/
 │       ├── auth/
+│       │   ├── auth.controller.ts
+│       │   └── dto/
+│       │       ├── request/
+│       │       └── response/
 │       ├── users/
 │       ├── orders/
-│       └── admin-entrypoint.module.ts
+│       └── dashboard-entrypoint.module.ts
 │   └── backend/
 │       ├── health/
 │       └── backend-entrypoint.module.ts
@@ -143,6 +153,9 @@ Mandatory boundaries:
   domain services;
 - request and response DTOs are separated into `dto/request` and
   `dto/response`;
+- administrative controllers live in their endpoint area's directory, alongside
+  `dto/request` and `dto/response`; each DTO has a descriptive file in the
+  matching directory;
 - API mappers convert domain models into response DTOs;
 - business logic and database access belong to `src/modules`, never to an
   entrypoint;
@@ -159,9 +172,10 @@ Mandatory boundaries:
 - routes have no `mobile` prefix: `/api/v1/search`, `/api/v1/orders`;
 - user authentication is exposed under `/api/v1/auth`.
 
-### Admin API
+### Dashboard API
 
-- All routes use the `/api/v1/admin` prefix;
+- All routes use the `/api/v1/dashboard` prefix;
+- `/api/v1/admin` remains available as a compatibility alias for existing clients;
 - uses a separate admin JWT strategy and `AdminJwtAuthGuard`;
 - current administrator is provided by `@CurrentAdmin()`;
 - permissions are checked by `PermissionsGuard`;
@@ -171,19 +185,19 @@ Mandatory boundaries:
 ### Entrypoint aggregation and Swagger
 
 - `MobileEntrypointModule` aggregates all mobile API submodules;
-- `AdminEntrypointModule` aggregates all admin API submodules;
+- `DashboardEntrypointModule` aggregates all dashboard API submodules;
 - all three entrypoint modules are imported by `AppModule`;
 - mobile Swagger is exposed at `/api/mobile/docs` with an API-version selector;
-- admin Swagger is exposed at `/api/admin/docs` with an API-version selector;
+- dashboard Swagger is exposed at `/api/dashboard/docs` with an API-version selector;
 - versioned JSON is exposed under `/api/v1/<audience>/openapi.json`;
 - generated contracts belong in version directories such as
   `packages/api-contract/v1/mobile.openapi.json` and
-  `packages/api-contract/v1/admin.openapi.json`.
+  `packages/api-contract/v1/dashboard.openapi.json`.
 
-To add an API endpoint, create the appropriate mobile/admin entrypoint
+To add an API endpoint, create the appropriate mobile/dashboard entrypoint
 submodule, controller, request DTO, response DTO and API mapper. Import the
 required domain module and register the entrypoint submodule in
-`mobile-entrypoint.module.ts` or `admin-entrypoint.module.ts`.
+`mobile-entrypoint.module.ts` or `dashboard-entrypoint.module.ts`.
 
 ## Database
 

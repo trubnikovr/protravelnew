@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -15,26 +15,32 @@
 
 import * as runtime from '../runtime';
 import type {
+  AddTravelerDocumentWithDetailsRequestDto,
   CreateTravelerDocumentRequestDto,
   CreateTravelerRequestDto,
+  CreateTravelerWithDocumentRequestDto,
   CustomerTravelersCreate201Response,
   CustomerTravelersList200Response,
-  UpdateTravelerDocumentRequestDto,
   UpdateTravelerRequestDto,
+  UpdateTravelerWithDocumentRequestDto,
 } from '../models/index';
 import {
+    AddTravelerDocumentWithDetailsRequestDtoFromJSON,
+    AddTravelerDocumentWithDetailsRequestDtoToJSON,
     CreateTravelerDocumentRequestDtoFromJSON,
     CreateTravelerDocumentRequestDtoToJSON,
     CreateTravelerRequestDtoFromJSON,
     CreateTravelerRequestDtoToJSON,
+    CreateTravelerWithDocumentRequestDtoFromJSON,
+    CreateTravelerWithDocumentRequestDtoToJSON,
     CustomerTravelersCreate201ResponseFromJSON,
     CustomerTravelersCreate201ResponseToJSON,
     CustomerTravelersList200ResponseFromJSON,
     CustomerTravelersList200ResponseToJSON,
-    UpdateTravelerDocumentRequestDtoFromJSON,
-    UpdateTravelerDocumentRequestDtoToJSON,
     UpdateTravelerRequestDtoFromJSON,
     UpdateTravelerRequestDtoToJSON,
+    UpdateTravelerWithDocumentRequestDtoFromJSON,
+    UpdateTravelerWithDocumentRequestDtoToJSON,
 } from '../models/index';
 
 export interface CustomerTravelersAddDocumentRequest {
@@ -43,9 +49,20 @@ export interface CustomerTravelersAddDocumentRequest {
     acceptLanguage?: CustomerTravelersAddDocumentAcceptLanguageEnum;
 }
 
+export interface CustomerTravelersAddDocumentWithDetailsRequest {
+    travelerId: string;
+    addTravelerDocumentWithDetailsRequestDto: AddTravelerDocumentWithDetailsRequestDto;
+    acceptLanguage?: CustomerTravelersAddDocumentWithDetailsAcceptLanguageEnum;
+}
+
 export interface CustomerTravelersCreateRequest {
     createTravelerRequestDto: CreateTravelerRequestDto;
     acceptLanguage?: CustomerTravelersCreateAcceptLanguageEnum;
+}
+
+export interface CustomerTravelersCreateWithDocumentRequest {
+    createTravelerWithDocumentRequestDto: CreateTravelerWithDocumentRequestDto;
+    acceptLanguage?: CustomerTravelersCreateWithDocumentAcceptLanguageEnum;
 }
 
 export interface CustomerTravelersDeleteRequest {
@@ -53,10 +70,9 @@ export interface CustomerTravelersDeleteRequest {
     acceptLanguage?: CustomerTravelersDeleteAcceptLanguageEnum;
 }
 
-export interface CustomerTravelersDeleteDocumentRequest {
+export interface CustomerTravelersGetByIdRequest {
     travelerId: string;
-    documentId: string;
-    acceptLanguage?: CustomerTravelersDeleteDocumentAcceptLanguageEnum;
+    acceptLanguage?: CustomerTravelersGetByIdAcceptLanguageEnum;
 }
 
 export interface CustomerTravelersListRequest {
@@ -73,11 +89,11 @@ export interface CustomerTravelersUpdateRequest {
     acceptLanguage?: CustomerTravelersUpdateAcceptLanguageEnum;
 }
 
-export interface CustomerTravelersUpdateDocumentRequest {
+export interface CustomerTravelersUpdateWithDocumentRequest {
     travelerId: string;
     documentId: string;
-    updateTravelerDocumentRequestDto: UpdateTravelerDocumentRequestDto;
-    acceptLanguage?: CustomerTravelersUpdateDocumentAcceptLanguageEnum;
+    updateTravelerWithDocumentRequestDto: UpdateTravelerWithDocumentRequestDto;
+    acceptLanguage?: CustomerTravelersUpdateWithDocumentAcceptLanguageEnum;
 }
 
 /**
@@ -106,6 +122,23 @@ export interface MeTravelersApiInterface {
 
     /**
      * 
+     * @summary Update an owned traveler and add a document together
+     * @param {string} travelerId 
+     * @param {AddTravelerDocumentWithDetailsRequestDto} addTravelerDocumentWithDetailsRequestDto 
+     * @param {'ru' | 'uz' | 'en'} [acceptLanguage] Response language. Defaults to ru.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof MeTravelersApiInterface
+     */
+    customerTravelersAddDocumentWithDetailsRaw(requestParameters: CustomerTravelersAddDocumentWithDetailsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>>;
+
+    /**
+     * Update an owned traveler and add a document together
+     */
+    customerTravelersAddDocumentWithDetails(requestParameters: CustomerTravelersAddDocumentWithDetailsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response>;
+
+    /**
+     * 
      * @summary Add current customer or a family traveler
      * @param {CreateTravelerRequestDto} createTravelerRequestDto 
      * @param {'ru' | 'uz' | 'en'} [acceptLanguage] Response language. Defaults to ru.
@@ -119,6 +152,22 @@ export interface MeTravelersApiInterface {
      * Add current customer or a family traveler
      */
     customerTravelersCreate(requestParameters: CustomerTravelersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response>;
+
+    /**
+     * 
+     * @summary Create an owned traveler and document together
+     * @param {CreateTravelerWithDocumentRequestDto} createTravelerWithDocumentRequestDto 
+     * @param {'ru' | 'uz' | 'en'} [acceptLanguage] Response language. Defaults to ru.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof MeTravelersApiInterface
+     */
+    customerTravelersCreateWithDocumentRaw(requestParameters: CustomerTravelersCreateWithDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>>;
+
+    /**
+     * Create an owned traveler and document together
+     */
+    customerTravelersCreateWithDocument(requestParameters: CustomerTravelersCreateWithDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response>;
 
     /**
      * 
@@ -138,20 +187,19 @@ export interface MeTravelersApiInterface {
 
     /**
      * 
-     * @summary Delete own traveler document
+     * @summary Get one owned traveler and their documents
      * @param {string} travelerId 
-     * @param {string} documentId 
      * @param {'ru' | 'uz' | 'en'} [acceptLanguage] Response language. Defaults to ru.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof MeTravelersApiInterface
      */
-    customerTravelersDeleteDocumentRaw(requestParameters: CustomerTravelersDeleteDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    customerTravelersGetByIdRaw(requestParameters: CustomerTravelersGetByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>>;
 
     /**
-     * Delete own traveler document
+     * Get one owned traveler and their documents
      */
-    customerTravelersDeleteDocument(requestParameters: CustomerTravelersDeleteDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    customerTravelersGetById(requestParameters: CustomerTravelersGetByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response>;
 
     /**
      * 
@@ -191,21 +239,21 @@ export interface MeTravelersApiInterface {
 
     /**
      * 
-     * @summary Update encrypted own traveler document
+     * @summary Update an owned traveler and document together
      * @param {string} travelerId 
      * @param {string} documentId 
-     * @param {UpdateTravelerDocumentRequestDto} updateTravelerDocumentRequestDto 
+     * @param {UpdateTravelerWithDocumentRequestDto} updateTravelerWithDocumentRequestDto 
      * @param {'ru' | 'uz' | 'en'} [acceptLanguage] Response language. Defaults to ru.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof MeTravelersApiInterface
      */
-    customerTravelersUpdateDocumentRaw(requestParameters: CustomerTravelersUpdateDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>>;
+    customerTravelersUpdateWithDocumentRaw(requestParameters: CustomerTravelersUpdateWithDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>>;
 
     /**
-     * Update encrypted own traveler document
+     * Update an owned traveler and document together
      */
-    customerTravelersUpdateDocument(requestParameters: CustomerTravelersUpdateDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response>;
+    customerTravelersUpdateWithDocument(requestParameters: CustomerTravelersUpdateWithDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response>;
 
 }
 
@@ -274,6 +322,65 @@ export class MeTravelersApi extends runtime.BaseAPI implements MeTravelersApiInt
     }
 
     /**
+     * Update an owned traveler and add a document together
+     */
+    async customerTravelersAddDocumentWithDetailsRaw(requestParameters: CustomerTravelersAddDocumentWithDetailsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>> {
+        if (requestParameters['travelerId'] == null) {
+            throw new runtime.RequiredError(
+                'travelerId',
+                'Required parameter "travelerId" was null or undefined when calling customerTravelersAddDocumentWithDetails().'
+            );
+        }
+
+        if (requestParameters['addTravelerDocumentWithDetailsRequestDto'] == null) {
+            throw new runtime.RequiredError(
+                'addTravelerDocumentWithDetailsRequestDto',
+                'Required parameter "addTravelerDocumentWithDetailsRequestDto" was null or undefined when calling customerTravelersAddDocumentWithDetails().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['acceptLanguage'] != null) {
+            headerParameters['Accept-Language'] = String(requestParameters['acceptLanguage']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/me/travelers/{travelerId}/with-document`;
+        urlPath = urlPath.replace(`{${"travelerId"}}`, encodeURIComponent(String(requestParameters['travelerId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: AddTravelerDocumentWithDetailsRequestDtoToJSON(requestParameters['addTravelerDocumentWithDetailsRequestDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CustomerTravelersCreate201ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Update an owned traveler and add a document together
+     */
+    async customerTravelersAddDocumentWithDetails(requestParameters: CustomerTravelersAddDocumentWithDetailsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response> {
+        const response = await this.customerTravelersAddDocumentWithDetailsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Add current customer or a family traveler
      */
     async customerTravelersCreateRaw(requestParameters: CustomerTravelersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>> {
@@ -321,6 +428,57 @@ export class MeTravelersApi extends runtime.BaseAPI implements MeTravelersApiInt
      */
     async customerTravelersCreate(requestParameters: CustomerTravelersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response> {
         const response = await this.customerTravelersCreateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Create an owned traveler and document together
+     */
+    async customerTravelersCreateWithDocumentRaw(requestParameters: CustomerTravelersCreateWithDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>> {
+        if (requestParameters['createTravelerWithDocumentRequestDto'] == null) {
+            throw new runtime.RequiredError(
+                'createTravelerWithDocumentRequestDto',
+                'Required parameter "createTravelerWithDocumentRequestDto" was null or undefined when calling customerTravelersCreateWithDocument().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['acceptLanguage'] != null) {
+            headerParameters['Accept-Language'] = String(requestParameters['acceptLanguage']);
+        }
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/me/travelers/with-document`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateTravelerWithDocumentRequestDtoToJSON(requestParameters['createTravelerWithDocumentRequestDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CustomerTravelersCreate201ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Create an owned traveler and document together
+     */
+    async customerTravelersCreateWithDocument(requestParameters: CustomerTravelersCreateWithDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response> {
+        const response = await this.customerTravelersCreateWithDocumentRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -373,20 +531,13 @@ export class MeTravelersApi extends runtime.BaseAPI implements MeTravelersApiInt
     }
 
     /**
-     * Delete own traveler document
+     * Get one owned traveler and their documents
      */
-    async customerTravelersDeleteDocumentRaw(requestParameters: CustomerTravelersDeleteDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+    async customerTravelersGetByIdRaw(requestParameters: CustomerTravelersGetByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>> {
         if (requestParameters['travelerId'] == null) {
             throw new runtime.RequiredError(
                 'travelerId',
-                'Required parameter "travelerId" was null or undefined when calling customerTravelersDeleteDocument().'
-            );
-        }
-
-        if (requestParameters['documentId'] == null) {
-            throw new runtime.RequiredError(
-                'documentId',
-                'Required parameter "documentId" was null or undefined when calling customerTravelersDeleteDocument().'
+                'Required parameter "travelerId" was null or undefined when calling customerTravelersGetById().'
             );
         }
 
@@ -407,25 +558,25 @@ export class MeTravelersApi extends runtime.BaseAPI implements MeTravelersApiInt
             }
         }
 
-        let urlPath = `/api/v1/me/travelers/{travelerId}/documents/{documentId}`;
+        let urlPath = `/api/v1/me/travelers/{travelerId}`;
         urlPath = urlPath.replace(`{${"travelerId"}}`, encodeURIComponent(String(requestParameters['travelerId'])));
-        urlPath = urlPath.replace(`{${"documentId"}}`, encodeURIComponent(String(requestParameters['documentId'])));
 
         const response = await this.request({
             path: urlPath,
-            method: 'DELETE',
+            method: 'GET',
             headers: headerParameters,
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.VoidApiResponse(response);
+        return new runtime.JSONApiResponse(response, (jsonValue) => CustomerTravelersCreate201ResponseFromJSON(jsonValue));
     }
 
     /**
-     * Delete own traveler document
+     * Get one owned traveler and their documents
      */
-    async customerTravelersDeleteDocument(requestParameters: CustomerTravelersDeleteDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
-        await this.customerTravelersDeleteDocumentRaw(requestParameters, initOverrides);
+    async customerTravelersGetById(requestParameters: CustomerTravelersGetByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response> {
+        const response = await this.customerTravelersGetByIdRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
     /**
@@ -545,27 +696,27 @@ export class MeTravelersApi extends runtime.BaseAPI implements MeTravelersApiInt
     }
 
     /**
-     * Update encrypted own traveler document
+     * Update an owned traveler and document together
      */
-    async customerTravelersUpdateDocumentRaw(requestParameters: CustomerTravelersUpdateDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>> {
+    async customerTravelersUpdateWithDocumentRaw(requestParameters: CustomerTravelersUpdateWithDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CustomerTravelersCreate201Response>> {
         if (requestParameters['travelerId'] == null) {
             throw new runtime.RequiredError(
                 'travelerId',
-                'Required parameter "travelerId" was null or undefined when calling customerTravelersUpdateDocument().'
+                'Required parameter "travelerId" was null or undefined when calling customerTravelersUpdateWithDocument().'
             );
         }
 
         if (requestParameters['documentId'] == null) {
             throw new runtime.RequiredError(
                 'documentId',
-                'Required parameter "documentId" was null or undefined when calling customerTravelersUpdateDocument().'
+                'Required parameter "documentId" was null or undefined when calling customerTravelersUpdateWithDocument().'
             );
         }
 
-        if (requestParameters['updateTravelerDocumentRequestDto'] == null) {
+        if (requestParameters['updateTravelerWithDocumentRequestDto'] == null) {
             throw new runtime.RequiredError(
-                'updateTravelerDocumentRequestDto',
-                'Required parameter "updateTravelerDocumentRequestDto" was null or undefined when calling customerTravelersUpdateDocument().'
+                'updateTravelerWithDocumentRequestDto',
+                'Required parameter "updateTravelerWithDocumentRequestDto" was null or undefined when calling customerTravelersUpdateWithDocument().'
             );
         }
 
@@ -597,17 +748,17 @@ export class MeTravelersApi extends runtime.BaseAPI implements MeTravelersApiInt
             method: 'PATCH',
             headers: headerParameters,
             query: queryParameters,
-            body: UpdateTravelerDocumentRequestDtoToJSON(requestParameters['updateTravelerDocumentRequestDto']),
+            body: UpdateTravelerWithDocumentRequestDtoToJSON(requestParameters['updateTravelerWithDocumentRequestDto']),
         }, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => CustomerTravelersCreate201ResponseFromJSON(jsonValue));
     }
 
     /**
-     * Update encrypted own traveler document
+     * Update an owned traveler and document together
      */
-    async customerTravelersUpdateDocument(requestParameters: CustomerTravelersUpdateDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response> {
-        const response = await this.customerTravelersUpdateDocumentRaw(requestParameters, initOverrides);
+    async customerTravelersUpdateWithDocument(requestParameters: CustomerTravelersUpdateWithDocumentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CustomerTravelersCreate201Response> {
+        const response = await this.customerTravelersUpdateWithDocumentRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -625,12 +776,30 @@ export type CustomerTravelersAddDocumentAcceptLanguageEnum = typeof CustomerTrav
 /**
  * @export
  */
+export const CustomerTravelersAddDocumentWithDetailsAcceptLanguageEnum = {
+    ru: 'ru',
+    uz: 'uz',
+    en: 'en'
+} as const;
+export type CustomerTravelersAddDocumentWithDetailsAcceptLanguageEnum = typeof CustomerTravelersAddDocumentWithDetailsAcceptLanguageEnum[keyof typeof CustomerTravelersAddDocumentWithDetailsAcceptLanguageEnum];
+/**
+ * @export
+ */
 export const CustomerTravelersCreateAcceptLanguageEnum = {
     ru: 'ru',
     uz: 'uz',
     en: 'en'
 } as const;
 export type CustomerTravelersCreateAcceptLanguageEnum = typeof CustomerTravelersCreateAcceptLanguageEnum[keyof typeof CustomerTravelersCreateAcceptLanguageEnum];
+/**
+ * @export
+ */
+export const CustomerTravelersCreateWithDocumentAcceptLanguageEnum = {
+    ru: 'ru',
+    uz: 'uz',
+    en: 'en'
+} as const;
+export type CustomerTravelersCreateWithDocumentAcceptLanguageEnum = typeof CustomerTravelersCreateWithDocumentAcceptLanguageEnum[keyof typeof CustomerTravelersCreateWithDocumentAcceptLanguageEnum];
 /**
  * @export
  */
@@ -643,12 +812,12 @@ export type CustomerTravelersDeleteAcceptLanguageEnum = typeof CustomerTravelers
 /**
  * @export
  */
-export const CustomerTravelersDeleteDocumentAcceptLanguageEnum = {
+export const CustomerTravelersGetByIdAcceptLanguageEnum = {
     ru: 'ru',
     uz: 'uz',
     en: 'en'
 } as const;
-export type CustomerTravelersDeleteDocumentAcceptLanguageEnum = typeof CustomerTravelersDeleteDocumentAcceptLanguageEnum[keyof typeof CustomerTravelersDeleteDocumentAcceptLanguageEnum];
+export type CustomerTravelersGetByIdAcceptLanguageEnum = typeof CustomerTravelersGetByIdAcceptLanguageEnum[keyof typeof CustomerTravelersGetByIdAcceptLanguageEnum];
 /**
  * @export
  */
@@ -688,9 +857,9 @@ export type CustomerTravelersUpdateAcceptLanguageEnum = typeof CustomerTravelers
 /**
  * @export
  */
-export const CustomerTravelersUpdateDocumentAcceptLanguageEnum = {
+export const CustomerTravelersUpdateWithDocumentAcceptLanguageEnum = {
     ru: 'ru',
     uz: 'uz',
     en: 'en'
 } as const;
-export type CustomerTravelersUpdateDocumentAcceptLanguageEnum = typeof CustomerTravelersUpdateDocumentAcceptLanguageEnum[keyof typeof CustomerTravelersUpdateDocumentAcceptLanguageEnum];
+export type CustomerTravelersUpdateWithDocumentAcceptLanguageEnum = typeof CustomerTravelersUpdateWithDocumentAcceptLanguageEnum[keyof typeof CustomerTravelersUpdateWithDocumentAcceptLanguageEnum];

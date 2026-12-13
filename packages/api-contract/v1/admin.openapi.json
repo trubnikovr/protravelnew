@@ -2861,6 +2861,27 @@
         "operationId": "AdminNews_list",
         "parameters": [
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
             "name": "Accept-Language",
             "in": "header",
             "required": false,
@@ -2895,7 +2916,22 @@
                       }
                     },
                     "meta": {
-                      "$ref": "#/components/schemas/ApiResponseMetaDto"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ApiResponseMetaDto"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "pagination"
+                          ],
+                          "properties": {
+                            "pagination": {
+                              "$ref": "#/components/schemas/PaginationMetaResponseDto"
+                            }
+                          }
+                        }
+                      ]
                     }
                   }
                 }
@@ -2908,7 +2944,7 @@
             "bearer": []
           }
         ],
-        "summary": "List all news articles",
+        "summary": "List news articles",
         "tags": [
           "admin/news"
         ]
@@ -3569,11 +3605,148 @@
           "admin/settings"
         ]
       }
+    },
+    "/api/v1/admin/ttbooking-exchanges": {
+      "get": {
+        "operationId": "AdminTtbookingExchanges_list",
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "UTC calendar day",
+            "schema": {
+              "example": "2026-12-11",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Response language. Defaults to ru.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "uz",
+                "en"
+              ],
+              "default": "ru"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TtbookingExchangeListDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin/ttbooking-exchanges"
+        ]
+      }
+    },
+    "/api/v1/admin/ttbooking-exchanges/{id}": {
+      "get": {
+        "operationId": "AdminTtbookingExchanges_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Response language. Defaults to ru.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "uz",
+                "en"
+              ],
+              "default": "ru"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TtbookingExchangeDetailDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin/ttbooking-exchanges"
+        ]
+      }
     }
   },
   "info": {
     "title": "ProTravel API",
-    "description": "REST API for ProTravel mobile and admin applications",
+    "description": "REST API for ProTravel mobile and dashboard applications",
     "version": "1.0",
     "contact": {}
   },
@@ -3699,7 +3872,8 @@
               "national_passport",
               "international_passport",
               "id_card",
-              "birth_certificate"
+              "birth_certificate",
+              "passport"
             ]
           },
           "maskedNumber": {
@@ -3803,10 +3977,6 @@
             "nullable": true,
             "format": "date"
           },
-          "citizenshipCountryCode": {
-            "type": "string",
-            "nullable": true
-          },
           "phone": {
             "type": "string",
             "nullable": true
@@ -3879,11 +4049,6 @@
             "nullable": true,
             "format": "date"
           },
-          "citizenshipCountryCode": {
-            "type": "string",
-            "nullable": true,
-            "example": "UZ"
-          },
           "phone": {
             "type": "string",
             "nullable": true
@@ -3898,6 +4063,58 @@
           "firstName",
           "lastName",
           "gender"
+        ]
+      },
+      "CreateTravelerDocumentRequestDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "national_passport",
+              "international_passport",
+              "id_card",
+              "birth_certificate",
+              "passport"
+            ]
+          },
+          "number": {
+            "type": "string",
+            "example": "AA1234567",
+            "writeOnly": true
+          },
+          "issuingCountryCode": {
+            "type": "string",
+            "example": "UZ"
+          },
+          "issuedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "firstNameLatin": {
+            "type": "string"
+          },
+          "lastNameLatin": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "type",
+          "number",
+          "issuingCountryCode",
+          "firstNameLatin",
+          "lastNameLatin"
         ]
       },
       "UpdateTravelerRequestDto": {
@@ -3945,11 +4162,6 @@
             "nullable": true,
             "format": "date"
           },
-          "citizenshipCountryCode": {
-            "type": "string",
-            "nullable": true,
-            "example": "UZ"
-          },
           "phone": {
             "type": "string",
             "nullable": true
@@ -3960,57 +4172,6 @@
           }
         }
       },
-      "CreateTravelerDocumentRequestDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "national_passport",
-              "international_passport",
-              "id_card",
-              "birth_certificate"
-            ]
-          },
-          "number": {
-            "type": "string",
-            "example": "AA1234567",
-            "writeOnly": true
-          },
-          "issuingCountryCode": {
-            "type": "string",
-            "example": "UZ"
-          },
-          "issuedAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date"
-          },
-          "expiresAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date"
-          },
-          "firstNameLatin": {
-            "type": "string"
-          },
-          "lastNameLatin": {
-            "type": "string"
-          },
-          "fileId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "type",
-          "number",
-          "issuingCountryCode",
-          "firstNameLatin",
-          "lastNameLatin"
-        ]
-      },
       "UpdateTravelerDocumentRequestDto": {
         "type": "object",
         "properties": {
@@ -4020,7 +4181,8 @@
               "national_passport",
               "international_passport",
               "id_card",
-              "birth_certificate"
+              "birth_certificate",
+              "passport"
             ]
           },
           "number": {
@@ -5657,6 +5819,12 @@
       "BookingTravelerRequestDto": {
         "type": "object",
         "properties": {
+          "profileTravelerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Linked customer traveler profile; its encrypted documents can be managed from the booking."
+          },
           "firstName": {
             "type": "string"
           },
@@ -6002,6 +6170,24 @@
           "mobileEnabled": {
             "type": "boolean"
           },
+          "mobileMinimumVersion": {
+            "type": "string",
+            "example": "1.0.0",
+            "description": "Minimum supported mobile version; lower versions are blocked."
+          },
+          "mobileCurrentVersion": {
+            "type": "string",
+            "example": "1.2.0",
+            "description": "Current mobile version recommended to users."
+          },
+          "mobileAndroidStoreUrl": {
+            "type": "string",
+            "example": "https://play.google.com/store/apps/details?id=com.caravantur"
+          },
+          "mobileIosStoreUrl": {
+            "type": "string",
+            "example": "https://apps.apple.com/app/id0000000000"
+          },
           "ttbookingCustomerName": {
             "type": "string"
           },
@@ -6020,11 +6206,122 @@
         },
         "required": [
           "mobileEnabled",
+          "mobileMinimumVersion",
+          "mobileCurrentVersion",
+          "mobileAndroidStoreUrl",
+          "mobileIosStoreUrl",
           "ttbookingCustomerName",
           "ttbookingCustomerEmail",
           "ttbookingCustomerCountryCode",
           "ttbookingCustomerAreaCode",
           "ttbookingCustomerPhoneNumber"
+        ]
+      },
+      "TtbookingExchangeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "command": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "httpStatus": {
+            "type": "number",
+            "nullable": true
+          },
+          "durationMs": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "requestId",
+          "command",
+          "state",
+          "httpStatus",
+          "durationMs"
+        ]
+      },
+      "TtbookingExchangeListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TtbookingExchangeDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "hasMore"
+        ]
+      },
+      "TtbookingExchangeDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "command": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "httpStatus": {
+            "type": "number",
+            "nullable": true
+          },
+          "durationMs": {
+            "type": "number",
+            "nullable": true
+          },
+          "payload": {
+            "type": "string",
+            "description": "Decrypted JSON payload containing request and response"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "requestId",
+          "command",
+          "state",
+          "httpStatus",
+          "durationMs",
+          "payload"
         ]
       }
     }

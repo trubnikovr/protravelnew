@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`profileTravelerId` | string
 `firstName` | string
 `lastName` | string
 `middleName` | string
@@ -20,6 +21,7 @@ import type { BookingTravelerRequestDto } from ''
 
 // TODO: Update the object below with actual values
 const example = {
+  "profileTravelerId": null,
   "firstName": null,
   "lastName": null,
   "middleName": null,

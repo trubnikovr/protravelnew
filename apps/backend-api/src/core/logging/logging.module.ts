@@ -3,7 +3,7 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { AppLogger } from './app-logger';
-import { AppLogWriter } from './app-log.writer';
+import { WriteAppLogToPinoEventHandler } from './handlers/write-app-log-to-pino.event-handler';
 import { HttpAccessLogInterceptor } from './http-access-log.interceptor';
 import { DomainEventsModule } from '@core/events/domain-events.module';
 import { LogContext } from './log-context';
@@ -54,7 +54,7 @@ import { LogContext } from './log-context';
   ],
   providers: [
     AppLogger,
-    AppLogWriter,
+    WriteAppLogToPinoEventHandler,
     LogContext,
     { provide: APP_INTERCEPTOR, useClass: HttpAccessLogInterceptor },
   ],

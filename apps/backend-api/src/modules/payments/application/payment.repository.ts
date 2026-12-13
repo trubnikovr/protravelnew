@@ -1,4 +1,5 @@
 import type { Payment } from '../domain/payment';
+import type { PaymentPayableType } from '../domain/payment.types';
 
 export const PAYMENT_REPOSITORY = Symbol('PAYMENT_REPOSITORY');
 
@@ -13,6 +14,7 @@ export interface PaymentRepository {
     provider: string,
     providerOrderId: string,
   ): Promise<Payment | null>;
+  findActiveForPayable(customerId: string, payableType: PaymentPayableType, payableId: string, now: Date): Promise<Payment | null>;
   recordWebhook(
     provider: string,
     eventKey: string,

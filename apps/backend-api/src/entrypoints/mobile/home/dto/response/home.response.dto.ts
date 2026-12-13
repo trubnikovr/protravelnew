@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { MoneyResponseDto } from '@entrypoints/common/dto/response/money.response.dto';
+import { MoneyResponseDto } from '@entrypoints/mobile/common/dto/response/money.response.dto';
 
 export class HomeTourResponseDto {
   @ApiProperty({ format: 'uuid' }) id!: string;

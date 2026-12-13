@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { isEmail } from 'class-validator';
 import { AppHttpException } from '@core/http/errors/app-http.exception';
 import { AppSettingsService } from '@modules/app-settings';
+import { parseFlightPassengerPhone } from '../../application/flight-passenger-phone';
 import { AppLogger } from '@core/logging/app-logger';
-import { prettyJson } from '@shared/tools';
+import { sanitizeTtbookingDiagnostic } from '@app/integrations/ttbooking/ttbooking-log-sanitizer';
+import { TtbookingExchangeJournal, type TtbookingExchange } from '@app/integrations/ttbooking/ttbooking-exchange-journal.service';
 import {
   TTBOOKING_PASSENGER_TYPE_BY_DOMAIN,
   TtbookingCommand,
@@ -31,6 +34,7 @@ import type {
   FlightBookingResult,
   FlightOrderContact,
   FlightOrderOfferSnapshot,
+  FlightTicketIssueResult,
 } from '../../domain/flight-order.types';
 
 interface TtbookingBookingResponse {
@@ -38,10 +42,14 @@ interface TtbookingBookingResponse {
     status?: string;
     messages?: { message?: Array<{ message?: string }> };
     bookingFile?: {
-      token?: string;
+      token?: string | number;
       status?: string;
       reservations?: {
-        reservation?: Array<{ recordLocator?: string; timeLimit?: string }>;
+        reservation?: Array<{
+          recordLocator?: string;
+          timeLimit?: string;
+          products?: { airTicket?: Array<{ number?: string; status?: string }> };
+        }>;
       };
     };
   };
@@ -80,6 +88,7 @@ export class TtbookingFlightBookingProvider
     private readonly errors: TtbookingErrorMapper,
     private readonly logger: AppLogger,
     private readonly settings: AppSettingsService,
+    private readonly journal: TtbookingExchangeJournal,
   ) {
     this.logger.setContext(TtbookingFlightBookingProvider.name);
   }
@@ -89,20 +98,16 @@ export class TtbookingFlightBookingProvider
     passengers: FlightBookingPassenger[],
     contact: FlightOrderContact,
   ): Promise<FlightBookingResult> {
-    const customer = await this.providerCustomer();
+    const customer = await this.providerCustomer(contact);
     const selected = await this.providerStep('SELECTFR', () =>
       this.selectFlight(offer),
     );
-    const parameters = this.bookingParameters(selected, passengers, contact, customer);
-    console.log(12121212121212)
-    console.log(prettyJson(parameters))
-    const result = await this.providerStep('CREATEBR', () =>
-      this.request(TtbookingCommand.CREATE_BOOKING_RELEASE, parameters).then(
-        (result) => ({ ...this.map(result), totalAmount: selected.totalAmount }),
+    return this.providerStep('CREATEBR', () =>
+      this.request(TtbookingCommand.CREATE_BOOKING_RELEASE, this.bookingParameters(selected, passengers, contact, customer)).then(
+        (result) => ({ ...this.map(result, true), totalAmount: selected.totalAmount }),
       ),
     );
 
-    return result
   }
 
   private async providerStep<T>(
@@ -116,7 +121,7 @@ export class TtbookingFlightBookingProvider
       this.logProviderCompletion(command, startedAt);
       return result;
     } catch (error) {
-      this.logProviderFailure(command, startedAt);
+      this.logProviderFailure(command, startedAt, error);
       throw error;
     }
   }
@@ -125,8 +130,11 @@ export class TtbookingFlightBookingProvider
     this.logger.info({ command, durationMs: Math.round(performance.now() - startedAt) }, 'TTBooking request completed');
   }
 
-  private logProviderFailure(command: string, startedAt: number): void {
-    this.logger.warn('TTBooking request failed', { command, durationMs: Math.round(performance.now() - startedAt) });
+  private logProviderFailure(command: string, startedAt: number, error: unknown): void {
+    this.logger.error({
+      command, durationMs: Math.round(performance.now() - startedAt),
+      ...(error instanceof AppHttpException ? { statusCode: error.getStatus(), error: error.getResponse() } : {}),
+    }, 'TTBooking request failed');
   }
 
   private async selectFlight(
@@ -148,6 +156,10 @@ export class TtbookingFlightBookingProvider
   ): FlightOrderOfferSnapshot {
     const group = selected.respond?.flightsGroup?.flightGroup?.[0];
     if (this.invalidSelection(offer, selected)) {
+      this.logger.error({
+        command: TtbookingCommand.SELECT_FLIGHT_RELEASE,
+        providerResponse: sanitizeTtbookingDiagnostic(selected, null),
+      }, 'TTBooking selection response is incomplete');
       throw new AppHttpException(409, 'FLIGHT_OFFER_UNAVAILABLE');
     }
     const totalAmount = this.selectedPrice(offer, group?.fares?.fareTotal?.total);
@@ -224,6 +236,17 @@ export class TtbookingFlightBookingProvider
     return this.map(response);
   }
 
+  async issueTickets(providerBookingToken: string): Promise<FlightTicketIssueResult> {
+    const parameters = { token: providerBookingToken };
+    await this.request(TtbookingCommand.SELECT_FOP, parameters);
+    const response = await this.request(TtbookingCommand.ISSUE_TICKETS, parameters);
+    const booking = response.respond?.bookingFile;
+    const tickets = booking?.reservations?.reservation?.flatMap(reservation => reservation.products?.airTicket ?? []) ?? [];
+    const ticketNumbers = tickets.map(ticket => ticket.number?.trim() ?? '').filter(Boolean);
+    const issued = tickets.length > 0 && tickets.every(ticket => ticket.status === 'SELL' && Boolean(ticket.number?.trim()));
+    return { issued, ticketNumbers, providerStatus: booking?.status ?? response.respond?.status ?? 'UNKNOWN' };
+  }
+
   private bookingParameters(
     offer: FlightOrderOfferSnapshot,
     passengers: FlightBookingPassenger[],
@@ -238,11 +261,13 @@ export class TtbookingFlightBookingProvider
     };
   }
 
-  private async providerCustomer() {
+  private async providerCustomer(contact: FlightOrderContact) {
+    const email = contact.email?.trim();
+    if (!email || !isEmail(email)) throw new AppHttpException(409, 'FLIGHT_CONTACT_EMAIL_REQUIRED');
     const settings = await this.settings.ttbookingCustomer();
     return {
       name: settings.ttbookingCustomerName,
-      email: settings.ttbookingCustomerEmail,
+      email,
       countryCode: settings.ttbookingCustomerCountryCode,
       areaCode: settings.ttbookingCustomerAreaCode,
       phoneNumber: settings.ttbookingCustomerPhoneNumber,
@@ -279,9 +304,7 @@ export class TtbookingFlightBookingProvider
     contact: FlightOrderContact,
   ) {
     return {
-      passenger: passengers.map((item, index) =>
-        this.passenger(item, index === 0 ? contact : null),
-      ),
+      passenger: passengers.map((item) => this.passenger(item, contact)),
     };
   }
 
@@ -289,13 +312,15 @@ export class TtbookingFlightBookingProvider
     passenger: FlightBookingPassenger,
     contact: FlightOrderContact | null,
   ) {
+    const phone = passenger.phone?.trim() ? parseFlightPassengerPhone(passenger.phone) : contact;
     return {
       passport: this.passport(passenger),
       type: this.passengerType(passenger),
+      email: passenger.email?.trim() || contact?.email?.trim() || '',
       phoneType: 'HOME_PHONE',
-      phoneNumber: contact?.phone ?? '',
-      countryCode: contact?.countryCode ?? '',
-      areaCode: contact?.areaCode ?? '',
+      phoneNumber: phone?.phone ?? '',
+      countryCode: phone?.countryCode ?? '',
+      areaCode: phone?.areaCode ?? '',
     };
   }
 
@@ -306,7 +331,7 @@ export class TtbookingFlightBookingProvider
       middleName: passenger.middleName ?? '',
       citizenship: { code: passenger.citizenshipCountryCode, name: '' },
       issued: this.toTtbookingDate(passenger.document.issuedAt),
-      expired: this.toTtbookingDate(passenger.document.expiresAt),
+      expired: this.toTtbookingDate(passenger.document.expiresAt ?? this.indefiniteDocumentExpiry(passenger.document.type)),
       number: passenger.document.number,
       type: this.passportType(passenger.document.type),
       birthday: this.toTtbookingDate(passenger.birthDate),
@@ -323,7 +348,7 @@ export class TtbookingFlightBookingProvider
     parameters: unknown,
   ): Promise<T> {
     const body = { context: this.context(command), parameters };
-    return this.post<T>(body);
+    return this.post<T>(body, command);
   }
 
   private context(command: TtbookingCommand) {
@@ -362,20 +387,77 @@ export class TtbookingFlightBookingProvider
     });
   }
 
-  private async post<T>(body: unknown): Promise<T> {
+  private async post<T>(body: unknown, command: TtbookingCommand): Promise<T> {
+    const url = this.config.getOrThrow<string>('TTBOOKING_BASE_URL');
+    const exchange = this.journal.begin(command, url, body, true);
     try {
-      const url = this.config.getOrThrow<string>('TTBOOKING_BASE_URL');
-      const response = await fetch(url, {
-        method: 'POST', headers: this.headers(),
-        body: JSON.stringify(body), signal: AbortSignal.timeout(this.timeout()),
-      });
-      if (!response.ok) throw new TtbookingHttpError(response.status);
-      const result: unknown = await response.json();
-      console.error(prettyJson(result));
-      return result as T;
+      const response = await fetch(url, {method: 'POST', headers: this.headers(), body: JSON.stringify(body), signal: AbortSignal.timeout(this.timeout())});
+      exchange.httpStatus = response.status;
+      return await this.readProviderResponse<T>(response, body, command, exchange);
     } catch (error) {
+      this.journal.setError(exchange, error);
+      this.logTransportError(command, error);
       throw this.errors.map(error);
+    } finally { this.journal.finish(exchange); }
+  }
+
+  private async readProviderResponse<T>(response: Response, body: unknown, command: TtbookingCommand, exchange: TtbookingExchange): Promise<T> {
+    const raw = await response.text();
+    this.journal.setResponse(exchange, response.status, raw);
+    const result = this.parseProviderResponse(raw, response, body, command);
+    if (!response.ok) {
+      this.logProviderResponseFailure(command, response.status, result, body);
+      throw new TtbookingHttpError(response.status);
     }
+    const booking = (result as TtbookingBookingResponse)?.respond;
+    if (command === TtbookingCommand.CREATE_BOOKING_RELEASE && (booking?.status === 'BOOKING_NOT_CONFIRMED' || booking?.bookingFile?.status === 'BOOKING_NOT_CONFIRMED' || (!this.hasBookingToken(booking?.bookingFile?.token) && !this.hasConfirmedReservation(result as TtbookingBookingResponse | null)))) {
+      this.logProviderResponseFailure(command, response.status, result, body);
+      this.journal.setError(exchange, new Error('TTBooking did not confirm the booking'));
+    }
+    return result as T;
+  }
+
+  private parseProviderResponse(raw: string, response: Response, body: unknown, command: TtbookingCommand): unknown {
+    try { return JSON.parse(raw) as unknown; }
+    catch (error) {
+      this.logger.error({
+        command, providerHttpStatus: response.status, providerResponse: sanitizeTtbookingDiagnostic(raw, body),
+      }, 'TTBooking response is not valid JSON');
+      if (!response.ok) throw new TtbookingHttpError(response.status);
+      throw error;
+    }
+  }
+
+  private logTransportError(command: TtbookingCommand, error: unknown): void {
+    if (error instanceof TtbookingHttpError || error instanceof SyntaxError) return;
+    const cause = error instanceof Error && error.cause && typeof error.cause === 'object' ? error.cause : error;
+    this.logger.error({
+      command, errorName: error instanceof Error ? error.name : 'UnknownError',
+      errorCode: cause && typeof cause === 'object' && 'code' in cause && typeof cause.code === 'string' ? cause.code : undefined,
+    }, 'TTBooking transport error');
+  }
+
+  private logProviderResponseFailure(command: TtbookingCommand, status: number, response: unknown, request: unknown): void {
+    this.logger.error({
+      command, providerHttpStatus: status,
+      requestSummary: this.bookingRequestSummary(request),
+      providerResponse: sanitizeTtbookingDiagnostic(response, request),
+    }, 'TTBooking returned an error response');
+  }
+
+  private bookingRequestSummary(request: unknown): unknown {
+    const body = request as { parameters?: { passengers?: { passenger?: Array<{
+      type?: string; phoneNumber?: string; passport?: { type?: string; number?: string; birthday?: string; issued?: string; expired?: string };
+    }> } } };
+    const passengers = body.parameters?.passengers?.passenger;
+    if (!passengers) return undefined;
+    return { passengers: passengers.map(({ type, phoneNumber, passport }) => ({
+      passengerType: type, documentType: passport?.type,
+      documentNumberLength: passport?.number?.length,
+      documentNumberDigitsOnly: passport?.number ? /^\d+$/.test(passport.number) : false,
+      hasBirthDate: Boolean(passport?.birthday), hasIssueDate: Boolean(passport?.issued),
+      hasExpiryDate: Boolean(passport?.expired), hasPhone: Boolean(phoneNumber),
+    })) };
   }
 
   private headers(): Record<string, string> {
@@ -386,20 +468,35 @@ export class TtbookingFlightBookingProvider
     return this.config.get<number>('TTBOOKING_TIMEOUT_MS') ?? 60_000;
   }
 
-  private map(response: TtbookingBookingResponse): FlightBookingResult {
+  private map(response: TtbookingBookingResponse, allowMissingToken = false): FlightBookingResult {
     const booking = response.respond?.bookingFile;
-    if (!booking?.token) this.bookingFailed(response);
+    if (response.respond?.status === 'BOOKING_NOT_CONFIRMED' || booking?.status === 'BOOKING_NOT_CONFIRMED') this.bookingFailed(response);
+    if (!booking || (!this.hasBookingToken(booking.token) && !(allowMissingToken && this.hasConfirmedReservation(response)))) this.bookingFailed(response);
     const reservation = booking.reservations?.reservation?.[0];
+    const providerBookingToken = this.hasBookingToken(booking.token) ? String(booking.token) : null;
+    if (!providerBookingToken) this.logger.warn('TTBooking created a booking without a management token', {recordLocator: reservation?.recordLocator});
     return {
-      providerBookingToken: booking.token,
+      providerBookingToken,
       recordLocator: reservation?.recordLocator || null,
       expiresAt: this.expiry(reservation?.timeLimit),
       providerStatus: booking.status ?? 'UNKNOWN',
     };
   }
 
+  private hasBookingToken(token?: string | number): boolean {
+    return typeof token === 'string' ? token.trim().length > 0 : typeof token === 'number' && Number.isSafeInteger(token) && token >= 0;
+  }
+
+  private hasConfirmedReservation(response: TtbookingBookingResponse | null): boolean {
+    const booking = response?.respond?.bookingFile;
+    const locator = booking?.reservations?.reservation?.[0]?.recordLocator;
+    return response?.respond?.status === 'NEW' && booking?.status === 'NEW' && typeof locator === 'string' && locator.trim().length > 0 && locator.length <= 64;
+  }
+
   private expiry(value?: string): string | null {
-    return value ? new Date(value).toISOString() : null;
+    if (!value) return null;
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
   }
 
   private bookingFailed(response: TtbookingBookingResponse): never {
@@ -421,6 +518,13 @@ export class TtbookingFlightBookingProvider
     return value ? `${value}T12:00:00+00:00` : '';
   }
 
+  private indefiniteDocumentExpiry(type: TravelerDocumentType): string | null {
+    if (type !== TravelerDocumentType.NATIONAL_PASSPORT && type !== TravelerDocumentType.BIRTH_CERTIFICATE) return null;
+    const expiry = new Date();
+    expiry.setUTCFullYear(expiry.getUTCFullYear() + 5);
+    return expiry.toISOString().slice(0, 10);
+  }
+
   private gender(value: TravelerGender): TtbookingGender {
     return value === TravelerGender.FEMALE
       ? TtbookingGender.FEMALE
@@ -436,6 +540,9 @@ export class TtbookingFlightBookingProvider
     }
     if (value === TravelerDocumentType.BIRTH_CERTIFICATE) {
       return TtbookingPassportType.BIRTH_CERTIFICATE;
+    }
+    if (value === TravelerDocumentType.PASSPORT) {
+      return TtbookingPassportType.PASSPORT;
     }
     return TtbookingPassportType.PASSPORT;
   }

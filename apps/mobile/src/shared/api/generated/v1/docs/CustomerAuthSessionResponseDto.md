@@ -7,9 +7,7 @@
 Name | Type
 ------------ | -------------
 `accessToken` | string
-`refreshToken` | string
 `tokenType` | string
-`expiresIn` | number
 
 ## Example
 
@@ -19,9 +17,7 @@ import type { CustomerAuthSessionResponseDto } from ''
 // TODO: Update the object below with actual values
 const example = {
   "accessToken": null,
-  "refreshToken": null,
   "tokenType": Bearer,
-  "expiresIn": 900,
 } satisfies CustomerAuthSessionResponseDto
 
 console.log(example)

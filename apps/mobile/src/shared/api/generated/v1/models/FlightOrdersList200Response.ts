@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -13,13 +13,6 @@
  */
 
 import { mapValues } from '../runtime';
-import type { FlightOrdersList200ResponseMeta } from './FlightOrdersList200ResponseMeta';
-import {
-    FlightOrdersList200ResponseMetaFromJSON,
-    FlightOrdersList200ResponseMetaFromJSONTyped,
-    FlightOrdersList200ResponseMetaToJSON,
-    FlightOrdersList200ResponseMetaToJSONTyped,
-} from './FlightOrdersList200ResponseMeta';
 import type { FlightOrderResponseDto } from './FlightOrderResponseDto';
 import {
     FlightOrderResponseDtoFromJSON,
@@ -27,6 +20,13 @@ import {
     FlightOrderResponseDtoToJSON,
     FlightOrderResponseDtoToJSONTyped,
 } from './FlightOrderResponseDto';
+import type { NewsList200ResponseMeta } from './NewsList200ResponseMeta';
+import {
+    NewsList200ResponseMetaFromJSON,
+    NewsList200ResponseMetaFromJSONTyped,
+    NewsList200ResponseMetaToJSON,
+    NewsList200ResponseMetaToJSONTyped,
+} from './NewsList200ResponseMeta';
 
 /**
  * 
@@ -42,10 +42,10 @@ export interface FlightOrdersList200Response {
     data: Array<FlightOrderResponseDto>;
     /**
      * 
-     * @type {FlightOrdersList200ResponseMeta}
+     * @type {NewsList200ResponseMeta}
      * @memberof FlightOrdersList200Response
      */
-    meta: FlightOrdersList200ResponseMeta;
+    meta: NewsList200ResponseMeta;
 }
 
 /**
@@ -68,7 +68,7 @@ export function FlightOrdersList200ResponseFromJSONTyped(json: any, ignoreDiscri
     return {
         
         'data': ((json['data'] as Array<any>).map(FlightOrderResponseDtoFromJSON)),
-        'meta': FlightOrdersList200ResponseMetaFromJSON(json['meta']),
+        'meta': NewsList200ResponseMetaFromJSON(json['meta']),
     };
 }
 
@@ -84,7 +84,7 @@ export function FlightOrdersList200ResponseToJSONTyped(value?: FlightOrdersList2
     return {
         
         'data': ((value['data'] as Array<any>).map(FlightOrderResponseDtoToJSON)),
-        'meta': FlightOrdersList200ResponseMetaToJSON(value['meta']),
+        'meta': NewsList200ResponseMetaToJSON(value['meta']),
     };
 }
 

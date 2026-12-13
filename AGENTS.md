@@ -34,7 +34,9 @@ Vault: `~/Documents/wiki/`.
   очереди или OpenAPI:
   1. `docs/backend-api/README.md`;
   2. `docs/backend-api/development-guide.md`;
-  3. `docs/backend-api/summery-tz.md`.
+  3. `docs/backend-api/modules/README.md` и документацию владельца задачи;
+  4. соответствующие разделы `docs/backend-api/architecture.md` и
+     `docs/backend-api/summery-tz.md`, если затронуты архитектура или требования.
 - Admin dashboard, административные страницы, таблицы, фильтры или формы:
   1. `docs/frontend-dashboard/README.md`;
   2. `docs/frontend-dashboard/development-guide.md`;

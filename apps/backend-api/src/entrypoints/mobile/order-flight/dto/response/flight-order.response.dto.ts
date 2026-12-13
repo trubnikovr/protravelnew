@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CurrencyCode } from '@shared/domain/enums';
 import { FlightOrderStatus } from '@modules/order-flight';
-import { EntityResponseDto } from '@entrypoints/common/dto/response/entity.response.dto';
+import { EntityResponseDto } from '@entrypoints/mobile/common/dto/response/entity.response.dto';
+import type { FlightTicketIssueStatus } from '@modules/order-flight';
 
 export class FlightOrderOfferSnapshotResponseDto {
   @ApiProperty() carrierCode!: string;
@@ -25,5 +26,10 @@ export class FlightOrderResponseDto extends EntityResponseDto {
   @ApiPropertyOptional({ nullable: true, format: 'date-time' })
   bookingExpiresAt!: string | null;
   @ApiPropertyOptional({ nullable: true }) providerStatus!: string | null;
+  @ApiProperty() providerManagementAvailable!: boolean;
   @ApiPropertyOptional({ nullable: true }) failureCode!: string | null;
+  @ApiProperty({ enum: ['not_issued', 'issuing', 'issued', 'failed'] })
+  ticketIssueStatus!: FlightTicketIssueStatus;
+  @ApiProperty({ type: [String] })
+  ticketNumbers!: string[];
 }

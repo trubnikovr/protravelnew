@@ -4,10 +4,10 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminTravelFactsCreate**](AdminTravelFactsApi.md#admintravelfactscreate) | **POST** /api/v1/admin/travel-facts | Create a travel fact |
-| [**adminTravelFactsDelete**](AdminTravelFactsApi.md#admintravelfactsdelete) | **DELETE** /api/v1/admin/travel-facts/{id} | Delete a travel fact |
-| [**adminTravelFactsList**](AdminTravelFactsApi.md#admintravelfactslist) | **GET** /api/v1/admin/travel-facts | List all travel facts |
-| [**adminTravelFactsUpdate**](AdminTravelFactsApi.md#admintravelfactsupdate) | **PATCH** /api/v1/admin/travel-facts/{id} | Update a travel fact |
+| [**adminTravelFactsCreate**](AdminTravelFactsApi.md#admintravelfactscreate) | **POST** /api/v1/dashboard/travel-facts | Create a travel fact |
+| [**adminTravelFactsDelete**](AdminTravelFactsApi.md#admintravelfactsdelete) | **DELETE** /api/v1/dashboard/travel-facts/{id} | Delete a travel fact |
+| [**adminTravelFactsList**](AdminTravelFactsApi.md#admintravelfactslist) | **GET** /api/v1/dashboard/travel-facts | List all travel facts |
+| [**adminTravelFactsUpdate**](AdminTravelFactsApi.md#admintravelfactsupdate) | **PATCH** /api/v1/dashboard/travel-facts/{id} | Update a travel fact |
 
 
 

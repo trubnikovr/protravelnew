@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -13,13 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
-import type { FlightOrdersList200ResponseMeta } from './FlightOrdersList200ResponseMeta';
+import type { NewsList200ResponseMeta } from './NewsList200ResponseMeta';
 import {
-    FlightOrdersList200ResponseMetaFromJSON,
-    FlightOrdersList200ResponseMetaFromJSONTyped,
-    FlightOrdersList200ResponseMetaToJSON,
-    FlightOrdersList200ResponseMetaToJSONTyped,
-} from './FlightOrdersList200ResponseMeta';
+    NewsList200ResponseMetaFromJSON,
+    NewsList200ResponseMetaFromJSONTyped,
+    NewsList200ResponseMetaToJSON,
+    NewsList200ResponseMetaToJSONTyped,
+} from './NewsList200ResponseMeta';
 import type { TravelerResponseDto } from './TravelerResponseDto';
 import {
     TravelerResponseDtoFromJSON,
@@ -42,10 +42,10 @@ export interface CustomerTravelersList200Response {
     data: Array<TravelerResponseDto>;
     /**
      * 
-     * @type {FlightOrdersList200ResponseMeta}
+     * @type {NewsList200ResponseMeta}
      * @memberof CustomerTravelersList200Response
      */
-    meta: FlightOrdersList200ResponseMeta;
+    meta: NewsList200ResponseMeta;
 }
 
 /**
@@ -68,7 +68,7 @@ export function CustomerTravelersList200ResponseFromJSONTyped(json: any, ignoreD
     return {
         
         'data': ((json['data'] as Array<any>).map(TravelerResponseDtoFromJSON)),
-        'meta': FlightOrdersList200ResponseMetaFromJSON(json['meta']),
+        'meta': NewsList200ResponseMetaFromJSON(json['meta']),
     };
 }
 
@@ -84,7 +84,7 @@ export function CustomerTravelersList200ResponseToJSONTyped(value?: CustomerTrav
     return {
         
         'data': ((value['data'] as Array<any>).map(TravelerResponseDtoToJSON)),
-        'meta': FlightOrdersList200ResponseMetaToJSON(value['meta']),
+        'meta': NewsList200ResponseMetaToJSON(value['meta']),
     };
 }
 

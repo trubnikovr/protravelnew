@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -42,6 +42,8 @@ export interface AdminNewsDeleteRequest {
 }
 
 export interface AdminNewsListRequest {
+    page?: number;
+    limit?: number;
     acceptLanguage?: AdminNewsListAcceptLanguageEnum;
 }
 
@@ -92,7 +94,9 @@ export interface AdminNewsApiInterface {
 
     /**
      * 
-     * @summary List all news articles
+     * @summary List news articles
+     * @param {number} [page] 
+     * @param {number} [limit] 
      * @param {'ru' | 'uz' | 'en'} [acceptLanguage] Response language. Defaults to ru.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -101,7 +105,7 @@ export interface AdminNewsApiInterface {
     adminNewsListRaw(requestParameters: AdminNewsListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdminNewsList200Response>>;
 
     /**
-     * List all news articles
+     * List news articles
      */
     adminNewsList(requestParameters: AdminNewsListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminNewsList200Response>;
 
@@ -159,7 +163,7 @@ export class AdminNewsApi extends runtime.BaseAPI implements AdminNewsApiInterfa
             }
         }
 
-        let urlPath = `/api/v1/admin/news`;
+        let urlPath = `/api/v1/dashboard/news`;
 
         const response = await this.request({
             path: urlPath,
@@ -208,7 +212,7 @@ export class AdminNewsApi extends runtime.BaseAPI implements AdminNewsApiInterfa
             }
         }
 
-        let urlPath = `/api/v1/admin/news/{id}`;
+        let urlPath = `/api/v1/dashboard/news/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -229,10 +233,18 @@ export class AdminNewsApi extends runtime.BaseAPI implements AdminNewsApiInterfa
     }
 
     /**
-     * List all news articles
+     * List news articles
      */
     async adminNewsListRaw(requestParameters: AdminNewsListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdminNewsList200Response>> {
         const queryParameters: any = {};
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -249,7 +261,7 @@ export class AdminNewsApi extends runtime.BaseAPI implements AdminNewsApiInterfa
             }
         }
 
-        let urlPath = `/api/v1/admin/news`;
+        let urlPath = `/api/v1/dashboard/news`;
 
         const response = await this.request({
             path: urlPath,
@@ -262,7 +274,7 @@ export class AdminNewsApi extends runtime.BaseAPI implements AdminNewsApiInterfa
     }
 
     /**
-     * List all news articles
+     * List news articles
      */
     async adminNewsList(requestParameters: AdminNewsListRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminNewsList200Response> {
         const response = await this.adminNewsListRaw(requestParameters, initOverrides);
@@ -306,7 +318,7 @@ export class AdminNewsApi extends runtime.BaseAPI implements AdminNewsApiInterfa
             }
         }
 
-        let urlPath = `/api/v1/admin/news/{id}`;
+        let urlPath = `/api/v1/dashboard/news/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({

@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -25,6 +25,30 @@ export interface AdminSettingsDto {
      * @memberof AdminSettingsDto
      */
     mobileEnabled: boolean;
+    /**
+     * Minimum supported mobile version; lower versions are blocked.
+     * @type {string}
+     * @memberof AdminSettingsDto
+     */
+    mobileMinimumVersion: string;
+    /**
+     * Current mobile version recommended to users.
+     * @type {string}
+     * @memberof AdminSettingsDto
+     */
+    mobileCurrentVersion: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminSettingsDto
+     */
+    mobileAndroidStoreUrl: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminSettingsDto
+     */
+    mobileIosStoreUrl: string;
     /**
      * 
      * @type {string}
@@ -62,6 +86,10 @@ export interface AdminSettingsDto {
  */
 export function instanceOfAdminSettingsDto(value: object): value is AdminSettingsDto {
     if (!('mobileEnabled' in value) || value['mobileEnabled'] === undefined) return false;
+    if (!('mobileMinimumVersion' in value) || value['mobileMinimumVersion'] === undefined) return false;
+    if (!('mobileCurrentVersion' in value) || value['mobileCurrentVersion'] === undefined) return false;
+    if (!('mobileAndroidStoreUrl' in value) || value['mobileAndroidStoreUrl'] === undefined) return false;
+    if (!('mobileIosStoreUrl' in value) || value['mobileIosStoreUrl'] === undefined) return false;
     if (!('ttbookingCustomerName' in value) || value['ttbookingCustomerName'] === undefined) return false;
     if (!('ttbookingCustomerEmail' in value) || value['ttbookingCustomerEmail'] === undefined) return false;
     if (!('ttbookingCustomerCountryCode' in value) || value['ttbookingCustomerCountryCode'] === undefined) return false;
@@ -81,6 +109,10 @@ export function AdminSettingsDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
     return {
         
         'mobileEnabled': json['mobileEnabled'],
+        'mobileMinimumVersion': json['mobileMinimumVersion'],
+        'mobileCurrentVersion': json['mobileCurrentVersion'],
+        'mobileAndroidStoreUrl': json['mobileAndroidStoreUrl'],
+        'mobileIosStoreUrl': json['mobileIosStoreUrl'],
         'ttbookingCustomerName': json['ttbookingCustomerName'],
         'ttbookingCustomerEmail': json['ttbookingCustomerEmail'],
         'ttbookingCustomerCountryCode': json['ttbookingCustomerCountryCode'],
@@ -101,6 +133,10 @@ export function AdminSettingsDtoToJSONTyped(value?: AdminSettingsDto | null, ign
     return {
         
         'mobileEnabled': value['mobileEnabled'],
+        'mobileMinimumVersion': value['mobileMinimumVersion'],
+        'mobileCurrentVersion': value['mobileCurrentVersion'],
+        'mobileAndroidStoreUrl': value['mobileAndroidStoreUrl'],
+        'mobileIosStoreUrl': value['mobileIosStoreUrl'],
         'ttbookingCustomerName': value['ttbookingCustomerName'],
         'ttbookingCustomerEmail': value['ttbookingCustomerEmail'],
         'ttbookingCustomerCountryCode': value['ttbookingCustomerCountryCode'],

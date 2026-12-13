@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -20,13 +20,13 @@ import {
     NewsArticleResponseDtoToJSON,
     NewsArticleResponseDtoToJSONTyped,
 } from './NewsArticleResponseDto';
-import type { ApiResponseMetaDto } from './ApiResponseMetaDto';
+import type { NewsList200ResponseMeta } from './NewsList200ResponseMeta';
 import {
-    ApiResponseMetaDtoFromJSON,
-    ApiResponseMetaDtoFromJSONTyped,
-    ApiResponseMetaDtoToJSON,
-    ApiResponseMetaDtoToJSONTyped,
-} from './ApiResponseMetaDto';
+    NewsList200ResponseMetaFromJSON,
+    NewsList200ResponseMetaFromJSONTyped,
+    NewsList200ResponseMetaToJSON,
+    NewsList200ResponseMetaToJSONTyped,
+} from './NewsList200ResponseMeta';
 
 /**
  * 
@@ -42,10 +42,10 @@ export interface NewsList200Response {
     data: Array<NewsArticleResponseDto>;
     /**
      * 
-     * @type {ApiResponseMetaDto}
+     * @type {NewsList200ResponseMeta}
      * @memberof NewsList200Response
      */
-    meta: ApiResponseMetaDto;
+    meta: NewsList200ResponseMeta;
 }
 
 /**
@@ -68,7 +68,7 @@ export function NewsList200ResponseFromJSONTyped(json: any, ignoreDiscriminator:
     return {
         
         'data': ((json['data'] as Array<any>).map(NewsArticleResponseDtoFromJSON)),
-        'meta': ApiResponseMetaDtoFromJSON(json['meta']),
+        'meta': NewsList200ResponseMetaFromJSON(json['meta']),
     };
 }
 
@@ -84,7 +84,7 @@ export function NewsList200ResponseToJSONTyped(value?: NewsList200Response | nul
     return {
         
         'data': ((value['data'] as Array<any>).map(NewsArticleResponseDtoToJSON)),
-        'meta': ApiResponseMetaDtoToJSON(value['meta']),
+        'meta': NewsList200ResponseMetaToJSON(value['meta']),
     };
 }
 

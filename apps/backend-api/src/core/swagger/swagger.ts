@@ -6,12 +6,12 @@ import { SupportedLocale } from '@shared/domain/enums';
 
 const API_VERSIONS = ['1'] as const;
 type ApiVersion = (typeof API_VERSIONS)[number];
-type ApiAudience = 'mobile' | 'admin';
+type ApiAudience = 'mobile' | 'dashboard' | 'admin';
 
 function createSwaggerConfig(version: ApiVersion) {
   return new DocumentBuilder()
     .setTitle('ProTravel API')
-    .setDescription('REST API for ProTravel mobile and admin applications')
+    .setDescription('REST API for ProTravel mobile and dashboard applications')
     .setVersion(`${version}.0`)
     .addBearerAuth()
     .addGlobalParameters({
@@ -89,6 +89,14 @@ function withPaths(
   };
 }
 
+function normalizeOperationIds(document: OpenAPIObject): OpenAPIObject {
+  return JSON.parse(JSON.stringify(document, (key: string, value: unknown) =>
+    key === 'operationId' && typeof value === 'string'
+      ? value.replace(/\[\d+\]$/, '')
+      : value,
+  )) as OpenAPIObject;
+}
+
 function saveContract(
   version: ApiVersion,
   audience: ApiAudience,
@@ -119,12 +127,13 @@ export function setupSwagger(app: INestApplication, apiPrefix: string): void {
   const routePrefix = apiPrefix.replace(/^\/+|\/+$/g, '');
   const absoluteApiPrefix = `/${routePrefix}`;
   const isAdminPath = (path: string): boolean => /\/admin(?:\/|$)/.test(path);
+  const isDashboardPath = (path: string): boolean => /\/dashboard(?:\/|$)/.test(path);
   const isSharedPath = (path: string): boolean =>
     /\/reference(?:\/|$)/.test(path);
   const documents: Record<
     ApiAudience,
     Partial<Record<ApiVersion, OpenAPIObject>>
-  > = { mobile: {}, admin: {} };
+  > = { mobile: {}, dashboard: {}, admin: {} };
 
   for (const version of API_VERSIONS) {
     const document = createOpenApiDocument(app, version);
@@ -133,17 +142,21 @@ export function setupSwagger(app: INestApplication, apiPrefix: string): void {
       path.startsWith(versionPrefix),
     );
     const mobileDocument = withReferencedSchemas(
-      withPaths(versionDocument, (path) => !isAdminPath(path)),
+      withPaths(versionDocument, (path) => !isAdminPath(path) && !isDashboardPath(path)),
     );
-    const adminDocument = withReferencedSchemas(
+    const adminDocument = normalizeOperationIds(withReferencedSchemas(
       withPaths(
         versionDocument,
         (path) => isAdminPath(path) || isSharedPath(path),
       ),
-    );
+    ));
+    const dashboardDocument = normalizeOperationIds(withReferencedSchemas(
+      withPaths(versionDocument, (path) => isDashboardPath(path) || isSharedPath(path)),
+    ));
 
     for (const [audience, audienceDocument] of [
       ['mobile', mobileDocument],
+      ['dashboard', dashboardDocument],
       ['admin', adminDocument],
     ] as const) {
       documents[audience][version] = audienceDocument;
@@ -161,7 +174,7 @@ export function setupSwagger(app: INestApplication, apiPrefix: string): void {
     }
   }
 
-  for (const audience of ['mobile', 'admin'] as const) {
+  for (const audience of ['mobile', 'dashboard', 'admin'] as const) {
     const currentDocument = documents[audience]['1'];
     if (!currentDocument) continue;
 

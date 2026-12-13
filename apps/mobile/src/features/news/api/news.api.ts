@@ -1,4 +1,4 @@
-import { apiRequest } from '../../../shared/api/api-client';
+import { apiRequest, apiRequestWithMeta } from '../../../shared/api/api-client';
 import type {
   NewsArticleResponseDto,
   NewsReadResponseDto,
@@ -17,9 +17,15 @@ type NewsReadResult = NewsReadResponseDto;
 
 export type NewsUnreadStatus = NewsUnreadStatusResponseDto;
 
-export async function listNews(): Promise<NewsArticle[]> {
-  const data = await apiRequest<unknown[]>('/news');
-  return data.map(NewsArticleResponseDtoFromJSON);
+export type NewsPage = { articles: NewsArticle[]; nextPage?: number };
+
+export async function listNews(page: number): Promise<NewsPage> {
+  const result = await apiRequestWithMeta<unknown[]>(`/news?page=${page}&limit=10`);
+  const pagination = result.meta?.pagination;
+  return {
+    articles: result.data.map(NewsArticleResponseDtoFromJSON),
+    nextPage: pagination && pagination.page < pagination.totalPages ? pagination.page + 1 : undefined,
+  };
 }
 
 export function getNewsUnreadStatus(): Promise<NewsUnreadStatus> {

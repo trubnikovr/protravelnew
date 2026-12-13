@@ -61,6 +61,7 @@ export const theme = {
     success: '#4DBD65',
     successSoft: '#E9F8EC',
     danger: '#FF4B55',
+    dangerMuted: '#E58A90',
     dangerSoft: '#FFF0F1',
     warning: '#FFAA00',
     warningSoft: '#FFF5D9',
@@ -297,7 +298,7 @@ export const typography = {
     letterSpacing: 0,
     lineHeight: scaleFontSize(16),
   },
-  homeSectionTitle: {
+  sectionTitle: {
     color: theme.colors.text,
     fontFamily: theme.fonts.gilroyBold,
     fontSize: scaleFontSize(18),

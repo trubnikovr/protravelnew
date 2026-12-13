@@ -24,7 +24,7 @@ export function AviaPassengerSummary({ traveler, document, index, selected, phon
   const rows = [
     [t('search.booking.gender'), t(`common.${traveler.gender}`)],
     [t('search.booking.birthDate'), formatDate(traveler.birthDate)],
-    [t('search.booking.citizenship'), traveler.citizenshipCountryCode],
+    [t('search.booking.citizenship'), document?.issuingCountryCode],
     [t('search.booking.documentType'), document ? t(document.type === 'national_passport' ? 'search.booking.nationalPassport' : 'search.booking.internationalPassport') : null],
     [t('search.booking.expiresAt'), formatDate(document?.expiresAt)],
     [t('common.phone'), phone ?? traveler.phone],

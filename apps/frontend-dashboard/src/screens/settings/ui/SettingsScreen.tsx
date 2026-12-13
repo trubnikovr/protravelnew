@@ -23,9 +23,14 @@ function SettingsForm({ initial }: { initial: AdminSettingsDto }) {
     mutationFn: saveSettings,
     onSuccess: data => { setForm(data); setSaved(true); queryClient.setQueryData(settingsQueryKey, data); },
   });
-  const fields = [
+  const appFields = [
+    ['mobileMinimumVersion', 'settingsMinimumVersion'],
+    ['mobileCurrentVersion', 'settingsCurrentVersion'],
+    ['mobileAndroidStoreUrl', 'settingsAndroidStoreUrl'],
+    ['mobileIosStoreUrl', 'settingsIosStoreUrl'],
+  ] as const;
+  const customerFields = [
     ['ttbookingCustomerName', 'settingsCustomerName'],
-    ['ttbookingCustomerEmail', 'settingsCustomerEmail'],
     ['ttbookingCustomerCountryCode', 'settingsCountryCode'],
     ['ttbookingCustomerAreaCode', 'settingsAreaCode'],
     ['ttbookingCustomerPhoneNumber', 'settingsPhoneNumber'],
@@ -38,18 +43,35 @@ function SettingsForm({ initial }: { initial: AdminSettingsDto }) {
         <section className="rounded-xl border bg-card p-5">
           <h2 className="text-lg font-semibold">{t('settingsApplication')}</h2>
           <label className="mt-4 flex items-center gap-3 text-sm">
-            <input type="checkbox" checked={form.mobileEnabled} disabled />
+            <input
+              type="checkbox"
+              checked={form.mobileEnabled}
+              onChange={event => { setSaved(false); setForm({ ...form, mobileEnabled: event.target.checked }); }}
+            />
             {t('settingsMobileEnabled')}
           </label>
           <p className="mt-2 text-sm text-muted-foreground">{t('settingsMobileHint')}</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {appFields.map(([key, label]) => (
+              <label key={key} className="block space-y-1 text-sm">
+                <span>{t(label)}</span>
+                <Input
+                  type={key.endsWith('StoreUrl') ? 'url' : 'text'}
+                  value={form[key]}
+                  placeholder={key.includes('Version') ? '1.2.0' : undefined}
+                  onChange={event => { setSaved(false); setForm({ ...form, [key]: event.target.value }); }}
+                />
+              </label>
+            ))}
+          </div>
         </section>
         <section className="space-y-4 rounded-xl border bg-card p-5">
           <h2 className="text-lg font-semibold">{t('settingsTtbooking')}</h2>
           <p className="text-sm text-muted-foreground">{t('settingsTtbookingHint')}</p>
-          {fields.map(([key, label]) => (
+          {customerFields.map(([key, label]) => (
             <label key={key} className="block space-y-1 text-sm">
               <span>{t(label)}</span>
-              <Input value={form[key]} type={key === 'ttbookingCustomerEmail' ? 'email' : 'text'} onChange={event => { setSaved(false); setForm({ ...form, [key]: event.target.value }); }} />
+              <Input value={form[key]} onChange={event => { setSaved(false); setForm({ ...form, [key]: event.target.value }); }} />
             </label>
           ))}
         </section>

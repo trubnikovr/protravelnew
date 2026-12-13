@@ -19,15 +19,7 @@ export const envValidationSchema = Joi.object({
   REDIS_PORT: Joi.number().port().default(6379),
   REDIS_PASSWORD: Joi.string().allow('').default(''),
   CUSTOMER_JWT_ACCESS_SECRET: Joi.string().min(32).required(),
-  CUSTOMER_JWT_ACCESS_TTL_SECONDS: Joi.number()
-    .integer()
-    .positive()
-    .default(900),
   CUSTOMER_JWT_REFRESH_SECRET: Joi.string().min(32).required(),
-  CUSTOMER_JWT_REFRESH_TTL_SECONDS: Joi.number()
-    .integer()
-    .positive()
-    .default(2_592_000),
   ADMIN_JWT_ACCESS_SECRET: Joi.string().min(32).required(),
   ADMIN_JWT_ACCESS_TTL_SECONDS: Joi.number().integer().positive().default(900),
   DOCUMENT_ENCRYPTION_KEY: Joi.string().hex().length(64).required(),
@@ -54,6 +46,7 @@ export const envValidationSchema = Joi.object({
   SMSPILOT_FROM: Joi.string().allow('').default(''),
   SMSPILOT_TIMEOUT_MS: Joi.number().integer().min(1000).max(60000).default(15000),
   PAYMENT_PROVIDER: Joi.string().valid('mock', 'raiffeisen').default('mock'),
+  MOCK_PAYMENT_BASE_URL: Joi.string().uri().allow('').default(''),
   PAYMENT_RETURN_URL: Joi.string().default('protravel://payments/result'),
   RAIFFEISEN_BASE_URL: Joi.string().uri().default('https://pay-test.raif.ru'),
   RAIFFEISEN_PUBLIC_ID: Joi.string()
@@ -76,17 +69,13 @@ export const envValidationSchema = Joi.object({
     .max(60_000)
     .default(15_000),
   FLIGHT_PROVIDER: Joi.string().valid('mock', 'ttbooking').default('mock'),
-  TTBOOKING_CUSTOMER_NAME: Joi.string().trim().max(160).allow('').default(''),
-  TTBOOKING_CUSTOMER_EMAIL: Joi.string().email().allow('').default(''),
-  TTBOOKING_CUSTOMER_COUNTRY_CODE: Joi.string().pattern(/^\d{1,3}$/).allow('').default(''),
-  TTBOOKING_CUSTOMER_AREA_CODE: Joi.string().pattern(/^\d{1,6}$/).allow('').default(''),
-  TTBOOKING_CUSTOMER_PHONE_NUMBER: Joi.string().pattern(/^\d{1,15}$/).allow('').default(''),
   TTBOOKING_BASE_URL: Joi.string().uri().allow('').default(''),
   TTBOOKING_FARE_RULES_URL: Joi.string().uri().allow('').default(''),
   TTBOOKING_AGENCY_ID: Joi.string().allow('').default(''),
   TTBOOKING_USER_ID: Joi.string().allow('').default(''),
   TTBOOKING_PASSWORD: Joi.string().allow('').default(''),
   TTBOOKING_SECRET_KEY: Joi.string().allow('').default(''),
+  TTBOOKING_LOG_ENCRYPTION_KEY: Joi.string().hex().length(64).allow('').default(''),
   TTBOOKING_LOCALE: Joi.string().valid('ru').default('ru'),
   TTBOOKING_TIMEOUT_MS: Joi.number()
     .integer()

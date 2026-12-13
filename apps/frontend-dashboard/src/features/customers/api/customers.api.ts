@@ -60,15 +60,15 @@ export const customerQueryOptions = (customerId: string) =>
     },
   });
 
-export const travelersQueryOptions = (customerId: string, page = 1) =>
+export const travelersQueryOptions = (customerId: string, page = 1, limit = 20) =>
   queryOptions({
-    queryKey: ["admin", "customers", customerId, "travelers", page] as const,
+    queryKey: ["admin", "customers", customerId, "travelers", page, limit] as const,
     queryFn: async () => {
       try {
         return await travelersApi.adminCustomerTravelersList({
           customerId,
           page,
-          limit: 20,
+          limit,
           sortBy: "createdAt" as AdminCustomerTravelersListSortByEnum,
           sortDirection: "desc",
         });

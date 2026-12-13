@@ -1,7 +1,7 @@
 import { getApiErrorMessage } from '../../../shared/api/api-errors';
 import React from 'react';
 import {
-  ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,7 +15,9 @@ import type {ProfileStackParamList} from '../../../app/navigation/types';
 import {ScreenHeader} from '../../../shared/ui';
 import {theme, typography} from '../../../shared/theme/theme';
 import {TravelerCard} from '../components/TravelerCard';
+import {TravelerCardSkeleton} from '../components/TravelerCardSkeleton';
 import {
+  useDeleteCustomerTraveler,
   useCustomerTravelers,
 } from '../model/useCustomerTravelers';
 
@@ -24,17 +26,29 @@ type Props = NativeStackScreenProps<ProfileStackParamList, 'Travelers'>;
 export function TravelersScreen({navigation}: Props) {
   const {t} = useTranslation();
   const travelers = useCustomerTravelers();
+  const deleteTraveler = useDeleteCustomerTraveler();
+  const confirmDelete = (travelerId: string) => Alert.alert(
+    t('profile.deleteTravelerTitle'),
+    t('profile.deleteTravelerText'),
+    [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => deleteTraveler.mutate(travelerId) },
+    ],
+  );
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <ScreenHeader
         onBack={navigation.goBack}
-        title={t('profile.travelers')}
+        title={t('profile.savedTravelers')}
       />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}>
         {travelers.isPending ? (
-          <ActivityIndicator color={theme.colors.primary} />
+          <>
+            <TravelerCardSkeleton />
+            <TravelerCardSkeleton />
+          </>
         ) : null}
         {travelers.isError ? (
           <Text style={styles.state}>{getApiErrorMessage(travelers.error, t('profile.travelersError'))}</Text>
@@ -45,7 +59,8 @@ export function TravelersScreen({navigation}: Props) {
         {travelers.data?.map(traveler => (
           <TravelerCard
             key={traveler.id}
-            onEdit={() => navigation.navigate('TravelerDetails', { travelerId: traveler.id })}
+            onPress={() => navigation.navigate('TravelerDetails', { travelerId: traveler.id })}
+            onSwipeDelete={() => confirmDelete(traveler.id)}
             traveler={traveler}
           />
         ))}

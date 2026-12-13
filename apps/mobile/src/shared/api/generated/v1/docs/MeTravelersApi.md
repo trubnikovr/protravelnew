@@ -5,12 +5,14 @@ All URIs are relative to *http://localhost*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**customerTravelersAddDocument**](MeTravelersApi.md#customertravelersadddocument) | **POST** /api/v1/me/travelers/{travelerId}/documents | Add encrypted document to own traveler |
+| [**customerTravelersAddDocumentWithDetails**](MeTravelersApi.md#customertravelersadddocumentwithdetails) | **POST** /api/v1/me/travelers/{travelerId}/with-document | Update an owned traveler and add a document together |
 | [**customerTravelersCreate**](MeTravelersApi.md#customertravelerscreate) | **POST** /api/v1/me/travelers | Add current customer or a family traveler |
+| [**customerTravelersCreateWithDocument**](MeTravelersApi.md#customertravelerscreatewithdocument) | **POST** /api/v1/me/travelers/with-document | Create an owned traveler and document together |
 | [**customerTravelersDelete**](MeTravelersApi.md#customertravelersdelete) | **DELETE** /api/v1/me/travelers/{travelerId} | Delete own traveler and documents |
-| [**customerTravelersDeleteDocument**](MeTravelersApi.md#customertravelersdeletedocument) | **DELETE** /api/v1/me/travelers/{travelerId}/documents/{documentId} | Delete own traveler document |
+| [**customerTravelersGetById**](MeTravelersApi.md#customertravelersgetbyid) | **GET** /api/v1/me/travelers/{travelerId} | Get one owned traveler and their documents |
 | [**customerTravelersList**](MeTravelersApi.md#customertravelerslist) | **GET** /api/v1/me/travelers | List current customer and family travelers |
 | [**customerTravelersUpdate**](MeTravelersApi.md#customertravelersupdate) | **PATCH** /api/v1/me/travelers/{travelerId} | Update own traveler |
-| [**customerTravelersUpdateDocument**](MeTravelersApi.md#customertravelersupdatedocument) | **PATCH** /api/v1/me/travelers/{travelerId}/documents/{documentId} | Update encrypted own traveler document |
+| [**customerTravelersUpdateWithDocument**](MeTravelersApi.md#customertravelersupdatewithdocument) | **PATCH** /api/v1/me/travelers/{travelerId}/documents/{documentId} | Update an owned traveler and document together |
 
 
 
@@ -65,6 +67,81 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **travelerId** | `string` |  | [Defaults to `undefined`] |
 | **createTravelerDocumentRequestDto** | [CreateTravelerDocumentRequestDto](CreateTravelerDocumentRequestDto.md) |  | |
+| **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |
+
+### Return type
+
+[**CustomerTravelersCreate201Response**](CustomerTravelersCreate201Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## customerTravelersAddDocumentWithDetails
+
+> CustomerTravelersCreate201Response customerTravelersAddDocumentWithDetails(travelerId, addTravelerDocumentWithDetailsRequestDto, acceptLanguage)
+
+Update an owned traveler and add a document together
+
+### Example
+
+```ts
+import {
+  Configuration,
+  MeTravelersApi,
+} from '';
+import type { CustomerTravelersAddDocumentWithDetailsRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new MeTravelersApi(config);
+
+  const body = {
+    // string
+    travelerId: travelerId_example,
+    // AddTravelerDocumentWithDetailsRequestDto
+    addTravelerDocumentWithDetailsRequestDto: ...,
+    // 'ru' | 'uz' | 'en' | Response language. Defaults to ru. (optional)
+    acceptLanguage: acceptLanguage_example,
+  } satisfies CustomerTravelersAddDocumentWithDetailsRequest;
+
+  try {
+    const data = await api.customerTravelersAddDocumentWithDetails(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **travelerId** | `string` |  | [Defaults to `undefined`] |
+| **addTravelerDocumentWithDetailsRequestDto** | [AddTravelerDocumentWithDetailsRequestDto](AddTravelerDocumentWithDetailsRequestDto.md) |  | |
 | **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |
 
 ### Return type
@@ -161,6 +238,78 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## customerTravelersCreateWithDocument
+
+> CustomerTravelersCreate201Response customerTravelersCreateWithDocument(createTravelerWithDocumentRequestDto, acceptLanguage)
+
+Create an owned traveler and document together
+
+### Example
+
+```ts
+import {
+  Configuration,
+  MeTravelersApi,
+} from '';
+import type { CustomerTravelersCreateWithDocumentRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new MeTravelersApi(config);
+
+  const body = {
+    // CreateTravelerWithDocumentRequestDto
+    createTravelerWithDocumentRequestDto: ...,
+    // 'ru' | 'uz' | 'en' | Response language. Defaults to ru. (optional)
+    acceptLanguage: acceptLanguage_example,
+  } satisfies CustomerTravelersCreateWithDocumentRequest;
+
+  try {
+    const data = await api.customerTravelersCreateWithDocument(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **createTravelerWithDocumentRequestDto** | [CreateTravelerWithDocumentRequestDto](CreateTravelerWithDocumentRequestDto.md) |  | |
+| **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |
+
+### Return type
+
+[**CustomerTravelersCreate201Response**](CustomerTravelersCreate201Response.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## customerTravelersDelete
 
 > customerTravelersDelete(travelerId, acceptLanguage)
@@ -233,11 +382,11 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
-## customerTravelersDeleteDocument
+## customerTravelersGetById
 
-> customerTravelersDeleteDocument(travelerId, documentId, acceptLanguage)
+> CustomerTravelersCreate201Response customerTravelersGetById(travelerId, acceptLanguage)
 
-Delete own traveler document
+Get one owned traveler and their documents
 
 ### Example
 
@@ -246,7 +395,7 @@ import {
   Configuration,
   MeTravelersApi,
 } from '';
-import type { CustomerTravelersDeleteDocumentRequest } from '';
+import type { CustomerTravelersGetByIdRequest } from '';
 
 async function example() {
   console.log("🚀 Testing  SDK...");
@@ -259,14 +408,12 @@ async function example() {
   const body = {
     // string
     travelerId: travelerId_example,
-    // string
-    documentId: documentId_example,
     // 'ru' | 'uz' | 'en' | Response language. Defaults to ru. (optional)
     acceptLanguage: acceptLanguage_example,
-  } satisfies CustomerTravelersDeleteDocumentRequest;
+  } satisfies CustomerTravelersGetByIdRequest;
 
   try {
-    const data = await api.customerTravelersDeleteDocument(body);
+    const data = await api.customerTravelersGetById(body);
     console.log(data);
   } catch (error) {
     console.error(error);
@@ -283,12 +430,11 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **travelerId** | `string` |  | [Defaults to `undefined`] |
-| **documentId** | `string` |  | [Defaults to `undefined`] |
 | **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |
 
 ### Return type
 
-`void` (Empty response body)
+[**CustomerTravelersCreate201Response**](CustomerTravelersCreate201Response.md)
 
 ### Authorization
 
@@ -297,13 +443,13 @@ example().catch(console.error);
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`
 
 
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **204** |  |  -  |
+| **200** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -464,11 +610,11 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
-## customerTravelersUpdateDocument
+## customerTravelersUpdateWithDocument
 
-> CustomerTravelersCreate201Response customerTravelersUpdateDocument(travelerId, documentId, updateTravelerDocumentRequestDto, acceptLanguage)
+> CustomerTravelersCreate201Response customerTravelersUpdateWithDocument(travelerId, documentId, updateTravelerWithDocumentRequestDto, acceptLanguage)
 
-Update encrypted own traveler document
+Update an owned traveler and document together
 
 ### Example
 
@@ -477,7 +623,7 @@ import {
   Configuration,
   MeTravelersApi,
 } from '';
-import type { CustomerTravelersUpdateDocumentRequest } from '';
+import type { CustomerTravelersUpdateWithDocumentRequest } from '';
 
 async function example() {
   console.log("🚀 Testing  SDK...");
@@ -492,14 +638,14 @@ async function example() {
     travelerId: travelerId_example,
     // string
     documentId: documentId_example,
-    // UpdateTravelerDocumentRequestDto
-    updateTravelerDocumentRequestDto: ...,
+    // UpdateTravelerWithDocumentRequestDto
+    updateTravelerWithDocumentRequestDto: ...,
     // 'ru' | 'uz' | 'en' | Response language. Defaults to ru. (optional)
     acceptLanguage: acceptLanguage_example,
-  } satisfies CustomerTravelersUpdateDocumentRequest;
+  } satisfies CustomerTravelersUpdateWithDocumentRequest;
 
   try {
-    const data = await api.customerTravelersUpdateDocument(body);
+    const data = await api.customerTravelersUpdateWithDocument(body);
     console.log(data);
   } catch (error) {
     console.error(error);
@@ -517,7 +663,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **travelerId** | `string` |  | [Defaults to `undefined`] |
 | **documentId** | `string` |  | [Defaults to `undefined`] |
-| **updateTravelerDocumentRequestDto** | [UpdateTravelerDocumentRequestDto](UpdateTravelerDocumentRequestDto.md) |  | |
+| **updateTravelerWithDocumentRequestDto** | [UpdateTravelerWithDocumentRequestDto](UpdateTravelerWithDocumentRequestDto.md) |  | |
 | **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |
 
 ### Return type

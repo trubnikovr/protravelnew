@@ -1,7 +1,6 @@
 import { getApiErrorMessage } from '../../../shared/api/api-errors';
 import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   ImageBackground,
   Modal,
   Pressable,
@@ -18,7 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ToursStackParamList } from '../../../app/navigation/types';
 import { TourCard, tourLocation } from '../components/TourCard';
 import { useTours } from '../model/useTours';
-import { FilterChoice, PrimaryButton, ScreenHeader, TravelStateCard } from '../../../shared/ui';
+import { FilterChoice, PrimaryButton, ScreenHeader, SkeletonBlock, TravelStateCard } from '../../../shared/ui';
 import { theme, typography } from '../../../shared/theme/theme';
 
 type Props = NativeStackScreenProps<ToursStackParamList, 'TourCatalog'>;
@@ -96,7 +95,18 @@ export function ToursScreen({ navigation }: Props) {
         title={t('tours.title')}
       />
       {catalog.isPending ? (
-        <ActivityIndicator color={theme.colors.primary} style={styles.state} />
+        <ScrollView
+          contentContainerStyle={styles.content}
+          refreshControl={
+            <RefreshControl
+              refreshing={catalog.isFetching && !catalog.isPending}
+              onRefresh={() => catalog.refetch()}
+            />
+          }
+          showsVerticalScrollIndicator={false}
+        >
+          <ToursCatalogSkeleton />
+        </ScrollView>
       ) : catalog.isError ? (
         <ScrollView
           contentContainerStyle={styles.errorContent}
@@ -157,6 +167,30 @@ export function ToursScreen({ navigation }: Props) {
         visible={filtersVisible}
       />
     </SafeAreaView>
+  );
+}
+
+function ToursCatalogSkeleton() {
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={styles.grid}
+    >
+      {Array.from({ length: 4 }, (_, index) => (
+        <View key={index} style={styles.cell}>
+          <View style={styles.skeletonCard}>
+            <SkeletonBlock style={styles.skeletonImage} />
+            <View style={styles.skeletonCardContent}>
+              <SkeletonBlock style={styles.skeletonTitle} />
+              <SkeletonBlock style={styles.skeletonMeta} />
+              <SkeletonBlock style={styles.skeletonMetaShort} />
+              <SkeletonBlock style={styles.skeletonPrice} />
+            </View>
+          </View>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -237,7 +271,6 @@ const styles = StyleSheet.create({
   background: { ...StyleSheet.absoluteFill },
   backgroundImage: { resizeMode: 'cover', opacity: 0.72 },
   content: { padding: theme.sizes.contentPadding },
-  state: { flex: 1, justifyContent: 'center' },
   errorContent: {
     flexGrow: 1,
     justifyContent: 'center',
@@ -251,6 +284,26 @@ const styles = StyleSheet.create({
   },
   resetText: { ...typography.bodySmall, color: theme.colors.primary },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
+  skeletonCard: {
+    ...theme.shadows.homeCard,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.tourCard,
+    overflow: 'hidden',
+  },
+  skeletonImage: {
+    borderRadius: 0,
+    height: theme.sizes.homeCardImageHeight,
+    width: '100%',
+  },
+  skeletonCardContent: { padding: theme.spacing.sm },
+  skeletonTitle: { height: 34, marginBottom: theme.spacing.sm, width: '92%' },
+  skeletonMeta: { height: 14, marginBottom: theme.spacing.xs, width: '88%' },
+  skeletonMetaShort: { height: 14, width: '62%' },
+  skeletonPrice: {
+    height: 18,
+    marginTop: theme.spacing.md,
+    width: '58%',
+  },
   cell: { width: '48%' },
   empty: {
     ...typography.body,

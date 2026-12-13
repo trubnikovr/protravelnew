@@ -12,7 +12,7 @@ All URIs are relative to *http://localhost*
 
 ## newsList
 
-> NewsList200Response newsList(acceptLanguage)
+> NewsList200Response newsList(page, limit, acceptLanguage)
 
 List published news for the mobile application
 
@@ -30,6 +30,10 @@ async function example() {
   const api = new NewsApi();
 
   const body = {
+    // number (optional)
+    page: 8.14,
+    // number (optional)
+    limit: 8.14,
     // 'ru' | 'uz' | 'en' | Response language. Defaults to ru. (optional)
     acceptLanguage: acceptLanguage_example,
   } satisfies NewsListRequest;
@@ -51,6 +55,8 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
+| **page** | `number` |  | [Optional] [Defaults to `1`] |
+| **limit** | `number` |  | [Optional] [Defaults to `10`] |
 | **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |
 
 ### Return type

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { DomainEventPublisher } from '@core/events/domain-event.publisher';
 import { createHash } from 'node:crypto';
-import { CustomerTravelersService } from '@modules/customers/submodules/customer-travelers';
+import { CustomerTravelersService, DocumentCipherService } from '@modules/customers/submodules/customer-travelers';
 import { GetCustomerForFlightBookingUseCase } from '@modules/customers';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { isEmail } from 'class-validator';
@@ -29,6 +29,7 @@ import type {
 import { FlightOrderEventMapper } from '../mappers/flight-order-event.mapper';
 import { AppLogger } from '@core/logging/app-logger';
 import { AppSettingsService } from '@modules/app-settings';
+import { validateFlightPassengerPhones } from '../flight-passenger-phone';
 import {
   FLIGHT_OFFER_READER,
   type FlightOfferReaderPort,
@@ -56,6 +57,7 @@ export class CreateFlightOrderUseCase {
     @Inject(FLIGHT_BOOKING_PROVIDER)
     private readonly provider: FlightBookingProviderPort,
     private readonly travelersService: CustomerTravelersService,
+    private readonly documentCipher: DocumentCipherService,
     private readonly customerProfiles: GetCustomerForFlightBookingUseCase,
     private readonly logger: AppLogger,
     private readonly settings: AppSettingsService,
@@ -64,6 +66,7 @@ export class CreateFlightOrderUseCase {
   }
 
   async execute(input: CreateFlightOrderInput): Promise<FlightOrder> {
+    await this.settings.checkFlightBookingConfiguration();
     this.logger.info({ offerId: input.offerId }, 'Flight booking started');
     await this.step('check_idempotency', () => this.ensureMatchingAttempt(input));
     const existing = await this.step('find_existing_order', () => this.findExisting(input));
@@ -74,10 +77,32 @@ export class CreateFlightOrderUseCase {
   private async createBooking(input: CreateFlightOrderInput): Promise<FlightOrder> {
     const offer = await this.step('validate_offer', () => this.getValidatedOffer(input));
     const passengers = await this.step('validate_travelers', () => this.travelersService.getBookingSnapshots(input.customerId, input.travelers));
+    validateFlightPassengerPhones(passengers);
     const contact = await this.step('validate_contact', () => this.profileContact(input.customerId));
-    const order = this.createOrder(input, offer, contact);
+    const passengerSnapshots = passengers.map(passenger => {
+      const encrypted = this.documentCipher.encrypt(passenger.document.number);
+      return {
+        passengerType: passenger.passengerType,
+        firstName: passenger.firstName,
+        lastName: passenger.lastName,
+        middleName: passenger.middleName,
+        gender: passenger.gender,
+        birthDate: passenger.birthDate,
+        citizenshipCountryCode: passenger.citizenshipCountryCode,
+        documentType: passenger.document.type,
+        documentNumberEncrypted: encrypted.encrypted,
+        documentNumberIv: encrypted.iv,
+        documentNumberAuthTag: encrypted.authTag,
+        documentNumberLast4: encrypted.last4,
+        issuingCountryCode: passenger.document.issuingCountryCode,
+        issuedAt: passenger.document.issuedAt,
+        expiresAt: passenger.document.expiresAt,
+        firstNameLatin: passenger.document.firstNameLatin,
+        lastNameLatin: passenger.document.lastNameLatin,
+      };
+    });
+    const order = this.createOrder(input, offer, contact, passengerSnapshots);
     const orderId = order.id.toString();
-    await this.settings.checkFlightBookingConfiguration();
     this.logger.info({ orderId, offerId: input.offerId, provider: order.provider }, 'Flight order prepared in memory');
     await this.step('reserve_attempt', () => this.reserveAttempt(input), orderId);
     // FLIGHT_PROVIDER=ttbooking: ../../infrastructure/providers/ttbooking-flight-booking.provider.ts
@@ -210,6 +235,7 @@ export class CreateFlightOrderUseCase {
     input: CreateFlightOrderInput,
     offer: FlightOfferForOrderContract,
     contact: FlightOrderContact,
+    passengerSnapshots: import('../../domain/flight-order.types').FlightOrderPassengerSnapshot[],
   ): FlightOrder {
     return FlightOrder.create({
       customerId: EntityIdValueObject.fromString(input.customerId),
@@ -218,6 +244,7 @@ export class CreateFlightOrderUseCase {
       provider: offer.provider,
       contact,
       travelers: input.travelers,
+      passengerSnapshots,
       offerSnapshot: this.createOfferSnapshot(offer),
     });
   }

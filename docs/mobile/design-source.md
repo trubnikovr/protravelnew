@@ -29,15 +29,15 @@ Assets extracted from the `.fig` archive are renamed by purpose and stored in
 `apps/mobile/src/shared/assets/images/`. Preserve the original bytes. Do not redraw or
 replace an available source image with a placeholder.
 
-The native launch screen uses
-`travel-splash.png`: iOS stores its
-runtime copy in the `TravelSplash` image set and renders it with aspect fill;
-Android stores its runtime copy as the `drawable-nodpi/travel_splash` launch
-window background.
+The iOS launch screen uses `travel-splash.png` from the `TravelSplash` image
+set and renders it with aspect fill. Android 12 and later use the system
+SplashScreen with the launcher icon and the brand-purple `splash_background`;
+older Android versions use the same solid color as their launch window
+background. Android does not show the full-screen launch illustration.
 
 The launch artwork is a people-free illustration matching the Profile and
 Tours visual style: a plane above a coastal bay, lavender mountains,
-terracotta buildings and an ochre suitcase with a map and sunhat. Both native
-platforms use the same generated PNG. The built-in image generation prompt is
-recorded in `design/splash-background-prompt.md`. Native app rebuilding is
-required to update the launch image; Metro reload alone does not replace it.
+terracotta buildings and an ochre suitcase with a map and sunhat. The built-in
+image generation prompt is recorded in `design/splash-background-prompt.md`.
+Native app rebuilding is required to update launch resources; Metro reload
+alone does not replace them.

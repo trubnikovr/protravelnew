@@ -22,10 +22,10 @@ Liveness: `http://localhost:3000/api/v1/health/live`
 OpenAPI-контракты автоматически обновляются при старте NestJS из Swagger
 decorators, указанных в controllers и DTO. Результаты сохраняются в
 `packages/api-contract/mobile.openapi.json` и
-`packages/api-contract/admin.openapi.json`.
+`packages/api-contract/dashboard.openapi.json`.
 
 Техническое задание и правила разработки:
 
 - [`../../docs/backend-api/README.md`](../../docs/backend-api/README.md)
 - [`../../docs/backend-api/development-guide.md`](../../docs/backend-api/development-guide.md)
-- [`../../docs/backend-api/summery-tz.md`](../../docs/backend-api/summery-tz.md)
+- [`../../docs/backend-api/modules/README.md`](../../docs/backend-api/modules/README.md)

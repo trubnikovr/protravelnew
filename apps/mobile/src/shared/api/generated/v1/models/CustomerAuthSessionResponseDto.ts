@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -30,19 +30,7 @@ export interface CustomerAuthSessionResponseDto {
      * @type {string}
      * @memberof CustomerAuthSessionResponseDto
      */
-    refreshToken: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof CustomerAuthSessionResponseDto
-     */
     tokenType: string;
-    /**
-     * 
-     * @type {number}
-     * @memberof CustomerAuthSessionResponseDto
-     */
-    expiresIn: number;
 }
 
 /**
@@ -50,9 +38,7 @@ export interface CustomerAuthSessionResponseDto {
  */
 export function instanceOfCustomerAuthSessionResponseDto(value: object): value is CustomerAuthSessionResponseDto {
     if (!('accessToken' in value) || value['accessToken'] === undefined) return false;
-    if (!('refreshToken' in value) || value['refreshToken'] === undefined) return false;
     if (!('tokenType' in value) || value['tokenType'] === undefined) return false;
-    if (!('expiresIn' in value) || value['expiresIn'] === undefined) return false;
     return true;
 }
 
@@ -67,9 +53,7 @@ export function CustomerAuthSessionResponseDtoFromJSONTyped(json: any, ignoreDis
     return {
         
         'accessToken': json['accessToken'],
-        'refreshToken': json['refreshToken'],
         'tokenType': json['tokenType'],
-        'expiresIn': json['expiresIn'],
     };
 }
 
@@ -85,9 +69,7 @@ export function CustomerAuthSessionResponseDtoToJSONTyped(value?: CustomerAuthSe
     return {
         
         'accessToken': value['accessToken'],
-        'refreshToken': value['refreshToken'],
         'tokenType': value['tokenType'],
-        'expiresIn': value['expiresIn'],
     };
 }
 

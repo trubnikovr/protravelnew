@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -29,6 +29,8 @@ import {
 } from '../models/index';
 
 export interface NewsListRequest {
+    page?: number;
+    limit?: number;
     acceptLanguage?: NewsListAcceptLanguageEnum;
 }
 
@@ -51,6 +53,8 @@ export interface NewsApiInterface {
     /**
      * 
      * @summary List published news for the mobile application
+     * @param {number} [page] 
+     * @param {number} [limit] 
      * @param {'ru' | 'uz' | 'en'} [acceptLanguage] Response language. Defaults to ru.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -106,6 +110,14 @@ export class NewsApi extends runtime.BaseAPI implements NewsApiInterface {
      */
     async newsListRaw(requestParameters: NewsListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<NewsList200Response>> {
         const queryParameters: any = {};
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 

@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -72,12 +72,6 @@ export interface CreateTravelerRequestDto {
      * @type {string}
      * @memberof CreateTravelerRequestDto
      */
-    citizenshipCountryCode?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof CreateTravelerRequestDto
-     */
     phone?: string | null;
     /**
      * 
@@ -141,7 +135,6 @@ export function CreateTravelerRequestDtoFromJSONTyped(json: any, ignoreDiscrimin
         'lastNameLatin': json['lastNameLatin'] == null ? undefined : json['lastNameLatin'],
         'gender': json['gender'],
         'birthDate': json['birthDate'] == null ? undefined : (new Date(json['birthDate'])),
-        'citizenshipCountryCode': json['citizenshipCountryCode'] == null ? undefined : json['citizenshipCountryCode'],
         'phone': json['phone'] == null ? undefined : json['phone'],
         'email': json['email'] == null ? undefined : json['email'],
     };
@@ -166,7 +159,6 @@ export function CreateTravelerRequestDtoToJSONTyped(value?: CreateTravelerReques
         'lastNameLatin': value['lastNameLatin'],
         'gender': value['gender'],
         'birthDate': value['birthDate'] == null ? value['birthDate'] : value['birthDate'].toISOString().substring(0,10),
-        'citizenshipCountryCode': value['citizenshipCountryCode'],
         'phone': value['phone'],
         'email': value['email'],
     };

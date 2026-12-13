@@ -4,10 +4,10 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminSystemMessagesCreate**](AdminSystemMessagesApi.md#adminsystemmessagescreate) | **POST** /api/v1/admin/system-messages | Create a mobile system message |
-| [**adminSystemMessagesDelete**](AdminSystemMessagesApi.md#adminsystemmessagesdelete) | **DELETE** /api/v1/admin/system-messages/{id} | Delete a mobile system message |
-| [**adminSystemMessagesList**](AdminSystemMessagesApi.md#adminsystemmessageslist) | **GET** /api/v1/admin/system-messages | List all mobile system messages |
-| [**adminSystemMessagesUpdate**](AdminSystemMessagesApi.md#adminsystemmessagesupdate) | **PATCH** /api/v1/admin/system-messages/{id} | Update or activate a mobile system message |
+| [**adminSystemMessagesCreate**](AdminSystemMessagesApi.md#adminsystemmessagescreate) | **POST** /api/v1/dashboard/system-messages | Create a mobile system message |
+| [**adminSystemMessagesDelete**](AdminSystemMessagesApi.md#adminsystemmessagesdelete) | **DELETE** /api/v1/dashboard/system-messages/{id} | Delete a mobile system message |
+| [**adminSystemMessagesList**](AdminSystemMessagesApi.md#adminsystemmessageslist) | **GET** /api/v1/dashboard/system-messages | List all mobile system messages |
+| [**adminSystemMessagesUpdate**](AdminSystemMessagesApi.md#adminsystemmessagesupdate) | **PATCH** /api/v1/dashboard/system-messages/{id} | Update or activate a mobile system message |
 
 
 

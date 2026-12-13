@@ -5,6 +5,7 @@ import {
   type NewsArticleUpdateData,
   type NewsArticleWriteData,
   type NewsRepository,
+  type NewsPagination,
 } from './news.repository';
 
 @Injectable()
@@ -23,12 +24,12 @@ export class NewsService {
     return this.repository.createReader();
   }
 
-  listPublished(readerId: string) {
-    return this.repository.listPublished(readerId);
+  listPublished(readerId: string, pagination: NewsPagination) {
+    return this.repository.listPublished(readerId, pagination);
   }
 
-  listAll() {
-    return this.repository.listAll();
+  listAll(pagination: NewsPagination) {
+    return this.repository.listAll(pagination);
   }
 
   create(data: NewsArticleWriteData) {

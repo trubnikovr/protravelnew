@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -20,13 +20,13 @@ import {
     AdminNewsArticleResponseDtoToJSON,
     AdminNewsArticleResponseDtoToJSONTyped,
 } from './AdminNewsArticleResponseDto';
-import type { ApiResponseMetaDto } from './ApiResponseMetaDto';
+import type { ReferenceCountries200ResponseMeta } from './ReferenceCountries200ResponseMeta';
 import {
-    ApiResponseMetaDtoFromJSON,
-    ApiResponseMetaDtoFromJSONTyped,
-    ApiResponseMetaDtoToJSON,
-    ApiResponseMetaDtoToJSONTyped,
-} from './ApiResponseMetaDto';
+    ReferenceCountries200ResponseMetaFromJSON,
+    ReferenceCountries200ResponseMetaFromJSONTyped,
+    ReferenceCountries200ResponseMetaToJSON,
+    ReferenceCountries200ResponseMetaToJSONTyped,
+} from './ReferenceCountries200ResponseMeta';
 
 /**
  * 
@@ -42,10 +42,10 @@ export interface AdminNewsList200Response {
     data: Array<AdminNewsArticleResponseDto>;
     /**
      * 
-     * @type {ApiResponseMetaDto}
+     * @type {ReferenceCountries200ResponseMeta}
      * @memberof AdminNewsList200Response
      */
-    meta: ApiResponseMetaDto;
+    meta: ReferenceCountries200ResponseMeta;
 }
 
 /**
@@ -68,7 +68,7 @@ export function AdminNewsList200ResponseFromJSONTyped(json: any, ignoreDiscrimin
     return {
         
         'data': ((json['data'] as Array<any>).map(AdminNewsArticleResponseDtoFromJSON)),
-        'meta': ApiResponseMetaDtoFromJSON(json['meta']),
+        'meta': ReferenceCountries200ResponseMetaFromJSON(json['meta']),
     };
 }
 
@@ -84,7 +84,7 @@ export function AdminNewsList200ResponseToJSONTyped(value?: AdminNewsList200Resp
     return {
         
         'data': ((value['data'] as Array<any>).map(AdminNewsArticleResponseDtoToJSON)),
-        'meta': ApiResponseMetaDtoToJSON(value['meta']),
+        'meta': ReferenceCountries200ResponseMetaToJSON(value['meta']),
     };
 }
 

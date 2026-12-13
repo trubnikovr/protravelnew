@@ -23,6 +23,8 @@ libraries.
   mobile flight destinations.
 - [Travel facts](travel-facts.md) — country and airport facts shown during
   mobile flight search.
+- [TTBooking exchange journal](ttbooking-exchanges.md) — restricted provider
+  request and response history.
 
 Future dashboard-owned documents belong here:
 

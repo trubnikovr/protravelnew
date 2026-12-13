@@ -4,10 +4,10 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminNewsCreate**](AdminNewsApi.md#adminnewscreate) | **POST** /api/v1/admin/news | Create a news article |
-| [**adminNewsDelete**](AdminNewsApi.md#adminnewsdelete) | **DELETE** /api/v1/admin/news/{id} | Delete a news article |
-| [**adminNewsList**](AdminNewsApi.md#adminnewslist) | **GET** /api/v1/admin/news | List all news articles |
-| [**adminNewsUpdate**](AdminNewsApi.md#adminnewsupdate) | **PATCH** /api/v1/admin/news/{id} | Update or publish a news article |
+| [**adminNewsCreate**](AdminNewsApi.md#adminnewscreate) | **POST** /api/v1/dashboard/news | Create a news article |
+| [**adminNewsDelete**](AdminNewsApi.md#adminnewsdelete) | **DELETE** /api/v1/dashboard/news/{id} | Delete a news article |
+| [**adminNewsList**](AdminNewsApi.md#adminnewslist) | **GET** /api/v1/dashboard/news | List news articles |
+| [**adminNewsUpdate**](AdminNewsApi.md#adminnewsupdate) | **PATCH** /api/v1/dashboard/news/{id} | Update or publish a news article |
 
 
 
@@ -157,9 +157,9 @@ example().catch(console.error);
 
 ## adminNewsList
 
-> AdminNewsList200Response adminNewsList(acceptLanguage)
+> AdminNewsList200Response adminNewsList(page, limit, acceptLanguage)
 
-List all news articles
+List news articles
 
 ### Example
 
@@ -179,6 +179,10 @@ async function example() {
   const api = new AdminNewsApi(config);
 
   const body = {
+    // number (optional)
+    page: 8.14,
+    // number (optional)
+    limit: 8.14,
     // 'ru' | 'uz' | 'en' | Response language. Defaults to ru. (optional)
     acceptLanguage: acceptLanguage_example,
   } satisfies AdminNewsListRequest;
@@ -200,6 +204,8 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
+| **page** | `number` |  | [Optional] [Defaults to `1`] |
+| **limit** | `number` |  | [Optional] [Defaults to `10`] |
 | **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |
 
 ### Return type

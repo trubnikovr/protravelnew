@@ -30,4 +30,7 @@ export class MockFlightBookingProvider implements FlightBookingProviderPort {
       providerStatus: 'CANCELLED',
     });
   }
+  issueTickets(providerBookingToken: string) {
+    return Promise.resolve({ issued: true, ticketNumbers: [providerBookingToken.slice(-10).toUpperCase()], providerStatus: 'ISSUED' });
+  }
 }

@@ -1,0 +1,2 @@
+ALTER TABLE "flight_orders" ADD COLUMN "ticket_issue_status" varchar(24) DEFAULT 'not_issued' NOT NULL;--> statement-breakpoint
+ALTER TABLE "flight_orders" ADD COLUMN "ticket_numbers" jsonb DEFAULT '[]'::jsonb NOT NULL;

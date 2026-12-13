@@ -4,7 +4,7 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminFilesUploadImage**](AdminFilesApi.md#adminfilesuploadimage) | **POST** /api/v1/admin/files/images | Upload an image for administrative content |
+| [**adminFilesUploadImage**](AdminFilesApi.md#adminfilesuploadimage) | **POST** /api/v1/dashboard/files/images | Upload an image for administrative content |
 
 
 

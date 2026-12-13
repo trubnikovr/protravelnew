@@ -5,6 +5,8 @@ import {
   deleteCustomerTraveler,
   deleteCustomerTravelerDocument,
   listCustomerTravelers,
+  getCustomerTraveler,
+  getCustomerTravelerDocument,
   updateCustomerTraveler,
   updateCustomerTravelerDocument,
   type CreateCustomerTraveler,
@@ -16,6 +18,21 @@ import type {
 } from '../../../shared/api/generated/v1/models';
 
 export const customerTravelersQueryKey = ['customer', 'travelers'] as const;
+
+export function useCustomerTraveler(travelerId: string) {
+  return useQuery({
+    queryKey: [...customerTravelersQueryKey, travelerId],
+    queryFn: () => getCustomerTraveler(travelerId),
+  });
+}
+
+export function useCustomerTravelerDocument(documentId?: string) {
+  return useQuery({
+    enabled: Boolean(documentId),
+    queryKey: [...customerTravelersQueryKey, 'documents', documentId],
+    queryFn: () => getCustomerTravelerDocument(documentId!),
+  });
+}
 
 export function useCustomerTravelers() {
   return useQuery({
@@ -64,8 +81,8 @@ export function useCreateCustomerTravelerDocument() {
 export function useUpdateCustomerTravelerDocument() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ travelerId, documentId, input }: { travelerId: string; documentId: string; input: UpdateTravelerDocumentRequestDto }) =>
-      updateCustomerTravelerDocument(travelerId, documentId, input),
+    mutationFn: ({ documentId, input }: { documentId: string; input: UpdateTravelerDocumentRequestDto }) =>
+      updateCustomerTravelerDocument(documentId, input),
     onSuccess: () => queryClient.invalidateQueries({queryKey: customerTravelersQueryKey}),
   });
 }
@@ -73,8 +90,8 @@ export function useUpdateCustomerTravelerDocument() {
 export function useDeleteCustomerTravelerDocument() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ travelerId, documentId }: { travelerId: string; documentId: string }) =>
-      deleteCustomerTravelerDocument(travelerId, documentId),
+    mutationFn: ({ documentId }: { documentId: string }) =>
+      deleteCustomerTravelerDocument(documentId),
     onSuccess: () => queryClient.invalidateQueries({queryKey: customerTravelersQueryKey}),
   });
 }

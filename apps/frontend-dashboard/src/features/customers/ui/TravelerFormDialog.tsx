@@ -14,6 +14,8 @@ import { Select } from "@/shared/ui/Select";
 interface Props {
   open: boolean;
   traveler?: TravelerResponseDto | null;
+  saving?: boolean;
+  error?: string;
   onClose: () => void;
   onSubmit: (value: CreateTravelerRequestDto) => Promise<void>;
 }
@@ -21,6 +23,8 @@ interface Props {
 export function TravelerFormDialog({
   open,
   traveler,
+  saving = false,
+  error,
   onClose,
   onSubmit,
 }: Props) {
@@ -37,7 +41,6 @@ export function TravelerFormDialog({
       birthDate: traveler?.birthDate
         ? traveler.birthDate.toISOString().slice(0, 10)
         : "",
-      citizenshipCountryCode: traveler?.citizenshipCountryCode ?? "",
       phone: traveler?.phone ?? "",
       email: traveler?.email ?? "",
     },
@@ -52,8 +55,6 @@ export function TravelerFormDialog({
         birthDate: value.birthDate
           ? new Date(`${value.birthDate}T00:00:00.000Z`)
           : null,
-        citizenshipCountryCode:
-          value.citizenshipCountryCode.toUpperCase() || null,
         phone: value.phone || null,
         email: value.email || null,
       }),
@@ -146,17 +147,6 @@ export function TravelerFormDialog({
             </FormField>
           )}
         </form.Field>
-        <form.Field name="citizenshipCountryCode">
-          {(item) => (
-            <FormField label={field("citizenship")}>
-              <Input
-                maxLength={2}
-                value={item.state.value}
-                onChange={(event) => item.handleChange(event.target.value)}
-              />
-            </FormField>
-          )}
-        </form.Field>
         <form.Field name="phone">
           {(item) => (
             <FormField label={field("phone")}>
@@ -179,10 +169,17 @@ export function TravelerFormDialog({
           )}
         </form.Field>
         <div className="flex justify-end gap-3 border-t pt-4 sm:col-span-2">
+          {error && (
+            <p className="mr-auto self-center text-sm text-destructive">
+              {error}
+            </p>
+          )}
           <Button type="button" variant="outline" onClick={onClose}>
             {t("cancel")}
           </Button>
-          <Button type="submit">{t("save")}</Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? t("saving") : t("save")}
+          </Button>
         </div>
       </form>
     </Dialog>

@@ -41,7 +41,6 @@ export interface TravelerInput {
   lastNameLatin?: string | null;
   gender: TravelerGender;
   birthDate?: string | null;
-  citizenshipCountryCode?: string | null;
   phone?: string | null;
   email?: string | null;
 }
@@ -84,6 +83,8 @@ export interface BookingTravelerSnapshot {
   middleName: string | null;
   gender: TravelerGender;
   birthDate: string;
+  phone: string | null;
+  email: string | null;
   citizenshipCountryCode: string;
   document: {
     type: TravelerDocumentType;
@@ -159,6 +160,96 @@ export class CustomerTravelersService {
     } catch (error) {
       this.rethrowSelfConflict(error);
     }
+  }
+
+  async getById(customerId: string, travelerId: string): Promise<Traveler> {
+    return this.requireTraveler(customerId, travelerId);
+  }
+
+  async createWithDocument(customerId: string, input: TravelerInput, document: TravelerDocumentInput): Promise<Traveler> {
+    await this.ensureCustomer.execute(customerId);
+    const encrypted = this.cipher.encrypt(document.number);
+    try {
+      const result = await this.database.transaction(async (tx) => {
+        const [traveler] = await tx.insert(travelers).values({ customerId, ...input }).returning();
+        const [savedDocument] = await tx.insert(travelerDocuments).values({
+          travelerId: traveler.id, type: document.type, numberEncrypted: encrypted.encrypted,
+          numberIv: encrypted.iv, numberAuthTag: encrypted.authTag, numberLast4: encrypted.last4,
+          issuingCountryCode: document.issuingCountryCode, issuedAt: document.issuedAt,
+          expiresAt: document.expiresAt, firstNameLatin: document.firstNameLatin,
+          lastNameLatin: document.lastNameLatin, fileId: document.fileId,
+        }).returning();
+        return this.toView(traveler, [savedDocument]);
+      });
+      const travelerId = result.id.toString();
+      this.events.publish(new TravelerCreatedDomainEvent(travelerId, { customerId }));
+      this.events.publish(new TravelerDocumentCreatedDomainEvent(travelerId, { customerId, travelerId }));
+      return result;
+    } catch (error) { this.rethrowSelfConflict(error); }
+  }
+
+  async updateWithDocument(customerId: string, travelerId: string, documentId: string, input: Partial<TravelerInput>, document: Partial<TravelerDocumentInput>): Promise<Traveler> {
+    const { number, ...columns } = document;
+    const encrypted = number?.trim() && !number.includes('*') ? this.cipher.encrypt(number.trim()) : null;
+    try {
+      await this.database.transaction(async (tx) => {
+        const [traveler] = await tx.update(travelers).set({ ...input, updatedAt: new Date() })
+          .where(and(eq(travelers.id, travelerId), eq(travelers.customerId, customerId))).returning();
+        if (!traveler) this.notFound('TRAVELER_NOT_FOUND', 'Traveler not found');
+        const [updated] = await tx.update(travelerDocuments).set({ ...columns,
+          ...(encrypted ? { numberEncrypted: encrypted.encrypted, numberIv: encrypted.iv, numberAuthTag: encrypted.authTag, numberLast4: encrypted.last4 } : {}),
+          updatedAt: new Date(),
+        }).where(and(eq(travelerDocuments.id, documentId), eq(travelerDocuments.travelerId, travelerId))).returning();
+        if (!updated) this.notFound('TRAVELER_DOCUMENT_NOT_FOUND', 'Document not found');
+      });
+    } catch (error) { this.rethrowSelfConflict(error); }
+    this.events.publish(new TravelerUpdatedDomainEvent(travelerId, { customerId }));
+    this.events.publish(new TravelerDocumentUpdatedDomainEvent(documentId, { customerId, travelerId }));
+    return this.requireTraveler(customerId, travelerId);
+  }
+
+  async addDocumentWithDetails(customerId: string, travelerId: string, input: Partial<TravelerInput>, document: TravelerDocumentInput): Promise<Traveler> {
+    const encrypted = this.cipher.encrypt(document.number);
+    try {
+      await this.database.transaction(async (tx) => {
+        const [traveler] = await tx.update(travelers).set({ ...input, updatedAt: new Date() })
+          .where(and(eq(travelers.id, travelerId), eq(travelers.customerId, customerId))).returning();
+        if (!traveler) this.notFound('TRAVELER_NOT_FOUND', 'Traveler not found');
+        await tx.insert(travelerDocuments).values({ travelerId, type: document.type,
+          numberEncrypted: encrypted.encrypted, numberIv: encrypted.iv, numberAuthTag: encrypted.authTag, numberLast4: encrypted.last4,
+          issuingCountryCode: document.issuingCountryCode, issuedAt: document.issuedAt, expiresAt: document.expiresAt,
+          firstNameLatin: document.firstNameLatin, lastNameLatin: document.lastNameLatin, fileId: document.fileId });
+      });
+    } catch (error) { this.rethrowSelfConflict(error); }
+    this.events.publish(new TravelerUpdatedDomainEvent(travelerId, { customerId }));
+    this.events.publish(new TravelerDocumentCreatedDomainEvent(travelerId, { customerId, travelerId }));
+    return this.requireTraveler(customerId, travelerId);
+  }
+
+  async getDocumentById(customerId: string, travelerId: string, documentId: string) {
+    const traveler = await this.requireTraveler(customerId, travelerId);
+    const document = traveler.documents.find(item => item.id.toString() === documentId);
+    if (!document) this.notFound('TRAVELER_DOCUMENT_NOT_FOUND', 'Document not found');
+    return document;
+  }
+
+  async getOwnedDocumentById(customerId: string, documentId: string) {
+    const traveler = await this.requireTravelerForOwnedDocument(customerId, documentId);
+    return traveler.documents.find(item => item.id.toString() === documentId)!;
+  }
+
+  async updateOwnedDocument(
+    customerId: string,
+    documentId: string,
+    input: Partial<TravelerDocumentInput>,
+  ): Promise<Traveler> {
+    const traveler = await this.requireTravelerForOwnedDocument(customerId, documentId);
+    return this.updateDocument(customerId, traveler.id.toString(), documentId, input);
+  }
+
+  async deleteOwnedDocument(customerId: string, documentId: string): Promise<void> {
+    const traveler = await this.requireTravelerForOwnedDocument(customerId, documentId);
+    await this.deleteDocument(customerId, traveler.id.toString(), documentId);
   }
 
   async update(
@@ -270,11 +361,11 @@ export class CustomerTravelersService {
           'Traveler or selected document not found',
         );
       }
-      if (!traveler.birthDate || !traveler.citizenshipCountryCode) {
+      if (!traveler.birthDate || !document.issuingCountryCode) {
         throw new ConflictException({
           code: 'BOOKING_TRAVELER_INCOMPLETE',
           message:
-            'Traveler birth date and citizenship are required for booking',
+            'Traveler birth date and document issuing country are required for booking',
         });
       }
       return {
@@ -286,7 +377,9 @@ export class CustomerTravelersService {
         middleName: traveler.middleName,
         gender: traveler.gender,
         birthDate: traveler.birthDate,
-        citizenshipCountryCode: traveler.citizenshipCountryCode,
+        phone: traveler.phone,
+        email: traveler.email,
+        citizenshipCountryCode: document.issuingCountryCode,
         document: {
           type: document.type,
           number: this.cipher.decrypt({
@@ -330,6 +423,25 @@ export class CustomerTravelersService {
         'One or more travelers were not found',
       );
     }
+    const documentRecords = uniqueIds.length
+      ? await this.database
+          .select({
+            travelerId: travelerDocuments.travelerId,
+            issuingCountryCode: travelerDocuments.issuingCountryCode,
+          })
+          .from(travelerDocuments)
+          .where(inArray(travelerDocuments.travelerId, uniqueIds))
+          .orderBy(asc(travelerDocuments.createdAt), asc(travelerDocuments.id))
+      : [];
+    const documentCountryByTraveler = new Map<string, string>();
+    for (const document of documentRecords) {
+      if (!documentCountryByTraveler.has(document.travelerId)) {
+        documentCountryByTraveler.set(
+          document.travelerId,
+          document.issuingCountryCode,
+        );
+      }
+    }
     const byId = new Map(records.map((record) => [record.id, record]));
     return travelerIds.map((id) => {
       const traveler = byId.get(id)!;
@@ -340,7 +452,7 @@ export class CustomerTravelersService {
         middleName: traveler.middleName,
         gender: traveler.gender,
         birthDate: traveler.birthDate,
-        citizenshipCountryCode: traveler.citizenshipCountryCode,
+        citizenshipCountryCode: documentCountryByTraveler.get(id) ?? null,
       };
     });
   }
@@ -353,7 +465,10 @@ export class CustomerTravelersService {
   ): Promise<Traveler> {
     await this.requireDocument(customerId, travelerId, documentId);
     const { number, ...columns } = input;
-    const encrypted = number ? this.cipher.encrypt(number) : null;
+    const replacementNumber = number?.trim();
+    const encrypted = replacementNumber && !replacementNumber.includes('*')
+      ? this.cipher.encrypt(replacementNumber)
+      : null;
     await this.database
       .update(travelerDocuments)
       .set({
@@ -432,6 +547,27 @@ export class CustomerTravelersService {
       .limit(1);
     if (!document)
       this.notFound('TRAVELER_DOCUMENT_NOT_FOUND', 'Document not found');
+  }
+
+  private async requireTravelerForOwnedDocument(
+    customerId: string,
+    documentId: string,
+  ): Promise<Traveler> {
+    const [record] = await this.database
+      .select({ traveler: travelers, document: travelerDocuments })
+      .from(travelerDocuments)
+      .innerJoin(travelers, eq(travelerDocuments.travelerId, travelers.id))
+      .where(
+        and(
+          eq(travelerDocuments.id, documentId),
+          eq(travelers.customerId, customerId),
+        ),
+      )
+      .limit(1);
+    if (!record) {
+      this.notFound('TRAVELER_DOCUMENT_NOT_FOUND', 'Document not found');
+    }
+    return this.toView(record.traveler, [record.document]);
   }
 
   private toView(

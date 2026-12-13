@@ -1,21 +1,15 @@
 import { getApiErrorMessage } from '../../../shared/api/api-errors';
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { ChevronDown } from 'lucide-react-native';
-import type { ReferenceCountryResponseDto } from '../../../shared/api/generated/v1/models';
-import { ReferenceCountryResponseDtoFromJSON } from '../../../shared/api/generated/v1/models';
-import { apiRequestWithMeta } from '../../../shared/api/api-client';
 import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
-  TextInput,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { CalendarDays, Check } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   useNavigation,
@@ -28,7 +22,7 @@ import type {
   ProfileStackParamList,
   ToursStackParamList,
 } from '../../../app/navigation/types';
-import { AppTextField, PrimaryButton, ScreenHeader } from '../../../shared/ui';
+import { AppTextField, CalendarDateField, PrimaryButton, ScreenHeader, SegmentedRadioGroup } from '../../../shared/ui';
 import { theme, typography } from '../../../shared/theme/theme';
 import { useCreateCustomerTraveler } from '../model/useCustomerTravelers';
 import travelerMock from '../data/traveler.mock.json';
@@ -37,11 +31,6 @@ type Navigation =
   | NativeStackNavigationProp<ProfileStackParamList, 'AddTraveler'>
   | NativeStackNavigationProp<ToursStackParamList, 'AddBookingTraveler'>;
 type Gender = 'male' | 'female';
-
-async function listCountries(): Promise<ReferenceCountryResponseDto[]> {
-  const result = await apiRequestWithMeta<unknown[], { pagination?: { totalPages: number } }>('/reference/countries?page=1&limit=100');
-  return result.data.map(ReferenceCountryResponseDtoFromJSON);
-}
 
 export function AddTravelerScreen() {
   const navigation = useNavigation<Navigation>();
@@ -63,17 +52,11 @@ export function AddTravelerScreen() {
       firstName: '',
       middleName: '',
       birthDate: '',
-      citizenshipCountryCode: 'UZ',
       phone: '',
       email: '',
     },
   );
   const [error, setError] = useState<string | null>(null);
-  const [countryMenuOpen, setCountryMenuOpen] = useState(false);
-  const [countrySearch, setCountrySearch] = useState('');
-  const countries = useQuery({ queryKey: ['reference', 'countries'], queryFn: listCountries });
-  const selectedCountry = countries.data?.find(country => country.code === form.citizenshipCountryCode);
-  const visibleCountries = (countries.data ?? []).filter(country => `${country.name} ${country.code}`.toLowerCase().includes(countrySearch.toLowerCase()));
   const createTraveler = useCreateCustomerTraveler();
 
   const update = (key: keyof typeof form, value: string) => {
@@ -90,10 +73,8 @@ export function AddTravelerScreen() {
         middleName: form.middleName.trim() || null,
         gender,
         birthDate: form.birthDate.trim()
-          ? new Date(`${form.birthDate.trim()}T00:00:00`)
+          ? new Date(`${form.birthDate.trim()}T00:00:00.000Z`)
           : null,
-        citizenshipCountryCode:
-          form.citizenshipCountryCode.trim().toUpperCase() || null,
         phone: form.phone.trim() || null,
         email: form.email.trim() || null,
       });
@@ -119,28 +100,15 @@ export function AddTravelerScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.form}>
-            <View style={styles.genderRow}>
-              <Text style={styles.genderLabel}>{t('profile.gender')}:</Text>
-              {(['male', 'female'] as const).map(item => (
-                <Pressable
-                  key={item}
-                  onPress={() => setGender(item)}
-                  style={[
-                    styles.genderOption,
-                    gender === item && styles.genderOptionActive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.genderText,
-                      gender === item && styles.genderTextActive,
-                    ]}
-                  >
-                    {t(`common.${item}`)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <SegmentedRadioGroup
+              accessibilityLabel={t('profile.gender')}
+              onChange={setGender}
+              options={(['male', 'female'] as const).map(item => ({
+                value: item,
+                label: t(`common.${item}`),
+              }))}
+              value={gender}
+            />
             <AppTextField
               label={t('common.lastName')}
               onChangeText={value => update('lastName', value)}
@@ -156,33 +124,12 @@ export function AddTravelerScreen() {
               onChangeText={value => update('middleName', value)}
               value={form.middleName}
             />
-            <AppTextField
+            <CalendarDateField
               label={t('common.birthDate')}
-              onChangeText={value => update('birthDate', value)}
-              placeholder="ГГГГ-ММ-ДД"
-              trailing={<CalendarDays color={theme.colors.primary} size={19} />}
+              maxDate={new Date().toISOString().slice(0, 10)}
+              onChange={value => update('birthDate', value)}
               value={form.birthDate}
             />
-            <Pressable onPress={() => setCountryMenuOpen(value => !value)} style={styles.countrySelect}>
-              <View style={styles.countrySelectText}>
-                <Text style={styles.countryLabel}>{t('common.citizenship')}</Text>
-                <Text style={styles.countryValue}>{selectedCountry?.name ?? form.citizenshipCountryCode}</Text>
-              </View>
-              <ChevronDown color={theme.colors.textSecondary} size={19} />
-            </Pressable>
-            {countryMenuOpen ? (
-              <View style={styles.countryMenu}>
-                <TextInput onChangeText={setCountrySearch} placeholder={t('search.booking.searchCountry')} style={styles.countrySearch} value={countrySearch} />
-                <ScrollView nestedScrollEnabled style={styles.countryList}>
-                  {visibleCountries.map(country => (
-                    <Pressable key={country.id} onPress={() => { update('citizenshipCountryCode', country.code); setCountryMenuOpen(false); setCountrySearch(''); }} style={styles.countryOption}>
-                      <Text style={styles.countryValue}>{country.name}</Text>
-                      <Text style={styles.countryCode}>{country.code}</Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              </View>
-            ) : null}
             <AppTextField
               keyboardType="phone-pad"
               label={t('common.phone')}
@@ -238,45 +185,11 @@ const styles = StyleSheet.create({
   content: {
     padding: theme.sizes.contentPadding,
   },
-  countrySelect: { alignItems: 'center', borderBottomColor: theme.colors.inputDivider, borderBottomWidth: 1, flexDirection: 'row', minHeight: 64, paddingHorizontal: theme.spacing.xs },
-  countrySelectText: { flex: 1 },
-  countryLabel: { ...typography.caption, color: theme.colors.textSecondary },
-  countryValue: { ...typography.body },
-  countryMenu: { backgroundColor: theme.colors.surface, borderRadius: theme.radii.sm, maxHeight: 220, marginBottom: theme.spacing.md },
-  countrySearch: { ...typography.body, borderBottomColor: theme.colors.border, borderBottomWidth: 1, padding: theme.spacing.sm },
-  countryList: { maxHeight: 170 },
-  countryOption: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', padding: theme.spacing.sm },
-  countryCode: { ...typography.caption, color: theme.colors.textSecondary },
   form: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radii.md,
     marginBottom: theme.spacing.md,
     padding: theme.spacing.md,
-  },
-  genderRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    marginBottom: theme.spacing.md,
-  },
-  genderLabel: {
-    ...typography.bodySemibold,
-    marginRight: theme.spacing.sm,
-  },
-  genderOption: {
-    borderColor: theme.colors.primary,
-    borderWidth: 1,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-  },
-  genderOptionActive: {
-    backgroundColor: theme.colors.primary,
-  },
-  genderText: {
-    ...typography.bodySmall,
-    color: theme.colors.primary,
-  },
-  genderTextActive: {
-    color: theme.colors.white,
   },
   checkboxRow: {
     alignItems: 'center',

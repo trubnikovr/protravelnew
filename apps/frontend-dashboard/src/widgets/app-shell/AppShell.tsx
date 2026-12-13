@@ -18,6 +18,7 @@ import {
   Plane,
   Files,
   Lightbulb,
+  ListTree,
   UserRound,
   Users,
 } from "lucide-react";
@@ -54,6 +55,7 @@ export function AppShell() {
               { to: "/", label: t("overview"), icon: LayoutDashboard },
               { to: "/tours", label: t("tours"), icon: Map },
               ...(admin.role === "super_admin" ? [{ to: "/settings", label: t("settingsTitle"), icon: Settings }] : []),
+              ...(admin.role === "super_admin" ? [{ to: "/ttbooking-exchanges", label: t("ttbookingExchanges"), icon: ListTree }] : []),
               {
                 to: "/featured-flight-locations",
                 label: t("featuredFlightLocations"),

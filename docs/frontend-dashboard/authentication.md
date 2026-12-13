@@ -4,14 +4,14 @@
 
 The dashboard consumes the Backend API admin entrypoint:
 
-- `POST /api/v1/admin/auth/login` accepts `login` and `password`;
-- `GET /api/v1/admin/me` validates the bearer token and returns the current
+- `POST /api/v1/dashboard/auth/login` accepts `login` and `password`;
+- `GET /api/v1/dashboard/me` validates the bearer token and returns the current
   administrator.
-- `POST /api/v1/admin/auth/revoke-all` increments the administrator token
+- `POST /api/v1/dashboard/auth/revoke-all` increments the administrator token
   version and immediately invalidates all previously issued access tokens.
 
 Both endpoints use the common Backend API success/error envelope. Endpoint and
-DTO types are generated from `packages/api-contract/v1/admin.openapi.json` by
+DTO types are generated from `packages/api-contract/v1/dashboard.openapi.json` by
 OpenAPI Generator. Handwritten feature code only provides session-aware client
 configuration and user-facing error mapping.
 

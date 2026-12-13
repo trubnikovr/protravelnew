@@ -20,12 +20,14 @@ import type {
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { DataTable } from "@/shared/ui/DataTable";
+import { Pagination } from "@/shared/ui/Pagination";
 
 export function NewsScreen() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { data: admin } = useQuery(currentAdminQueryOptions());
-  const news = useQuery(adminNewsQueryOptions());
+  const [page, setPage] = useState(1);
+  const news = useQuery(adminNewsQueryOptions(page));
   const [editing, setEditing] = useState<AdminNewsArticleResponseDto | null>(
     null
   );
@@ -41,6 +43,7 @@ export function NewsScreen() {
       editing ? updateNews(editing.id, payload) : createNews(payload),
     onSuccess: async () => {
       await refresh();
+      setPage(1);
       setEditing(null);
       setCreating(false);
       setError(null);
@@ -55,7 +58,10 @@ export function NewsScreen() {
   });
   const remove = useMutation({
     mutationFn: deleteNews,
-    onSuccess: refresh,
+    onSuccess: async () => {
+      if (page > 1 && news.data?.data.length === 1) setPage(page - 1);
+      await refresh();
+    },
     onError: (value) => mutationError(value, t("deleteNewsError")),
   });
   const columns = useMemo<ColumnDef<AdminNewsArticleResponseDto>[]>(
@@ -189,9 +195,10 @@ export function NewsScreen() {
       <div className="mt-6">
         <DataTable
           columns={columns}
-          data={news.data ?? []}
+          data={news.data?.data ?? []}
           emptyText={news.isLoading ? t("loading") : t("noNews")}
         />
+        {news.data && <Pagination page={page} totalPages={news.data.meta.pagination.totalPages} total={news.data.meta.pagination.total} onPageChange={setPage} />}
       </div>
       <NewsFormDialog
         key={editing?.id ?? (creating ? "create" : "closed")}

@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -301,7 +301,7 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
             }
         }
 
-        let urlPath = `/api/v1/admin/tour-bookings/{id}/travelers`;
+        let urlPath = `/api/v1/dashboard/tour-bookings/{id}/travelers`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -360,7 +360,7 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
             }
         }
 
-        let urlPath = `/api/v1/admin/tour-bookings/{id}/status`;
+        let urlPath = `/api/v1/dashboard/tour-bookings/{id}/status`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -412,7 +412,7 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
             }
         }
 
-        let urlPath = `/api/v1/admin/tour-bookings`;
+        let urlPath = `/api/v1/dashboard/tour-bookings`;
 
         const response = await this.request({
             path: urlPath,
@@ -468,7 +468,7 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
             }
         }
 
-        let urlPath = `/api/v1/admin/tour-bookings/{bookingId}/documents/{documentId}`;
+        let urlPath = `/api/v1/dashboard/tour-bookings/{bookingId}/documents/{documentId}`;
         urlPath = urlPath.replace(`{${"bookingId"}}`, encodeURIComponent(String(requestParameters['bookingId'])));
         urlPath = urlPath.replace(`{${"documentId"}}`, encodeURIComponent(String(requestParameters['documentId'])));
 
@@ -524,7 +524,7 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
             }
         }
 
-        let urlPath = `/api/v1/admin/tour-bookings/{bookingId}/documents/{documentId}/download`;
+        let urlPath = `/api/v1/dashboard/tour-bookings/{bookingId}/documents/{documentId}/download`;
         urlPath = urlPath.replace(`{${"bookingId"}}`, encodeURIComponent(String(requestParameters['bookingId'])));
         urlPath = urlPath.replace(`{${"documentId"}}`, encodeURIComponent(String(requestParameters['documentId'])));
 
@@ -574,7 +574,7 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
             }
         }
 
-        let urlPath = `/api/v1/admin/tour-bookings/{id}`;
+        let urlPath = `/api/v1/dashboard/tour-bookings/{id}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -640,7 +640,7 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
             }
         }
 
-        let urlPath = `/api/v1/admin/tour-bookings`;
+        let urlPath = `/api/v1/dashboard/tour-bookings`;
 
         const response = await this.request({
             path: urlPath,
@@ -704,7 +704,7 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
             }
         }
 
-        let urlPath = `/api/v1/admin/tour-bookings/{id}/travelers/{travelerId}`;
+        let urlPath = `/api/v1/dashboard/tour-bookings/{id}/travelers/{travelerId}`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
         urlPath = urlPath.replace(`{${"travelerId"}}`, encodeURIComponent(String(requestParameters['travelerId'])));
 
@@ -782,7 +782,7 @@ export class AdminTourBookingsApi extends runtime.BaseAPI implements AdminTourBo
         }
 
 
-        let urlPath = `/api/v1/admin/tour-bookings/{id}/documents`;
+        let urlPath = `/api/v1/dashboard/tour-bookings/{id}/documents`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({

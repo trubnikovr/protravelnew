@@ -38,11 +38,10 @@ type NewPaymentProperties = Omit<
   | 'status'
   | 'providerOrderId'
   | 'providerPaymentId'
-  | 'paymentMethod'
   | 'paymentUrl'
   | 'paidAt'
   | 'failureCode'
->;
+> & { paymentMethod?: PaymentMethod | null };
 
 export class Payment extends DomainEntity<PaymentProperties> {
   static create(properties: NewPaymentProperties): Payment {
@@ -56,7 +55,7 @@ export class Payment extends DomainEntity<PaymentProperties> {
       status: PaymentStatus.CREATING,
       providerOrderId: id.toString(),
       providerPaymentId: null,
-      paymentMethod: null,
+      paymentMethod: properties.paymentMethod ?? null,
       paymentUrl: null,
       paidAt: null,
       failureCode: null,

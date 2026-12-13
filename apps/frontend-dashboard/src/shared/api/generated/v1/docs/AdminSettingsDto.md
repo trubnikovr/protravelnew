@@ -7,6 +7,10 @@
 Name | Type
 ------------ | -------------
 `mobileEnabled` | boolean
+`mobileMinimumVersion` | string
+`mobileCurrentVersion` | string
+`mobileAndroidStoreUrl` | string
+`mobileIosStoreUrl` | string
 `ttbookingCustomerName` | string
 `ttbookingCustomerEmail` | string
 `ttbookingCustomerCountryCode` | string
@@ -21,6 +25,10 @@ import type { AdminSettingsDto } from ''
 // TODO: Update the object below with actual values
 const example = {
   "mobileEnabled": null,
+  "mobileMinimumVersion": 1.0.0,
+  "mobileCurrentVersion": 1.2.0,
+  "mobileAndroidStoreUrl": https://play.google.com/store/apps/details?id=com.caravantur,
+  "mobileIosStoreUrl": https://apps.apple.com/app/id0000000000,
   "ttbookingCustomerName": null,
   "ttbookingCustomerEmail": null,
   "ttbookingCustomerCountryCode": null,

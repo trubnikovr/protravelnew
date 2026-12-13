@@ -20,6 +20,7 @@ export function AppTextField({ label, trailing, style, ...props }: Props) {
       <View style={styles.inputRow}>
         <TextInput
           placeholderTextColor={theme.colors.inputPlaceholder}
+          underlineColorAndroid="transparent"
           style={[styles.input, style]}
           {...props}
         />
@@ -31,12 +32,13 @@ export function AppTextField({ label, trailing, style, ...props }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.white,
     borderColor: theme.colors.primary,
     borderRadius: theme.radii.sm,
     borderWidth: 1,
     marginBottom: theme.spacing.sm,
     minHeight: theme.sizes.inputHeight,
+    overflow: 'hidden',
     paddingHorizontal: theme.spacing.sm,
     paddingTop: theme.spacing.xs,
   },
@@ -46,10 +48,12 @@ const styles = StyleSheet.create({
   },
   inputRow: {
     alignItems: 'center',
+    backgroundColor: theme.colors.white,
     flexDirection: 'row',
   },
   input: {
     ...typography.inputValue,
+    backgroundColor: theme.colors.white,
     flex: 1,
     margin: 0,
     minHeight: 34,

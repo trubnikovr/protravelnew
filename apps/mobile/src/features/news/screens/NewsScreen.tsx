@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NewsStackParamList } from '../../../app/navigation/types';
-import { ScreenHeader, TravelStateCard } from '../../../shared/ui';
+import { PrimaryButton, ScreenHeader, SkeletonBlock, TravelStateCard } from '../../../shared/ui';
 import { theme, typography } from '../../../shared/theme/theme';
 import { useNews } from '../model/useNews';
 import type { NewsArticle, NewsCategory } from '../api/news.api';
@@ -25,7 +25,7 @@ type Props = NativeStackScreenProps<NewsStackParamList, 'NewsFeed'>;
 
 export function NewsScreen({ navigation }: Props) {
   const { t } = useTranslation();
-  const { articles, error, errorCause, loading, markRead, refresh } = useNews();
+  const { articles, error, errorCause, loading, markRead, refresh, hasMore, loadingMore, loadMoreError, loadMore } = useNews();
   useRefreshOnFocus(refresh);
 
   return (
@@ -39,11 +39,15 @@ export function NewsScreen({ navigation }: Props) {
       <ScrollView
         contentContainerStyle={[styles.content, error && !articles.length ? styles.errorContent : undefined]}
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={refresh} />
+          <RefreshControl
+            refreshing={loading && articles.length > 0}
+            onRefresh={refresh}
+          />
         }
         showsVerticalScrollIndicator={false}
       >
-        {error ? (
+        {loading && !articles.length ? <NewsFeedSkeleton /> : null}
+        {error && articles.length === 0 && !loading ? (
           <TravelStateCard
             title={t('news.loadError')}
             message={getApiErrorMessage(errorCause, t('common.connectionUnavailable'))}
@@ -70,8 +74,36 @@ export function NewsScreen({ navigation }: Props) {
             }}
           />
         ))}
+        {hasMore ? (
+          <PrimaryButton
+            title={t(loadMoreError ? 'news.retryMore' : 'news.loadMore')}
+            loading={loadingMore}
+            onPress={loadMore}
+          />
+        ) : null}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function NewsFeedSkeleton() {
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {Array.from({ length: 4 }, (_, index) => (
+        <View key={index} style={styles.card}>
+          <SkeletonBlock style={styles.skeletonIcon} />
+          <View style={styles.cardBody}>
+            <View style={styles.cardTop}>
+              <SkeletonBlock style={styles.skeletonTitle} />
+              <SkeletonBlock style={styles.skeletonDot} />
+            </View>
+            <SkeletonBlock style={styles.skeletonLine} />
+            <SkeletonBlock style={styles.skeletonShortLine} />
+            <SkeletonBlock style={styles.skeletonDate} />
+          </View>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -180,6 +212,33 @@ const styles = StyleSheet.create({
   },
   unreadDot: {
     backgroundColor: theme.colors.primary,
+  },
+  skeletonIcon: {
+    borderRadius: theme.radii.pill,
+    height: 44,
+    marginRight: theme.spacing.sm,
+    width: 44,
+  },
+  skeletonTitle: { height: 18, width: '72%' },
+  skeletonDot: {
+    borderRadius: theme.radii.pill,
+    height: 8,
+    width: 8,
+  },
+  skeletonLine: {
+    height: 14,
+    marginTop: theme.spacing.sm,
+    width: '100%',
+  },
+  skeletonShortLine: {
+    height: 14,
+    marginTop: theme.spacing.xs,
+    width: '62%',
+  },
+  skeletonDate: {
+    height: 12,
+    marginTop: theme.spacing.md,
+    width: '28%',
   },
   errorContent: {
     flexGrow: 1,

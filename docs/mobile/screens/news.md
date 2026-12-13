@@ -12,10 +12,12 @@ PDF page 67.
 
 ## Content
 
-- published news loaded from `GET /api/v1/news`;
+- published news loaded from `GET /api/v1/news` in pages of 10, with a
+  “Показать ещё” action and retry for loading the next page;
 - promotion, security and general news categories;
 - short `summary` text in feed cards and full `content` on the detail screen;
-- loading, error, empty and content states.
+- card-shaped skeletons for the initial load, plus error, empty and content
+  states. Cached cards stay visible during background refreshes.
 
 The screen contains the section header and the news feed over
 `news-background-v2.png`: travelers reading in a seaside cafe, illustrated in
@@ -26,21 +28,21 @@ Tours backgrounds as style references; the prompt is in
 `design/news-background-prompt.md`.
 
 Administrators create drafts and publish or unpublish feed items through the
-dashboard `/news` route backed by `/api/v1/admin/news`.
+dashboard `/news` route backed by `/api/v1/dashboard/news`.
 
 Every card keeps full opacity. Its top-right status dot is purple when unread
 and gray when read. Every card opens `NewsDetails`; opening an unread article
 also calls `POST /api/v1/news/{newsId}/read`. The backend stores `readAt` for the reader
-identified by its HTTP-only cookie. The bottom-tab badge displays the live
-unread count. The badge polls
-`GET /api/v1/news/unread-status`, whose `hasUnread` and `unreadCount` fields
-avoid downloading the full feed just to update navigation.
+identified by its HTTP-only cookie. The bottom-tab badge requests
+`GET /api/v1/news/unread-status` once per application launch and updates its
+count locally when an article is read. It does not poll or refetch on app focus.
+New publications appear in the badge after the next application launch.
 
 All news requests use `credentials: include`; read state is never persisted in
 mobile application storage.
 
-The `news` TanStack Query caches the list, deduplicates consumers used by the
-tab badge and screen, and refreshes it when the News screen receives focus.
+The feed query caches loaded pages and refreshes them when the News screen
+receives focus. The badge has its own launch-scoped query.
 Marking an article read is a mutation with an optimistic cache update and
 rollback if the backend request fails.
 

@@ -4,15 +4,15 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminTourBookingsAddTraveler**](AdminTourBookingsApi.md#admintourbookingsaddtraveler) | **POST** /api/v1/admin/tour-bookings/{id}/travelers | Add traveler details to a booking |
-| [**adminTourBookingsChangeStatus**](AdminTourBookingsApi.md#admintourbookingschangestatus) | **PATCH** /api/v1/admin/tour-bookings/{id}/status | Change tour booking status |
-| [**adminTourBookingsCreate**](AdminTourBookingsApi.md#admintourbookingscreate) | **POST** /api/v1/admin/tour-bookings | Create a tour booking |
-| [**adminTourBookingsDeleteDocument**](AdminTourBookingsApi.md#admintourbookingsdeletedocument) | **DELETE** /api/v1/admin/tour-bookings/{bookingId}/documents/{documentId} | Delete a tour booking document |
-| [**adminTourBookingsDownloadDocument**](AdminTourBookingsApi.md#admintourbookingsdownloaddocument) | **GET** /api/v1/admin/tour-bookings/{bookingId}/documents/{documentId}/download | Download a private tour booking document |
-| [**adminTourBookingsGet**](AdminTourBookingsApi.md#admintourbookingsget) | **GET** /api/v1/admin/tour-bookings/{id} | Get a tour booking |
-| [**adminTourBookingsList**](AdminTourBookingsApi.md#admintourbookingslist) | **GET** /api/v1/admin/tour-bookings | List tour bookings |
-| [**adminTourBookingsUpdateTraveler**](AdminTourBookingsApi.md#admintourbookingsupdatetraveler) | **PATCH** /api/v1/admin/tour-bookings/{id}/travelers/{travelerId} | Edit traveler details in a booking |
-| [**adminTourBookingsUploadDocument**](AdminTourBookingsApi.md#admintourbookingsuploaddocument) | **POST** /api/v1/admin/tour-bookings/{id}/documents | Upload a private document to a tour booking |
+| [**adminTourBookingsAddTraveler**](AdminTourBookingsApi.md#admintourbookingsaddtraveler) | **POST** /api/v1/dashboard/tour-bookings/{id}/travelers | Add traveler details to a booking |
+| [**adminTourBookingsChangeStatus**](AdminTourBookingsApi.md#admintourbookingschangestatus) | **PATCH** /api/v1/dashboard/tour-bookings/{id}/status | Change tour booking status |
+| [**adminTourBookingsCreate**](AdminTourBookingsApi.md#admintourbookingscreate) | **POST** /api/v1/dashboard/tour-bookings | Create a tour booking |
+| [**adminTourBookingsDeleteDocument**](AdminTourBookingsApi.md#admintourbookingsdeletedocument) | **DELETE** /api/v1/dashboard/tour-bookings/{bookingId}/documents/{documentId} | Delete a tour booking document |
+| [**adminTourBookingsDownloadDocument**](AdminTourBookingsApi.md#admintourbookingsdownloaddocument) | **GET** /api/v1/dashboard/tour-bookings/{bookingId}/documents/{documentId}/download | Download a private tour booking document |
+| [**adminTourBookingsGet**](AdminTourBookingsApi.md#admintourbookingsget) | **GET** /api/v1/dashboard/tour-bookings/{id} | Get a tour booking |
+| [**adminTourBookingsList**](AdminTourBookingsApi.md#admintourbookingslist) | **GET** /api/v1/dashboard/tour-bookings | List tour bookings |
+| [**adminTourBookingsUpdateTraveler**](AdminTourBookingsApi.md#admintourbookingsupdatetraveler) | **PATCH** /api/v1/dashboard/tour-bookings/{id}/travelers/{travelerId} | Edit traveler details in a booking |
+| [**adminTourBookingsUploadDocument**](AdminTourBookingsApi.md#admintourbookingsuploaddocument) | **POST** /api/v1/dashboard/tour-bookings/{id}/documents | Upload a private document to a tour booking |
 
 
 

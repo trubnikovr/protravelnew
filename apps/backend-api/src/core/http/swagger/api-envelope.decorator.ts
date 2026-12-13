@@ -1,7 +1,7 @@
 import { applyDecorators, type Type } from '@nestjs/common';
 import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
 import { ApiErrorEnvelopeDto, ApiResponseMetaDto } from './api-envelope.dto';
-import { PaginationMetaResponseDto } from '@entrypoints/common/dto/response/pagination-meta.response.dto';
+import { PaginationMetaResponseDto } from './pagination-meta.response.dto';
 
 export function ApiOkEnvelope(model: Type<unknown>) {
   return ApiEnvelope(model, 200);

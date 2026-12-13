@@ -4,7 +4,7 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminProfileMe**](AdminProfileApi.md#adminprofileme) | **GET** /api/v1/admin/me | Get current administrator profile |
+| [**adminProfileMe**](AdminProfileApi.md#adminprofileme) | **GET** /api/v1/dashboard/me | Get current administrator profile |
 
 
 

@@ -2,9 +2,7 @@ import * as Keychain from 'react-native-keychain';
 
 export type StoredAuthSession = {
   accessToken: string;
-  refreshToken: string;
   tokenType: 'Bearer';
-  expiresIn: number;
   phone: string;
 };
 

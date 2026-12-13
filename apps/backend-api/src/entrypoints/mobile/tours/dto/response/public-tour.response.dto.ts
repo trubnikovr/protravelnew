@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { TourMealType, TourType } from '@modules/tours';
-import { ImageResponseDto } from '@entrypoints/common/dto/response/image.response.dto';
-import { MoneyResponseDto } from '@entrypoints/common/dto/response/money.response.dto';
+import { ImageResponseDto } from '@entrypoints/mobile/common/dto/response/image.response.dto';
+import { MoneyResponseDto } from '@entrypoints/mobile/common/dto/response/money.response.dto';
 
 export class PublicTourContentResponseDto {
   @ApiProperty() title!: string;

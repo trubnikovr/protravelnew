@@ -32,6 +32,7 @@ flowchart LR
 | `customer.status-changed.v1`  | `customers`    | none                     | Producer implemented                      |
 | `customer.deleted.v1`         | `customers`    | none                     | Producer implemented                      |
 | `payment.succeeded.v1`        | `payments`     | tour/flight order bridge | Awaited status update implemented         |
+| `flight_paid.v1`              | `order-flight` | ticket issuance handler  | TTBooking issuance request implemented   |
 
 `flight-order.created.v1` contains identifiers only and carries no email,
 name, phone or document data. The notification policy resolves the immutable
@@ -58,6 +59,12 @@ minor-unit amount and payment time. The payment service awaits its in-process
 consumer before acknowledging a successful provider webhook. This preserves
 normal webhook retries when a handler fails, but does not replace the
 transactional outbox required for process-crash recovery.
+
+The flight-order bridge publishes `flight_paid.v1` after it saves the paid
+status. The handler issues tickets with TTBooking and persists issuance status
+and numbers on the order. A failed issuance is visible on the ticket page and
+must be resolved through support; the event transport currently has no durable
+retry queue.
 
 Customer authentication uses a synchronous `CustomerAuthenticationContract`
 containing `id`, `phone`, current first and last name and `status`.

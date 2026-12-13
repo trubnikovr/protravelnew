@@ -4,6 +4,7 @@
 
 - [Development guide](development-guide.md) — mandatory implementation rules.
 - [Architecture](architecture.md) — mobile layers and folder ownership.
+- [Forms and screens](forms-and-screens.md) — where routes, feature forms and shared form controls belong.
 - [Design system](design-system.md) — theme tokens and reusable UI.
 - [Design source](design-source.md) — PDF page map and asset policy.
 - [Localization](localization.md) — Russian-only product behavior.

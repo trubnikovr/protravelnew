@@ -8,7 +8,8 @@ articles requires `content.write`.
 
 ## Behavior
 
-The table loads all records from `GET /api/v1/admin/news`, including drafts.
+The table loads 10 records per page from `GET /api/v1/dashboard/news`,
+including drafts, and provides page navigation.
 The form owns the Russian title, short summary (up to 300 characters), full
 article content (up to 20,000 characters), `general`/`promotion`/`security`
 category and publication state. Publishing makes the article available through

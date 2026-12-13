@@ -5,14 +5,19 @@ import { setConnectionUnavailable } from './connection-state';
 import {
   clearAuthSession,
   getAuthSession,
-  saveAuthSession,
-  type StoredAuthSession,
 } from './auth-session';
 import { i18n } from '../i18n';
 
 const developmentHost = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
 
-export const API_BASE_URL = `http://${developmentHost}:3000/api/v1`;
+declare const __MOBILE_API_BASE_URL__: string;
+
+const configuredApiUrl = __MOBILE_API_BASE_URL__.trim().replace(/\/+$/, '');
+if (!configuredApiUrl && !__DEV__) {
+  throw new Error('API_BASE_URL must be configured in apps/mobile/.env for release builds');
+}
+
+export const API_BASE_URL = configuredApiUrl || `http://${developmentHost}:3000/api/v1`;
 
 type ApiResponseMeta = {
   pagination?: {
@@ -46,12 +51,6 @@ export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const response = await send(path, options);
-  if (response.status !== 401 || !getAuthSession()) {
-    return readResponse<T>(response);
-  }
-  const refreshed = await refreshSession();
-  if (!refreshed) return readResponse<T>(response);
   return readResponse<T>(await send(path, options));
 }
 
@@ -59,12 +58,6 @@ export async function apiRequestWithMeta<T, TMeta extends object = object>(
   path: string,
   options: RequestInit = {},
 ): Promise<ApiEnvelope<T, TMeta>> {
-  const response = await send(path, options);
-  if (response.status !== 401 || !getAuthSession()) {
-    return readEnvelope<T, TMeta>(response);
-  }
-  const refreshed = await refreshSession();
-  if (!refreshed) return readEnvelope<T, TMeta>(response);
   return readEnvelope<T, TMeta>(await send(path, options));
 }
 
@@ -78,16 +71,71 @@ async function connectionFetch(url: string, options: RequestInit): Promise<Respo
   options.signal?.addEventListener('abort', abort);
   const timeout = setTimeout(abort, REQUEST_TIMEOUT_MS);
   try {
+    if (__DEV__) {
+      const parsedUrl = new URL(url);
+      console.info(`[API] --> ${options.method ?? 'GET'} ${parsedUrl.origin}${parsedUrl.pathname}`, {
+        headers: debugHeaders(options.headers),
+        body: debugBody(options.body),
+      });
+    }
     const response = await fetch(url, { ...options, signal: controller.signal });
+    if (__DEV__) {
+      const method = options.method ?? 'GET';
+      const parsedUrl = new URL(response.url || url);
+      const requestUrl = `${parsedUrl.origin}${parsedUrl.pathname}`;
+      if (response.ok) {
+        console.info(`[API] <-- ${method} ${response.status} ${requestUrl}`, {
+          body: await response.clone().json().catch(() => null),
+        });
+      } else {
+        const errorBody = await response.clone().json().catch(() => null) as {
+          error?: { code?: string; message?: string | string[] };
+          message?: string | string[];
+        } | null;
+        const errorCode = errorBody?.error?.code;
+        const errorMessage = errorBody?.error?.message ?? errorBody?.message;
+        console.error(`[API] <-- ${method} ${response.status} ${requestUrl}`, {
+          code: errorCode ?? 'UNKNOWN_API_ERROR',
+          message: Array.isArray(errorMessage)
+            ? errorMessage.join('; ')
+            : errorMessage ?? 'No error message in response',
+          body: errorBody,
+        });
+      }
+    }
     setConnectionUnavailable(response.status >= 500 && response.status < 600);
     return response;
   } catch (error) {
     if (options.signal?.aborted || error instanceof ApiRequestError) throw error;
+    if (__DEV__) {
+      console.error('[API] Network request failed', {
+        method: options.method ?? 'GET',
+        url: url.split('?')[0],
+        error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+      });
+    }
     setConnectionUnavailable(false);
     throw new ApiRequestError(i18n.t('common.connectionUnavailable'), 0, 'CONNECTION_UNAVAILABLE');
   } finally {
     clearTimeout(timeout);
     options.signal?.removeEventListener('abort', abort);
+  }
+}
+
+function debugHeaders(headers?: RequestInit['headers']): Record<string, string> {
+  const result: Record<string, string> = {};
+  new Headers(headers).forEach((value, key) => {
+    result[key] = key.toLowerCase() === 'authorization' ? 'Bearer [REDACTED]' : value;
+  });
+  return result;
+}
+
+function debugBody(body: RequestInit['body']): unknown {
+  if (typeof body !== 'string') return body == null ? null : '[non-text body]';
+  try {
+    return JSON.parse(body);
+  } catch {
+    return body;
   }
 }
 
@@ -114,6 +162,9 @@ async function readResponse<T>(response: Response): Promise<T> {
 async function readEnvelope<T, TMeta extends object = object>(
   response: Response,
 ): Promise<ApiEnvelope<T, TMeta>> {
+  if (response.status === 401 && getAuthSession()) {
+    await clearAuthSession();
+  }
   const body = await response.json().catch(() => null) as
     (ApiEnvelope<T, TMeta> & ApiErrorEnvelope) | null;
   if (!response.ok) throw responseError(body, response.status);
@@ -123,33 +174,3 @@ async function readEnvelope<T, TMeta extends object = object>(
   return body;
 }
 
-let refreshPromise: Promise<boolean> | null = null;
-
-async function refreshSession(): Promise<boolean> {
-  refreshPromise ??= performRefresh().finally(() => {
-    refreshPromise = null;
-  });
-  return refreshPromise;
-}
-
-async function performRefresh(): Promise<boolean> {
-  const session = getAuthSession();
-  if (!session) return false;
-  const response = await connectionFetch(`${API_BASE_URL}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ refreshToken: session.refreshToken }),
-  });
-  if (!response.ok) {
-    if (response.status !== 401 && response.status !== 403) {
-      throw responseError(await response.json().catch(() => null), response.status);
-    }
-    await clearAuthSession();
-    return false;
-  }
-  const body = (await response.json()) as ApiEnvelope<
-    Omit<StoredAuthSession, 'phone'>
-  >;
-  await saveAuthSession({ ...body.data, phone: session.phone });
-  return true;
-}

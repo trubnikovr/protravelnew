@@ -33,14 +33,24 @@ export class RequestCustomerLoginCodeUseCase {
       expiresAt: new Date(Date.now() + CHALLENGE_TTL_SECONDS * 1_000),
     };
     await this.challenges.save(challenge);
-    const delivery = await this.sms.sendLoginCode(
-      challenge.phone,
-      challenge.code,
-    );
+    const delivery = await this.deliverCode(challenge.phone, challenge.code);
     return {
       verificationId: challenge.id,
       expiresIn: CHALLENGE_TTL_SECONDS,
       ...delivery,
     };
+  }
+
+  private async deliverCode(phone: string, code: string) {
+    try {
+      return await this.sms.sendLoginCode(phone, code);
+    } catch (error) {
+      if (this.config.get<string>('NODE_ENV') === 'production') throw error;
+      return {
+        developmentCode:
+          this.config.get<string>('CUSTOMER_AUTH_FALLBACK_CODE') ??
+          DEVELOPMENT_LOGIN_CODE,
+      };
+    }
   }
 }

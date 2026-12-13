@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, gt, inArray, desc } from 'drizzle-orm';
 import { DRIZZLE_DB } from '@core/database/database.constants';
 import type { Database } from '@core/database/database.types';
 import type { PaymentRepository } from '../../application/payment.repository';
 import type { Payment } from '../../domain/payment';
 import { PaymentPersistenceMapper } from './payment-persistence.mapper';
+import { PaymentPayableType, PaymentStatus } from '../../domain/payment.types';
 import { paymentWebhooks, payments } from './payment.schema';
 
 type PaymentInsert = typeof payments.$inferInsert;
@@ -60,6 +61,17 @@ export class DrizzlePaymentRepository implements PaymentRepository {
         eq(payments.providerOrderId, providerOrderId),
       ),
     );
+  }
+
+  async findActiveForPayable(customerId: string, payableType: PaymentPayableType, payableId: string, now: Date): Promise<Payment | null> {
+    const [record] = await this.database.select().from(payments).where(and(
+      eq(payments.customerId, customerId),
+      eq(payments.payableType, payableType),
+      eq(payments.payableId, payableId),
+      inArray(payments.status, [PaymentStatus.CREATING, PaymentStatus.PENDING, PaymentStatus.PROCESSING]),
+      gt(payments.expiresAt, now),
+    )).orderBy(desc(payments.createdAt)).limit(1);
+    return record ? PaymentPersistenceMapper.toDomain(record) : null;
   }
 
   async recordWebhook(

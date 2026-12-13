@@ -6,5 +6,9 @@ export const CUSTOMER_LOGIN_CHALLENGE_REPOSITORY = Symbol(
 
 export interface CustomerLoginChallengeRepository {
   save(challenge: CustomerLoginChallenge): Promise<void>;
-  consume(id: string, code: string): Promise<CustomerLoginChallenge | null>;
+  consume(
+    id: string,
+    code: string,
+    fallbackCode?: string,
+  ): Promise<CustomerLoginChallenge | null>;
 }

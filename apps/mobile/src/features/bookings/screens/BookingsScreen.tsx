@@ -12,6 +12,8 @@ import {
 import { CalendarCheck, Search, UsersRound } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { ProfileStackParamList } from '../../../app/navigation/types';
 import { ScreenHeader } from '../../../shared/ui';
 import { PrimaryButton } from '../../../shared/ui';
 import { theme, typography } from '../../../shared/theme/theme';
@@ -19,13 +21,15 @@ import type { CustomerTourBooking } from '../api/tour-bookings.api';
 import { useCustomerTourBookings } from '../model/useTourBookings';
 import { useHostedPayment } from '../../payments/model/usePayment';
 
-export function BookingsScreen() {
+type Props = NativeStackScreenProps<ProfileStackParamList, 'Bookings'>;
+
+export function BookingsScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const bookings = useCustomerTourBookings();
 
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
-      <ScreenHeader title={t('bookings.title')} />
+      <ScreenHeader onBack={navigation.goBack} title={t('bookings.title')} />
       {bookings.isPending ? (
         <ActivityIndicator color={theme.colors.primary} style={styles.state} />
       ) : null}

@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -83,10 +83,28 @@ export interface FlightOrderResponseDto {
     providerStatus?: object | null;
     /**
      * 
+     * @type {boolean}
+     * @memberof FlightOrderResponseDto
+     */
+    providerManagementAvailable: boolean;
+    /**
+     * 
      * @type {object}
      * @memberof FlightOrderResponseDto
      */
     failureCode?: object | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof FlightOrderResponseDto
+     */
+    ticketIssueStatus: FlightOrderResponseDtoTicketIssueStatusEnum;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof FlightOrderResponseDto
+     */
+    ticketNumbers: Array<string>;
 }
 
 
@@ -105,6 +123,17 @@ export const FlightOrderResponseDtoStatusEnum = {
 } as const;
 export type FlightOrderResponseDtoStatusEnum = typeof FlightOrderResponseDtoStatusEnum[keyof typeof FlightOrderResponseDtoStatusEnum];
 
+/**
+ * @export
+ */
+export const FlightOrderResponseDtoTicketIssueStatusEnum = {
+    not_issued: 'not_issued',
+    issuing: 'issuing',
+    issued: 'issued',
+    failed: 'failed'
+} as const;
+export type FlightOrderResponseDtoTicketIssueStatusEnum = typeof FlightOrderResponseDtoTicketIssueStatusEnum[keyof typeof FlightOrderResponseDtoTicketIssueStatusEnum];
+
 
 /**
  * Check if a given object implements the FlightOrderResponseDto interface.
@@ -116,6 +145,9 @@ export function instanceOfFlightOrderResponseDto(value: object): value is Flight
     if (!('status' in value) || value['status'] === undefined) return false;
     if (!('provider' in value) || value['provider'] === undefined) return false;
     if (!('offer' in value) || value['offer'] === undefined) return false;
+    if (!('providerManagementAvailable' in value) || value['providerManagementAvailable'] === undefined) return false;
+    if (!('ticketIssueStatus' in value) || value['ticketIssueStatus'] === undefined) return false;
+    if (!('ticketNumbers' in value) || value['ticketNumbers'] === undefined) return false;
     return true;
 }
 
@@ -138,7 +170,10 @@ export function FlightOrderResponseDtoFromJSONTyped(json: any, ignoreDiscriminat
         'recordLocator': json['recordLocator'] == null ? undefined : json['recordLocator'],
         'bookingExpiresAt': json['bookingExpiresAt'] == null ? undefined : json['bookingExpiresAt'],
         'providerStatus': json['providerStatus'] == null ? undefined : json['providerStatus'],
+        'providerManagementAvailable': json['providerManagementAvailable'],
         'failureCode': json['failureCode'] == null ? undefined : json['failureCode'],
+        'ticketIssueStatus': json['ticketIssueStatus'],
+        'ticketNumbers': json['ticketNumbers'],
     };
 }
 
@@ -162,7 +197,10 @@ export function FlightOrderResponseDtoToJSONTyped(value?: FlightOrderResponseDto
         'recordLocator': value['recordLocator'],
         'bookingExpiresAt': value['bookingExpiresAt'],
         'providerStatus': value['providerStatus'],
+        'providerManagementAvailable': value['providerManagementAvailable'],
         'failureCode': value['failureCode'],
+        'ticketIssueStatus': value['ticketIssueStatus'],
+        'ticketNumbers': value['ticketNumbers'],
     };
 }
 

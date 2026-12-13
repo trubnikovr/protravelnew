@@ -135,6 +135,16 @@ export class TourBookingsService {
   }
 
   async saveTraveler(bookingId: string, travelerId: string | null, data: BookingTravelerData) {
+    if (data.travelerId) {
+      const booking = await this.get(bookingId);
+      const linkedTravelers = await this.travelers.get(booking.customerId, [data.travelerId]);
+      if (linkedTravelers.length !== 1) {
+        throw new BadRequestException({
+          code: 'TOUR_BOOKING_TRAVELER_PROFILE_INVALID',
+          message: 'Traveler profile must belong to the booking customer',
+        });
+      }
+    }
     const result = await this.repository.saveTraveler(bookingId, travelerId, data);
     if (result === 'not_found') throw new NotFoundException({ code: 'TOUR_BOOKING_TRAVELER_NOT_FOUND', message: 'Booking or traveler not found' });
     if (result === 'full') throw new BadRequestException({ code: 'TOUR_BOOKING_TRAVELERS_INVALID', message: 'Booking traveler limit reached' });

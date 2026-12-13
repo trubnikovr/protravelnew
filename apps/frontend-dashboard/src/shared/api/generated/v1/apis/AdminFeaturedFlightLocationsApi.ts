@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -97,7 +97,7 @@ export class AdminFeaturedFlightLocationsApi extends runtime.BaseAPI implements 
             }
         }
 
-        let urlPath = `/api/v1/admin/featured-flight-locations`;
+        let urlPath = `/api/v1/dashboard/featured-flight-locations`;
 
         const response = await this.request({
             path: urlPath,
@@ -146,7 +146,7 @@ export class AdminFeaturedFlightLocationsApi extends runtime.BaseAPI implements 
             }
         }
 
-        let urlPath = `/api/v1/admin/featured-flight-locations`;
+        let urlPath = `/api/v1/dashboard/featured-flight-locations`;
 
         const response = await this.request({
             path: urlPath,

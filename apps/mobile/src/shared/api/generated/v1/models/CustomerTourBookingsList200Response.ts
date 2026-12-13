@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -13,13 +13,6 @@
  */
 
 import { mapValues } from '../runtime';
-import type { FlightOrdersList200ResponseMeta } from './FlightOrdersList200ResponseMeta';
-import {
-    FlightOrdersList200ResponseMetaFromJSON,
-    FlightOrdersList200ResponseMetaFromJSONTyped,
-    FlightOrdersList200ResponseMetaToJSON,
-    FlightOrdersList200ResponseMetaToJSONTyped,
-} from './FlightOrdersList200ResponseMeta';
 import type { CustomerTourBookingResponseDto } from './CustomerTourBookingResponseDto';
 import {
     CustomerTourBookingResponseDtoFromJSON,
@@ -27,6 +20,13 @@ import {
     CustomerTourBookingResponseDtoToJSON,
     CustomerTourBookingResponseDtoToJSONTyped,
 } from './CustomerTourBookingResponseDto';
+import type { NewsList200ResponseMeta } from './NewsList200ResponseMeta';
+import {
+    NewsList200ResponseMetaFromJSON,
+    NewsList200ResponseMetaFromJSONTyped,
+    NewsList200ResponseMetaToJSON,
+    NewsList200ResponseMetaToJSONTyped,
+} from './NewsList200ResponseMeta';
 
 /**
  * 
@@ -42,10 +42,10 @@ export interface CustomerTourBookingsList200Response {
     data: Array<CustomerTourBookingResponseDto>;
     /**
      * 
-     * @type {FlightOrdersList200ResponseMeta}
+     * @type {NewsList200ResponseMeta}
      * @memberof CustomerTourBookingsList200Response
      */
-    meta: FlightOrdersList200ResponseMeta;
+    meta: NewsList200ResponseMeta;
 }
 
 /**
@@ -68,7 +68,7 @@ export function CustomerTourBookingsList200ResponseFromJSONTyped(json: any, igno
     return {
         
         'data': ((json['data'] as Array<any>).map(CustomerTourBookingResponseDtoFromJSON)),
-        'meta': FlightOrdersList200ResponseMetaFromJSON(json['meta']),
+        'meta': NewsList200ResponseMetaFromJSON(json['meta']),
     };
 }
 
@@ -84,7 +84,7 @@ export function CustomerTourBookingsList200ResponseToJSONTyped(value?: CustomerT
     return {
         
         'data': ((value['data'] as Array<any>).map(CustomerTourBookingResponseDtoToJSON)),
-        'meta': FlightOrdersList200ResponseMetaToJSON(value['meta']),
+        'meta': NewsList200ResponseMetaToJSON(value['meta']),
     };
 }
 

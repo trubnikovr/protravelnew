@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -218,7 +218,7 @@ export class AdminCustomersApi extends runtime.BaseAPI implements AdminCustomers
             }
         }
 
-        let urlPath = `/api/v1/admin/customers`;
+        let urlPath = `/api/v1/dashboard/customers`;
 
         const response = await this.request({
             path: urlPath,
@@ -267,7 +267,7 @@ export class AdminCustomersApi extends runtime.BaseAPI implements AdminCustomers
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
 
         const response = await this.request({
@@ -315,7 +315,7 @@ export class AdminCustomersApi extends runtime.BaseAPI implements AdminCustomers
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
 
         const response = await this.request({
@@ -381,7 +381,7 @@ export class AdminCustomersApi extends runtime.BaseAPI implements AdminCustomers
             }
         }
 
-        let urlPath = `/api/v1/admin/customers`;
+        let urlPath = `/api/v1/dashboard/customers`;
 
         const response = await this.request({
             path: urlPath,
@@ -438,7 +438,7 @@ export class AdminCustomersApi extends runtime.BaseAPI implements AdminCustomers
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
 
         const response = await this.request({
@@ -497,7 +497,7 @@ export class AdminCustomersApi extends runtime.BaseAPI implements AdminCustomers
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}/status`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}/status`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
 
         const response = await this.request({

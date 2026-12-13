@@ -8,6 +8,13 @@ export interface CreateProviderOrderInput {
   title: string;
   expiresAt: string;
   returnUrl: string;
+  paymentMethod?: PaymentMethod;
+}
+
+export interface PaymentOption {
+  method: PaymentMethod;
+  title: string;
+  imageKey: string;
 }
 
 export interface ProviderOrderResult {
@@ -28,6 +35,7 @@ export interface ProviderPaymentWebhook {
 
 export interface PaymentProviderPort {
   readonly name: 'raiffeisen' | 'mock';
+  readonly paymentOptions: readonly PaymentOption[];
   createOrder(input: CreateProviderOrderInput): Promise<ProviderOrderResult>;
   parseWebhook(
     signature: string,

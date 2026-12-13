@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -272,7 +272,7 @@ export class AdminCustomersTravelersApi extends runtime.BaseAPI implements Admin
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}/travelers/{travelerId}/documents`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}/travelers/{travelerId}/documents`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
         urlPath = urlPath.replace(`{${"travelerId"}}`, encodeURIComponent(String(requestParameters['travelerId'])));
 
@@ -332,7 +332,7 @@ export class AdminCustomersTravelersApi extends runtime.BaseAPI implements Admin
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}/travelers`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}/travelers`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
 
         const response = await this.request({
@@ -389,7 +389,7 @@ export class AdminCustomersTravelersApi extends runtime.BaseAPI implements Admin
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}/travelers/{travelerId}`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}/travelers/{travelerId}`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
         urlPath = urlPath.replace(`{${"travelerId"}}`, encodeURIComponent(String(requestParameters['travelerId'])));
 
@@ -452,7 +452,7 @@ export class AdminCustomersTravelersApi extends runtime.BaseAPI implements Admin
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}/travelers/{travelerId}/documents/{documentId}`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}/travelers/{travelerId}/documents/{documentId}`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
         urlPath = urlPath.replace(`{${"travelerId"}}`, encodeURIComponent(String(requestParameters['travelerId'])));
         urlPath = urlPath.replace(`{${"documentId"}}`, encodeURIComponent(String(requestParameters['documentId'])));
@@ -518,7 +518,7 @@ export class AdminCustomersTravelersApi extends runtime.BaseAPI implements Admin
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}/travelers`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}/travelers`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
 
         const response = await this.request({
@@ -583,7 +583,7 @@ export class AdminCustomersTravelersApi extends runtime.BaseAPI implements Admin
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}/travelers/{travelerId}`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}/travelers/{travelerId}`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
         urlPath = urlPath.replace(`{${"travelerId"}}`, encodeURIComponent(String(requestParameters['travelerId'])));
 
@@ -657,7 +657,7 @@ export class AdminCustomersTravelersApi extends runtime.BaseAPI implements Admin
             }
         }
 
-        let urlPath = `/api/v1/admin/customers/{customerId}/travelers/{travelerId}/documents/{documentId}`;
+        let urlPath = `/api/v1/dashboard/customers/{customerId}/travelers/{travelerId}/documents/{documentId}`;
         urlPath = urlPath.replace(`{${"customerId"}}`, encodeURIComponent(String(requestParameters['customerId'])));
         urlPath = urlPath.replace(`{${"travelerId"}}`, encodeURIComponent(String(requestParameters['travelerId'])));
         urlPath = urlPath.replace(`{${"documentId"}}`, encodeURIComponent(String(requestParameters['documentId'])));

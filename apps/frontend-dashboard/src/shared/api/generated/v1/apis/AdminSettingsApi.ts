@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -95,7 +95,7 @@ export class AdminSettingsApi extends runtime.BaseAPI implements AdminSettingsAp
             }
         }
 
-        let urlPath = `/api/v1/admin/settings`;
+        let urlPath = `/api/v1/dashboard/settings`;
 
         const response = await this.request({
             path: urlPath,
@@ -143,7 +143,7 @@ export class AdminSettingsApi extends runtime.BaseAPI implements AdminSettingsAp
             }
         }
 
-        let urlPath = `/api/v1/admin/settings`;
+        let urlPath = `/api/v1/dashboard/settings`;
 
         const response = await this.request({
             path: urlPath,

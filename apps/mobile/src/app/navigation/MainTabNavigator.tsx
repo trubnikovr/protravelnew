@@ -12,11 +12,11 @@ import {
   ProfileTabIcon,
   ToursTabIcon,
 } from '../../shared/ui';
-import { HomeNavigator } from './HomeNavigator';
-import { NewsNavigator } from './NewsNavigator';
-import { ProfileNavigator } from './ProfileNavigator';
-import { AviaNavigator } from './AviaNavigator';
-import { ToursNavigator } from './ToursNavigator';
+import { HomeNavigator } from './tabs/home/HomeNavigator';
+import { NewsNavigator } from './tabs/news/NewsNavigator';
+import { ProfileNavigator } from './tabs/profile/ProfileNavigator';
+import { FlightsNavigator } from './tabs/flights/FlightsNavigator';
+import { ToursNavigator } from './tabs/tours/ToursNavigator';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -74,7 +74,7 @@ export function MainTabNavigator() {
         }}
       />
       <Tab.Screen
-        component={AviaNavigator}
+        component={FlightsNavigator}
         name="Flights"
         options={{
           tabBarIcon: FlightsTabIcon,

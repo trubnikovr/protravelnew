@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -105,7 +105,7 @@ export class AdminFilesApi extends runtime.BaseAPI implements AdminFilesApiInter
         }
 
 
-        let urlPath = `/api/v1/admin/files/images`;
+        let urlPath = `/api/v1/dashboard/files/images`;
 
         const response = await this.request({
             path: urlPath,

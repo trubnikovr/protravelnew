@@ -4,16 +4,19 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Req,
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
-  ApiArrayEnvelope,
+  ApiPaginatedEnvelope,
   ApiOkEnvelope,
 } from '@core/http/swagger/api-envelope.decorator';
 import { NewsService } from '@modules/content';
+import { PaginatedResult } from '@core/http/contracts/api-response.contract';
+import { ListNewsRequestDto } from '@entrypoints/mobile/news/dto/request/list-news.request.dto';
 import {
   NewsArticleResponseDto,
   NewsReadResponseDto,
@@ -32,16 +35,17 @@ export class NewsController {
   /** @see GET /api/v1/news */
   @Get()
   @ApiOperation({ summary: 'List published news for the mobile application' })
-  @ApiArrayEnvelope(NewsArticleResponseDto)
+  @ApiPaginatedEnvelope(NewsArticleResponseDto)
   async list(
+    @Query() query: ListNewsRequestDto,
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<NewsArticleResponseDto[]> {
+  ): Promise<PaginatedResult<NewsArticleResponseDto>> {
     const readerId = await this.reader(request, response);
-    const items = await this.news.listPublished(readerId);
-    return items.map(({ article, readAt }) =>
+    const {items, total} = await this.news.listPublished(readerId, query);
+    return new PaginatedResult(items.map(({ article, readAt }) =>
       NewsApiMapper.toResponse(article, readAt),
-    );
+    ), {page: query.page, limit: query.limit, total, totalPages: Math.ceil(total / query.limit)});
   }
 
   /** @see GET /api/v1/news/unread-status */

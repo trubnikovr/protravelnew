@@ -42,12 +42,14 @@ export class RefreshFlightOrderUseCase {
       order.cancel(result.providerStatus);
       return;
     }
+    const paymentPending = order.status === FlightOrderStatus.PAYMENT_PENDING;
     order.confirm(result);
+    if (paymentPending) order.startPayment();
   }
 
   private requireBookingToken(order: FlightOrder): string {
     if (
-      order.status === FlightOrderStatus.BOOKED &&
+      [FlightOrderStatus.BOOKED, FlightOrderStatus.PAYMENT_PENDING].includes(order.status) &&
       order.providerBookingToken
     ) {
       return order.providerBookingToken;

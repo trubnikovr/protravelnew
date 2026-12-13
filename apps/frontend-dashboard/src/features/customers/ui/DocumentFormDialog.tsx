@@ -21,6 +21,8 @@ export type DocumentFormPayload = Omit<
 interface Props {
   open: boolean;
   document?: TravelerDocumentResponseDto | null;
+  saving?: boolean;
+  error?: string;
   onClose: () => void;
   onSubmit: (value: DocumentFormPayload) => Promise<void>;
 }
@@ -28,6 +30,8 @@ interface Props {
 export function DocumentFormDialog({
   open,
   document,
+  saving = false,
+  error,
   onClose,
   onSubmit,
 }: Props) {
@@ -92,6 +96,9 @@ export function DocumentFormDialog({
                 <option value="birth_certificate">
                   {t("birthCertificate")}
                 </option>
+                {document?.type === "passport" && (
+                  <option value="passport">{t("passportDocument")}</option>
+                )}
               </Select>
             </FormField>
           )}
@@ -165,10 +172,17 @@ export function DocumentFormDialog({
           )}
         </form.Field>
         <div className="flex justify-end gap-3 border-t pt-4 sm:col-span-2">
+          {error && (
+            <p className="mr-auto self-center text-sm text-destructive">
+              {error}
+            </p>
+          )}
           <Button type="button" variant="outline" onClick={onClose}>
             {t("cancel")}
           </Button>
-          <Button type="submit">{t("save")}</Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? t("saving") : t("save")}
+          </Button>
         </div>
       </form>
     </Dialog>

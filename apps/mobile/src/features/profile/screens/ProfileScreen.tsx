@@ -11,6 +11,7 @@ import {
 import {
   ChevronRight,
   CircleUserRound,
+  FileText,
   LogOut,
   Plane,
   Ticket,
@@ -28,6 +29,7 @@ import { useCustomerProfile } from '../model/useCustomerProfile';
 const menu = [
   { id: 'edit', titleKey: 'profile.edit', icon: UserRoundPen },
   { id: 'travelers', titleKey: 'profile.personal', icon: CircleUserRound },
+  { id: 'documents', titleKey: 'profile.documents', icon: FileText },
   { id: 'flightBookings', titleKey: 'profile.flightBookings', icon: Plane },
   { id: 'tourBookings', titleKey: 'profile.tourBookings', icon: Ticket },
 ] as const;
@@ -50,6 +52,8 @@ export function ProfileScreen() {
       navigation.navigate('Travelers');
     } else if (id === 'flightBookings') {
       navigation.navigate('FlightBookings');
+    } else if (id === 'documents') {
+      navigation.navigate('Documents');
     } else {
       navigation.navigate('Bookings');
     }

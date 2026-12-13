@@ -32,6 +32,10 @@ interface RaiffeisenPaymentWebhookBody extends Record<string, unknown> {
 @Injectable()
 export class RaiffeisenPaymentProvider implements PaymentProviderPort {
   readonly name = 'raiffeisen';
+  readonly paymentOptions = [
+    { method: 'SBP', title: 'СБП', imageKey: 'sbp' },
+    { method: 'ACQUIRING', title: 'Банковская карта', imageKey: 'bank-card' },
+  ] as const;
 
   constructor(private readonly config: ConfigService) {}
 
@@ -53,7 +57,7 @@ export class RaiffeisenPaymentProvider implements PaymentProviderPort {
           amount: minorToMajorNumber(input.amount),
           comment: input.title.slice(0, 140),
           paymentDetails: input.title.slice(0, 140),
-          paymentMethods: ['SBP', 'ACQUIRING'],
+          paymentMethods: input.paymentMethod ? [input.paymentMethod] : ['SBP', 'ACQUIRING'],
           locale: 'RU',
           expirationDate: input.expiresAt,
           returnUrls: {

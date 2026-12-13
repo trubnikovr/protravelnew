@@ -6,6 +6,7 @@ export { GetFlightOrderUseCase } from './application/use-cases/get-flight-order.
 export { GetFlightOrderNotificationContextUseCase } from './application/use-cases/get-flight-order-notification-context.use-case';
 export { BookFlightOrderUseCase } from './application/use-cases/book-flight-order.use-case';
 export { RefreshFlightOrderUseCase } from './application/use-cases/refresh-flight-order.use-case';
+export { IssueFlightTicketsUseCase } from './application/use-cases/issue-flight-tickets.use-case';
 export { CancelFlightOrderUseCase } from './application/use-cases/cancel-flight-order.use-case';
 export { GetFlightOrderForPaymentUseCase } from './application/use-cases/get-flight-order-for-payment.use-case';
 export { UpdateFlightOrderPaymentStatusUseCase } from './application/use-cases/update-flight-order-payment-status.use-case';

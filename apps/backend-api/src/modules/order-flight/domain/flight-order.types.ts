@@ -29,6 +29,26 @@ export interface FlightOrderTravelerSelection {
   passengerType: FlightPassengerTypeContract;
 }
 
+export interface FlightOrderPassengerSnapshot {
+  passengerType: FlightPassengerTypeContract;
+  firstName: string;
+  lastName: string;
+  middleName: string | null;
+  gender: string;
+  birthDate: string;
+  citizenshipCountryCode: string;
+  documentType: string;
+  documentNumberEncrypted: string;
+  documentNumberIv: string;
+  documentNumberAuthTag: string;
+  documentNumberLast4: string;
+  issuingCountryCode: string;
+  issuedAt: string | null;
+  expiresAt: string | null;
+  firstNameLatin: string;
+  lastNameLatin: string;
+}
+
 export interface FlightOrderOfferSnapshot {
   carrierCode: string;
   carrierName: string;
@@ -42,8 +62,16 @@ export interface FlightOrderOfferSnapshot {
 
 export interface FlightBookingResult {
   totalAmount?: string;
-  providerBookingToken: string;
+  providerBookingToken: string | null;
   recordLocator: string | null;
   expiresAt: string | null;
+  providerStatus: string;
+}
+
+export type FlightTicketIssueStatus = 'not_issued' | 'issuing' | 'issued' | 'failed';
+
+export interface FlightTicketIssueResult {
+  issued: boolean;
+  ticketNumbers: string[];
   providerStatus: string;
 }

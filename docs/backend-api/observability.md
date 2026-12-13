@@ -27,11 +27,70 @@ Collector to Loki. The repository does not currently use Grafana Alloy.
 
 Application code logs only through the transient `AppLogger` facade. The
 facade publishes an `application.log.v1` event and performs no logging I/O.
-An asynchronous infrastructure listener is the single writer to Pino, keeping
+The asynchronous `WriteAppLogToPinoEventHandler` in `core/logging/handlers`
+is the single writer to Pino, keeping
 the side effect outside application and domain services. HTTP access logging
 uses the same facade; `pino-http` retains request context and correlation but
 has its direct auto-logging disabled.
 Public flight-share tokens are redacted from access-log paths.
+
+TTBooking flight search and booking failures log the provider command, HTTP status and a
+bounded, sanitized provider response, including its status and error messages.
+Incomplete selection responses are logged as well. Transport errors record
+their error type and code. Request context supplies correlation identifiers;
+credentials, passenger details, contact data and booking tokens are redacted
+before diagnostic response data reaches the logger. Full request and response
+bodies are additionally printed to stdout only in development, including
+passenger and contact data. Do not enable development mode in production.
+Development console output expands nested objects and arrays without depth or
+length limits; JSON provider responses are rendered as objects for inspection.
+
+## TTBooking exchange journal
+
+The TTBooking integration owns `ttbooking_exchange_log`, an encrypted PostgreSQL
+journal separate from Pino. All booking-provider exchanges (including selection,
+creation, refresh and cancellation) are saved; search and fare-rule exchanges are
+saved on HTTP, parsing or transport failures. Recording a booking request as
+`pending` begins before sending, then the record is updated with the raw response or error. A pending
+record after interruption does not indicate whether TTBooking processed it.
+Request credentials and signing hashes are excluded; provider tokens and personal
+data remain inside the encrypted payload. Writes run in the background, so database
+failures do not delay or change the provider result; process interruption or storage
+failure may lose a record or leave it pending. The journal is best effort.
+
+Migration `0039_ttbooking_exchange_journal` creates the range-partitioned table
+and its maintenance function. Partitions are monthly in UTC, created ahead of
+time at migration, startup and daily at 03:00 UTC. The application database role
+needs permission to create and drop partitions. A completed month is dropped only
+when its end is at least one year old, so retention is approximately 12–13 months.
+This custom PostgreSQL partitioned schema is managed by its SQL migration rather
+than the Drizzle schema generator. Backups have their own retention lifecycle.
+
+Set `TTBOOKING_LOG_ENCRYPTION_KEY` to a dedicated 64-character hex key. If it is
+empty, the existing `DOCUMENT_ENCRYPTION_KEY` is used. Keep the key available for
+as long as the records and backups are needed; changing it makes existing records
+unreadable unless they are re-encrypted. Apply the database migration before
+using the journal. A storage or partition maintenance failure appears in Pino.
+
+Operators with database and encryption-key access can list the latest 100 records
+for the last seven days, list one UTC day, or decrypt one record:
+
+```sh
+npm run ttbooking:exchanges --workspace @protravel/backend-api -- list
+npm run ttbooking:exchanges --workspace @protravel/backend-api -- list 2026-12-11
+npm run ttbooking:exchanges --workspace @protravel/backend-api -- show <exchange-uuid>
+```
+
+The `show` command records the operating-system username in
+`ttbooking_exchange_log_access` before printing decrypted content. It is an
+operator tool, not an application authorization boundary: direct database/key
+access must be restricted separately and output may contain sensitive data.
+
+The admin API also exposes `GET /api/v1/dashboard/ttbooking-exchanges` and
+`GET /api/v1/dashboard/ttbooking-exchanges/:id`. Both require a super-administrator.
+The list contains only metadata and supports UTC-day filtering and pagination.
+Opening a record decrypts its payload and inserts the administrator ID into
+`ttbooking_exchange_log_access`; the response uses `Cache-Control: no-store`.
 
 ## Correlation
 

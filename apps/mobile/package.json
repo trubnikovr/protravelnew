@@ -1,6 +1,6 @@
 {
   "name": "@protravel/mobile",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "api:generate": "node ./scripts/clean-generated-api.mjs && openapi-generator-cli generate --generator-key mobile-v1",

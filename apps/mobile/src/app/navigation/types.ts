@@ -1,79 +1,21 @@
-import type { NavigatorScreenParams } from '@react-navigation/native';
+import type {NavigatorScreenParams} from '@react-navigation/native';
+import type {AviaStackParamList} from './tabs/flights/types';
+import type {HomeStackParamList} from './tabs/home/types';
+import type {NewsStackParamList} from './tabs/news/types';
+import type {ProfileStackParamList} from './tabs/profile/types';
+import type {ToursStackParamList} from './tabs/tours/types';
 
-export type AuthStackParamList = {
-  PhoneLogin: undefined;
-  VerifyCode: {
-    phone: string;
-    verificationId: string;
-    expiresIn: number;
-    developmentCode?: string;
-  };
-};
-
-export type HomeStackParamList = {
-  HomeOverview: undefined;
-  TourDetails: { tourId: string };
-};
-
-export type PassengerSelection = {
-  adults: number;
-  children: number;
-  infants: number;
-};
-
-export type FlightPlaceSelection = {
-  code: string;
-  label: string;
-  airportCodes: string[];
-};
-
-export type FlightSearchSelection = {
-  departure: FlightPlaceSelection;
-  destination: FlightPlaceSelection;
-  departureDate: string;
-  returnDate?: string;
-  passengers: PassengerSelection;
-  cabinClass: 'economy' | 'premium_economy' | 'business' | 'first';
-};
-
-export type AviaStackParamList = {
-  AviaSearchForm: { passengers?: PassengerSelection } | undefined;
-  AviaPassengers: {
-    passengers: PassengerSelection;
-  };
-  AviaSearchResults: FlightSearchSelection;
-  AviaDetails: { offerId: string; passengers: PassengerSelection };
-  AviaBooking: { offerId: string; passengers: PassengerSelection; expiresAt?: string };
-};
-
-export type ToursStackParamList = {
-  TourCatalog: undefined;
-  TourDetails: { tourId: string };
-  TourBooking: { tourId: string };
-  AddBookingTraveler: { isCustomerDefault?: boolean } | undefined;
-};
-
-export type NewsStackParamList = {
-  NewsFeed: undefined;
-  NewsDetails: {
-    id: string;
-    title: string;
-    content: string;
-    category: 'promotion' | 'security' | 'general';
-    publishedAt: Date;
-  };
-};
-
-export type ProfileStackParamList = {
-  ProfileOverview: undefined;
-  EditProfile: undefined;
-  Settings: undefined;
-  Travelers: undefined;
-  AddTraveler: undefined;
-  TravelerDetails: { travelerId: string };
-  Bookings: undefined;
-  FlightBookings: undefined;
-};
+export type {
+  AviaStackParamList,
+  FlightPlaceSelection,
+  FlightSearchSelection,
+  PassengerSelection,
+} from './tabs/flights/types';
+export type {HomeStackParamList} from './tabs/home/types';
+export type {NewsStackParamList} from './tabs/news/types';
+export type {ProfileStackParamList} from './tabs/profile/types';
+export type {AuthStackParamList} from './tabs/profile/auth/types';
+export type {ToursStackParamList} from './tabs/tours/types';
 
 export type MainTabParamList = {
   Home: NavigatorScreenParams<HomeStackParamList> | undefined;

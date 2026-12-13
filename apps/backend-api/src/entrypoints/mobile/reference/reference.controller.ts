@@ -5,7 +5,7 @@ import {
   ApiArrayEnvelope,
   ApiPaginatedEnvelope,
 } from '@core/http/swagger/api-envelope.decorator';
-import { CurrentLocale } from '@entrypoints/common/decorators/current-locale.decorator';
+import { CurrentLocale } from '@entrypoints/mobile/common/decorators/current-locale.decorator';
 import { ReferenceService } from '@core/submodules/reference';
 import { SupportedLocale } from '@shared/domain/enums';
 import { ListReferenceCountriesRequestDto } from './dto/request/list-reference-countries.request.dto';
@@ -15,7 +15,7 @@ import {
   ReferenceSuggestionTypeDto,
 } from './dto/request/reference-suggest.request.dto';
 import { ReferenceSuggestionResponseDto } from './dto/response/reference-suggestion.response.dto';
-import { FeaturedFlightLocationResponseDto } from '@entrypoints/common/reference/featured-flight-location.dto';
+import { FeaturedFlightLocationResponseDto } from '@entrypoints/mobile/reference/dto/response/featured-flight-location.response.dto';
 
 @ApiTags('reference')
 @Controller('reference')

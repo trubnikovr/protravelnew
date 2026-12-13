@@ -19,6 +19,7 @@ import {
 } from "@/features/tour-bookings/api/tour-bookings.api";
 import { TourBookingStatusBadge } from "@/features/tour-bookings/ui/TourBookingStatusBadge";
 import { BookingTravelerDialog } from "@/features/tour-bookings/ui/BookingTravelerDialog";
+import { BookingTravelerDocumentsDialog } from "@/features/tour-bookings/ui/BookingTravelerDocumentsDialog";
 import type { TourBookingTravelerResponseDto } from "@/shared/api/generated/v1/models";
 import type { TourBookingResponseDtoStatusEnum } from "@/shared/api/generated/v1/models";
 import { Button } from "@/shared/ui/Button";
@@ -47,6 +48,7 @@ export function TourBookingDetailScreen() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [editingTraveler, setEditingTraveler] = useState<TourBookingTravelerResponseDto | null | undefined>(undefined);
+  const [documentsTraveler, setDocumentsTraveler] = useState<TourBookingTravelerResponseDto | null>(null);
   const booking = useQuery(tourBookingQueryOptions(bookingId));
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: ["admin", "tour-bookings"] });
@@ -234,6 +236,27 @@ export function TourBookingDetailScreen() {
                         ? ` · ${traveler.citizenshipCountryCode}`
                         : ""}
                     </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {traveler.travelerId ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setDocumentsTraveler(traveler)}
+                        >
+                          {t("manageTravelerDocuments")}
+                        </Button>
+                      ) : (
+                        <Button asChild type="button" variant="outline" size="sm">
+                          <Link
+                            to="/customers/$customerId"
+                            params={{ customerId: item.customerId }}
+                          >
+                            {t("addTravelerDocumentsFromCustomer")}
+                          </Link>
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -327,7 +350,15 @@ export function TourBookingDetailScreen() {
           </div>
         </section>
       </div>
-      {editingTraveler !== undefined && <BookingTravelerDialog bookingId={item.id} traveler={editingTraveler} onClose={() => setEditingTraveler(undefined)} />}
+      {editingTraveler !== undefined && <BookingTravelerDialog bookingId={item.id} customerId={item.customerId} traveler={editingTraveler} onClose={() => setEditingTraveler(undefined)} />}
+      {documentsTraveler?.travelerId && (
+        <BookingTravelerDocumentsDialog
+          customerId={item.customerId}
+          travelerId={documentsTraveler.travelerId}
+          travelerName={[documentsTraveler.lastName, documentsTraveler.firstName, documentsTraveler.middleName].filter(Boolean).join(" ")}
+          onClose={() => setDocumentsTraveler(null)}
+        />
+      )}
     </main>
   );
 }

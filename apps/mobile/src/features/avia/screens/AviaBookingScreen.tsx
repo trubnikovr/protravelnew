@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -10,19 +10,21 @@ import {
 import { Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AviaStackParamList } from '../../../app/navigation/types';
+import type { MainTabParamList } from '../../../app/navigation/types';
 import { PrimaryButton, ScreenHeader } from '../../../shared/ui';
 import { theme, typography } from '../../../shared/theme/theme';
 import { useCustomerProfile, useCustomerTravelers } from '../../profile';
 import { useCreateAndBookFlightOrder } from '../model/useAviaOrders';
-import { AviaBookingDocumentModal } from '../components/AviaBookingDocumentModal';
+import { BookingTravelerModal } from '../../../components/forms/BookingTravelerModal';
 import { AviaContactEmailModal } from '../components/AviaContactEmailModal';
 import { flightOfferRemainingSeconds, useFlightOfferExpiry } from '../model/useFlightOfferExpiry';
 import { ApiRequestError, getApiErrorMessage } from '../../../shared/api/api-errors';
 
 type Props = NativeStackScreenProps<AviaStackParamList, 'AviaBooking'>;
-const passportTypes = new Set(['national_passport', 'international_passport']);
+const passportTypes = new Set(['national_passport', 'international_passport', 'passport', 'birth_certificate']);
 
 export function AviaBookingScreen({ navigation, route }: Props) {
   const { t } = useTranslation();
@@ -34,16 +36,50 @@ export function AviaBookingScreen({ navigation, route }: Props) {
     ['OFFER_EXPIRED', 'FLIGHT_OFFER_NOT_FOUND', 'FLIGHT_OFFER_UNAVAILABLE', 'PRICE_CHANGED'].includes(booking.error.code ?? '');
   const [selectedDocumentByTraveler, setSelectedDocumentByTraveler] = useState<Record<string, string>>({});
   const [documentModalVisible, setDocumentModalVisible] = useState(false);
+  const [editingTravelerId, setEditingTravelerId] = useState<string | null>(null);
+  const [editingDocumentId, setEditingDocumentId] = useState<string | null>(null);
   const [emailModalVisible, setEmailModalVisible] = useState(false);
+  const didRedirectAfterBooking = useRef(false);
   const requiredCount = Object.values(route.params.passengers).reduce(
     (sum, count) => sum + count,
     0,
   );
 
+  useEffect(() => {
+    if (!booking.data || didRedirectAfterBooking.current) return;
+    didRedirectAfterBooking.current = true;
+    navigation.popToTop();
+    navigation.getParent<BottomTabNavigationProp<MainTabParamList>>()?.navigate('Profile', {
+      screen: 'FlightBookingDetails',
+      params: { orderId: booking.data.id },
+    });
+  }, [booking.data, navigation]);
+
   const passportTravelers = useMemo(
     () => (travelers.data ?? []).filter(item => item.documents.some(doc => passportTypes.has(doc.type))),
     [travelers.data],
   );
+  const passportDocuments = useMemo(
+    () => passportTravelers.flatMap(traveler =>
+      traveler.documents
+        .filter(document => passportTypes.has(document.type))
+        .map(document => ({traveler, document})),
+    ),
+    [passportTravelers],
+  );
+
+  React.useEffect(() => {
+    if (!travelers.data) return;
+    setSelectedDocumentByTraveler(current => {
+      const next = { ...current };
+      for (const traveler of travelers.data) {
+        if (next[traveler.id] && traveler.documents.some(doc => doc.id === next[traveler.id] && passportTypes.has(doc.type))) continue;
+        const firstPassport = traveler.documents.find(doc => passportTypes.has(doc.type));
+        if (firstPassport) next[traveler.id] = firstPassport.id;
+      }
+      return next;
+    });
+  }, [travelers.data]);
 
   if (travelers.isPending || profile.isPending) {
     return <State loading onBack={navigation.goBack} />;
@@ -51,29 +87,19 @@ export function AviaBookingScreen({ navigation, route }: Props) {
   if (travelers.isError || profile.isError || !profile.data) {
     return <State error={travelers.error ?? profile.error} onBack={navigation.goBack} />;
   }
-  if (booking.data) {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <ScreenHeader title="Бронирование создано" />
-        <View style={styles.success}>
-          <Check color={theme.colors.success} size={48} />
-          <Text style={styles.successTitle}>Авиабилет забронирован</Text>
-          <Text style={styles.muted}>
-            Номер бронирования:{' '}
-            {typeof booking.data.recordLocator === 'string' ? booking.data.recordLocator : booking.data.id}
-          </Text>
-          <Text style={styles.muted}>{t('search.booking.bookedPrice', { price: booking.data.offer.formatted })}</Text>
-          <PrimaryButton onPress={() => navigation.popToTop()} title="Готово" />
-        </View>
-      </SafeAreaView>
-    );
-  }
+  if (booking.data) return <State loading onBack={() => navigation.popToTop()} />;
 
   const toggleDocument = (travelerId: string, documentId: string) => {
     setSelectedDocumentByTraveler(current => {
       const next = { ...current };
       if (next[travelerId] === documentId) delete next[travelerId];
-      else if (next[travelerId] || Object.keys(next).length < requiredCount) next[travelerId] = documentId;
+      else if (next[travelerId] || Object.keys(next).length < requiredCount) {
+        next[travelerId] = documentId;
+      } else {
+        const lastSelectedTraveler = Object.keys(next).at(-1);
+        if (lastSelectedTraveler) delete next[lastSelectedTraveler];
+        next[travelerId] = documentId;
+      }
       return next;
     });
   };
@@ -85,9 +111,6 @@ export function AviaBookingScreen({ navigation, route }: Props) {
   const openDocumentModal = () => {
     setDocumentModalVisible(true);
   };
-  const afterDocumentSaved = () => {
-    setDocumentModalVisible(false);
-  };
   const submit = async () => {
     if (!canSubmit || flightOfferRemainingSeconds(route.params.expiresAt) === 0) return;
     const passengerTypes = [
@@ -95,14 +118,23 @@ export function AviaBookingScreen({ navigation, route }: Props) {
       ...Array(route.params.passengers.children).fill('child' as const),
       ...Array(route.params.passengers.infants).fill('infant' as const),
     ];
-    await booking.mutateAsync({
+    const request = {
       offerId: route.params.offerId,
       travelers: selectedPassengers.map((traveler, index) => ({
         travelerId: traveler.id,
         documentId: selectedDocumentByTraveler[traveler.id]!,
         passengerType: passengerTypes[index]!,
       })),
-    }).catch(() => undefined);
+    };
+    if (__DEV__) console.info('[Booking] POST /me/flights/orders', {
+      offerId: request.offerId,
+      passengers: request.travelers.map(item => ({
+        travelerId: `${item.travelerId.slice(0, 8)}…`,
+        documentId: `${item.documentId.slice(0, 8)}…`,
+        passengerType: item.passengerType,
+      })),
+    });
+    await booking.mutateAsync(request).catch(() => undefined);
   };
 
   return (
@@ -110,29 +142,46 @@ export function AviaBookingScreen({ navigation, route }: Props) {
       <ScreenHeader onBack={offerExpired ? () => navigation.popToTop() : navigation.goBack} title={t('search.booking.title')} />
       <ScrollView contentContainerStyle={styles.content}>
             <Text style={styles.sectionTitle}>{t('search.booking.chooseDocuments')}</Text>
-            {travelers.data.map(traveler => {
-              const documents = traveler.documents.filter(doc => passportTypes.has(doc.type));
+            {passportDocuments.map(({traveler, document}) => {
+              const checked = selectedDocumentByTraveler[traveler.id] === document.id;
               return (
-                <View key={traveler.id} style={styles.group}>
-                  <Text style={styles.ownerName}>{traveler.lastName} {traveler.firstName}</Text>
-                  {documents.map(document => {
-                    const checked = selectedDocumentByTraveler[traveler.id] === document.id;
-                    return (
-                      <Pressable key={document.id} onPress={() => toggleDocument(traveler.id, document.id)} style={[styles.option, checked && styles.optionSelected]}>
-                        <View style={styles.optionText}>
-                          <Text style={styles.optionTitle}>{t(document.type === 'national_passport' ? 'search.booking.nationalPassport' : 'search.booking.internationalPassport')}</Text>
-                          <Text style={styles.muted}>{document.maskedNumber}</Text>
-                        </View>
-                        {checked ? <Check color={theme.colors.primary} size={21} /> : null}
-                      </Pressable>
-                    );
-                  })}
-                  {documents.length === 0 ? (
-                    <Text style={styles.muted}>{t('search.booking.noPassportForTraveler')}</Text>
-                  ) : null}
+                <View key={document.id} style={[styles.documentOption, checked && styles.optionSelected]}>
+                  <Pressable
+                    accessibilityRole="radio"
+                    accessibilityState={{checked}}
+                    onPress={() => toggleDocument(traveler.id, document.id)}
+                    style={styles.documentSelect}
+                  >
+                    <View style={styles.optionText}>
+                      <Text style={styles.optionTitle}>{t(`profile.documentTypes.${document.type}`)}</Text>
+                      <Text style={styles.ownerName}>{traveler.lastName} {traveler.firstName}</Text>
+                      <Text style={styles.muted}>{document.maskedNumber} · {document.issuingCountryCode}</Text>
+                    </View>
+                    {checked ? <Check color={theme.colors.primary} size={21} /> : null}
+                  </Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => {
+                    setEditingTravelerId(traveler.id);
+                    setEditingDocumentId(document.id);
+                    setDocumentModalVisible(true);
+                  }} style={styles.editDocumentButton}>
+                    <Text style={styles.actionText}>{t('search.booking.editPassenger')}</Text>
+                  </Pressable>
                 </View>
               );
             })}
+            {travelers.data.filter(traveler => !traveler.documents.some(document => passportTypes.has(document.type))).map(traveler => (
+              <View key={traveler.id} style={styles.missingDocumentOption}>
+                <Text style={styles.ownerName}>{traveler.lastName} {traveler.firstName}</Text>
+                <Text style={styles.muted}>{t('search.booking.noPassportForTraveler')}</Text>
+                <Pressable accessibilityRole="button" onPress={() => {
+                  setEditingTravelerId(traveler.id);
+                  setEditingDocumentId(null);
+                  setDocumentModalVisible(true);
+                }}>
+                  <Text style={styles.actionText}>{t('profile.addDocument')}</Text>
+                </Pressable>
+              </View>
+            ))}
             <Pressable onPress={openDocumentModal} style={styles.addAction}>
               <Text style={styles.actionText}>{t('search.booking.addTravelerAndPassport')}</Text>
             </Pressable>
@@ -157,9 +206,12 @@ export function AviaBookingScreen({ navigation, route }: Props) {
               <PrimaryButton disabled={!canSubmit} loading={booking.isPending} onPress={submit} title={t('search.booking.book')} />
             )}
       </ScrollView>
-      <AviaBookingDocumentModal
-        onClose={() => setDocumentModalVisible(false)}
-        onSaved={afterDocumentSaved}
+      <BookingTravelerModal
+        flight
+        onClose={() => { setDocumentModalVisible(false); setEditingTravelerId(null); setEditingDocumentId(null); }}
+        onSaved={() => { setDocumentModalVisible(false); setEditingTravelerId(null); setEditingDocumentId(null); }}
+        traveler={travelers.data.find(item => item.id === editingTravelerId)}
+        editingDocument={travelers.data.flatMap(item => item.documents).find(item => item.id === editingDocumentId)}
         travelers={travelers.data}
         visible={documentModalVisible}
       />
@@ -182,17 +234,17 @@ const styles = StyleSheet.create({
   content: { padding: theme.sizes.contentPadding, paddingBottom: theme.spacing.xxl },
   state: { ...typography.body, margin: 'auto', textAlign: 'center' },
   sectionTitle: { color: theme.colors.inputValue, fontFamily: theme.fonts.gilroyBold, fontSize: theme.fontSizes.titleSmall, fontWeight: theme.fonts.weights.bold, lineHeight: theme.lineHeights.titleSmall, marginBottom: theme.spacing.sm },
-  group: { marginBottom: theme.spacing.md },
-  ownerName: { ...typography.bodySemibold, marginBottom: theme.spacing.xs },
-  option: { alignItems: 'center', backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderRadius: theme.radii.sm, borderWidth: 1, flexDirection: 'row', marginBottom: theme.spacing.sm, padding: theme.spacing.md },
+  documentOption: { alignItems: 'center', backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderRadius: theme.radii.sm, borderWidth: 1, flexDirection: 'row', marginBottom: theme.spacing.sm, padding: theme.spacing.md },
   optionSelected: { backgroundColor: theme.colors.primarySoft, borderColor: theme.colors.primary },
-  optionText: { flex: 1, marginLeft: theme.spacing.sm },
+  documentSelect: { alignItems: 'center', flex: 1, flexDirection: 'row' },
+  optionText: { flex: 1 },
   optionTitle: { ...typography.bodySemibold },
+  ownerName: { ...typography.bodySmall, color: theme.colors.textSecondary, marginTop: theme.spacing.xxs },
+  editDocumentButton: { marginLeft: theme.spacing.sm, paddingVertical: theme.spacing.xs },
+  missingDocumentOption: { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderRadius: theme.radii.sm, borderWidth: 1, marginBottom: theme.spacing.sm, padding: theme.spacing.md },
   muted: { ...typography.bodySmall, marginBottom: theme.spacing.sm },
   addAction: { alignItems: 'center', borderColor: theme.colors.primary, borderRadius: theme.radii.sm, borderWidth: 1, marginBottom: theme.spacing.md, padding: theme.spacing.md },
   actionText: { ...typography.bodySemibold, color: theme.colors.primary },
   contactCard: { backgroundColor: theme.colors.surface, borderRadius: theme.radii.sm, marginVertical: theme.spacing.lg, padding: theme.spacing.md },
   error: { ...typography.bodySmall, color: theme.colors.danger, marginBottom: theme.spacing.md },
-  success: { alignItems: 'center', flex: 1, gap: theme.spacing.md, justifyContent: 'center', padding: theme.sizes.contentPadding },
-  successTitle: { ...typography.titleSmall },
 });

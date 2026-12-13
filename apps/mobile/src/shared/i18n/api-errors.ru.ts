@@ -51,6 +51,7 @@ export const apiErrorMessages = {
   FLIGHT_BOOKING_PASSPORT_DATA_INVALID: 'Проверьте паспортные данные пассажиров и попробуйте снова.',
   FLIGHT_CONTACT_EMAIL_REQUIRED: 'Укажите действующий адрес электронной почты в профиле.',
   FLIGHT_CONTACT_PHONE_REQUIRED: 'Укажите действующий номер телефона в профиле.',
+  FLIGHT_PASSENGER_PHONE_INVALID: 'Укажите действующий номер телефона пассажира в международном формате.',
   TOUR_TRAVELER_COUNT_INVALID: 'Количество туристов не соответствует ограничениям тура.',
   TOUR_BOOKING_REFERENCES_INVALID: 'Данные тура изменились. Выберите тур и пассажиров заново.',
   TOUR_BOOKING_TRAVELERS_INVALID: 'Проверьте выбранных пассажиров для этого тура.',

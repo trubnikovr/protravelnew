@@ -2,7 +2,7 @@
 /* eslint-disable */
 /**
  * ProTravel API
- * REST API for ProTravel mobile and admin applications
+ * REST API for ProTravel mobile and dashboard applications
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -95,7 +95,8 @@ export const TravelerDocumentResponseDtoTypeEnum = {
     national_passport: 'national_passport',
     international_passport: 'international_passport',
     id_card: 'id_card',
-    birth_certificate: 'birth_certificate'
+    birth_certificate: 'birth_certificate',
+    passport: 'passport'
 } as const;
 export type TravelerDocumentResponseDtoTypeEnum = typeof TravelerDocumentResponseDtoTypeEnum[keyof typeof TravelerDocumentResponseDtoTypeEnum];
 

@@ -9,12 +9,15 @@ apps/mobile/src/
 ├── app/
 │   └── navigation/
 │       ├── AppNavigator.tsx
-│       ├── AuthNavigator.tsx
 │       ├── MainTabNavigator.tsx
-│       ├── HomeNavigator.tsx
-│       ├── AviaNavigator.tsx
-│       ├── ProfileNavigator.tsx
-│       └── types.ts
+│       ├── types.ts                 # root and tab routes; tab types re-exported
+│       └── tabs/
+│           ├── home/                # HomeNavigator + home/types.ts
+│           ├── news/                # NewsNavigator + news/types.ts
+│           ├── flights/             # FlightsNavigator + flights/types.ts
+│           ├── tours/               # ToursNavigator + tours/types.ts
+│           └── profile/             # ProfileNavigator + profile/types.ts
+│               └── auth/            # auth stack shown inside Profile tab
 ├── features/
 │   ├── auth/
 │   ├── home/
@@ -66,6 +69,8 @@ stack.
 
 All route names and parameters are typed in
 `apps/mobile/src/app/navigation/types.ts`.
+Each tab's navigator and route types live together under `navigation/tabs/<tab>/`.
+The root `types.ts` re-exports those route types to keep screen imports stable.
 
 `ServerStateProvider` owns the TanStack Query client and connects React Native
 `AppState` to its focus manager. Cached queries are retained for 30 minutes,

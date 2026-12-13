@@ -5,8 +5,8 @@ import {
   ApiOkEnvelope,
 } from '@core/http/swagger/api-envelope.decorator';
 import { TravelFactsService } from '@modules/content';
-import { TravelFactApiMapper } from '@entrypoints/common/travel-facts/travel-fact-api.mapper';
-import { TravelFactResponseDto } from '@entrypoints/common/travel-facts/travel-fact.response.dto';
+import { TravelFactApiMapper } from '@entrypoints/mobile/travel-facts/mappers/travel-fact-api.mapper';
+import { TravelFactResponseDto } from '@entrypoints/mobile/travel-facts/dto/response/travel-fact.response.dto';
 import { ListTravelFactsRequestDto } from './list-travel-facts.request.dto';
 
 @ApiTags('travel-facts')

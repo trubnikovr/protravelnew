@@ -3,7 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { CoreModule } from '@core/core.module';
-import { AdminEntrypointModule } from './entrypoints/admin/admin-entrypoint.module';
+import { DashboardEntrypointModule } from './entrypoints/dashboard/dashboard-entrypoint.module';
 import { BackendEntrypointModule } from '@entrypoints/backend/backend-entrypoint.module';
 import { MobileEntrypointModule } from '@entrypoints/mobile/mobile-entrypoint.module';
 import { AuditModule } from './modules/audit/audit.module';
@@ -51,7 +51,7 @@ import { CustomersModule } from '@modules/customers';
     ReviewsModule,
     FilesModule,
     SupportModule,
-    AdminEntrypointModule,
+    DashboardEntrypointModule,
     AuditModule,
   ],
   providers: [

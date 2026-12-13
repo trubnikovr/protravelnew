@@ -47,7 +47,6 @@ export class TravelerPersistenceMapper {
       birthDate: record.birthDate
         ? LocalDateValueObject.create(record.birthDate)
         : null,
-      citizenshipCountryCode: record.citizenshipCountryCode,
       phone: record.phone,
       email: record.email,
       documents,

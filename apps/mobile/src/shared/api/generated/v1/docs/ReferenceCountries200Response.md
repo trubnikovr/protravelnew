@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `data` | [Array&lt;ReferenceCountryResponseDto&gt;](ReferenceCountryResponseDto.md)
-`meta` | [FlightOrdersList200ResponseMeta](FlightOrdersList200ResponseMeta.md)
+`meta` | [NewsList200ResponseMeta](NewsList200ResponseMeta.md)
 
 ## Example
 

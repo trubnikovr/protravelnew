@@ -25,6 +25,9 @@ The checkout starts with the tour summary, a traveler counter and a selectable
 list of saved travelers, followed by an action to add a traveler. Details may
 be supplied to the manager later. Adding a traveler returns
 to the checkout without discarding its current selections.
+For the citizenship snapshot, the backend uses each traveler's first saved
+document issuer country; it remains empty if the traveler has no documents.
+Tour checkout does not select a particular document.
 
 The price quote is refreshed when the departure or traveler count changes. The
 backend revalidates publication, departure, seats and price at submission.
@@ -44,7 +47,8 @@ The `Оплатить` action is available for `confirmed` and `awaiting_payment
 bookings. Mobile creates a payment with an idempotency key, opens the hosted
 Raiffeisen form through the system in-app browser and returns via
 `protravel://payments/result`. The form offers SBP and card; card data never
-enters React Native.
+enters React Native. Flight orders use the same endpoint with the
+`flight_order` payable type from the successful booking screen.
 
 After the browser closes, mobile polls `GET /api/v1/me/payments/{id}`. It shows
 success only for backend status `succeeded`; a deep link by itself is not proof

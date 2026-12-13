@@ -4,8 +4,8 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**adminSettingsGet**](AdminSettingsApi.md#adminsettingsget) | **GET** /api/v1/admin/settings |  |
-| [**adminSettingsSave**](AdminSettingsApi.md#adminsettingssave) | **PUT** /api/v1/admin/settings |  |
+| [**adminSettingsGet**](AdminSettingsApi.md#adminsettingsget) | **GET** /api/v1/dashboard/settings |  |
+| [**adminSettingsSave**](AdminSettingsApi.md#adminsettingssave) | **PUT** /api/v1/dashboard/settings |  |
 
 
 

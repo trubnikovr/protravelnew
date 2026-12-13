@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { AppLogger } from '@core/logging/app-logger';
 import { DomainEventPublisher } from '@core/events/domain-event.publisher';
 import { CurrencyCode } from '@shared/domain/enums';
@@ -13,7 +14,7 @@ import {
 } from '@shared/domain/value-objects';
 import { Payment } from '../domain/payment';
 import { PaymentSucceededDomainEvent } from '../domain/payment.events';
-import type { PaymentPayableType } from '../domain/payment.types';
+import { PaymentStatus, type PaymentMethod, type PaymentPayableType } from '../domain/payment.types';
 import {
   PAYMENT_PROVIDER,
   type PaymentProviderPort,
@@ -41,6 +42,7 @@ export class PaymentsService {
     private readonly subjects: PaymentSubjectReaderPort,
     private readonly events: DomainEventPublisher,
     private readonly logger: AppLogger,
+    private readonly config: ConfigService,
   ) {
     this.logger.setContext(PaymentsService.name);
   }
@@ -51,6 +53,7 @@ export class PaymentsService {
     payableId: string;
     idempotencyKey: string;
     returnUrl: string;
+    paymentMethod?: PaymentMethod;
   }): Promise<Payment> {
     const existing = await this.repository.findByIdempotencyKey(
       input.customerId,
@@ -65,6 +68,9 @@ export class PaymentsService {
         message: 'The selected order cannot be paid in its current status',
       });
     }
+    if (input.paymentMethod && !this.provider.paymentOptions.some(option => option.method === input.paymentMethod)) {
+      throw new ConflictException({ code: 'PAYMENT_METHOD_UNAVAILABLE', message: 'This payment method is unavailable' });
+    }
     if (subject.currency !== CurrencyCode.RUB) {
       throw new ConflictException({
         code: 'PAYMENT_CURRENCY_UNSUPPORTED',
@@ -72,6 +78,8 @@ export class PaymentsService {
       });
     }
     const expiresAt = this.expiration(subject.expiresAt);
+    const active = await this.repository.findActiveForPayable(input.customerId, input.payableType, input.payableId, new Date());
+    if (active) return active;
     const payment = Payment.create({
       customerId: input.customerId,
       payableType: input.payableType,
@@ -79,6 +87,7 @@ export class PaymentsService {
       idempotencyKey: input.idempotencyKey,
       amount: MoneyValueObject.create(subject.amount, subject.currency),
       provider: this.provider.name,
+      paymentMethod: input.paymentMethod ?? null,
       expiresAt: DateTimeValueObject.fromDate(expiresAt),
     });
     await this.repository.save(payment);
@@ -90,6 +99,7 @@ export class PaymentsService {
         title: subject.title,
         expiresAt: expiresAt.toISOString(),
         returnUrl: `${input.returnUrl}?paymentId=${payment.id.toString()}`,
+        paymentMethod: input.paymentMethod,
       });
     } catch (error) {
       payment.fail('PROVIDER_ORDER_FAILED');
@@ -105,21 +115,58 @@ export class PaymentsService {
       await this.repository.save(payment);
       throw error;
     }
-    if (this.provider.name === 'mock') {
-      payment.succeed(
-        `mock-${payment.id.toString()}`,
-        'ACQUIRING',
-        DateTimeValueObject.now(),
-      );
-      await this.publishSucceeded(payment);
-      await this.repository.save(payment);
-    }
     return payment;
+  }
+
+  async options(input: { customerId: string; payableType: PaymentPayableType; payableId: string }) {
+    const subject = await this.subjects.get(input.payableType, input.payableId);
+    if (!subject || subject.customerId !== input.customerId) this.notFound();
+    if (!subject.payable) throw new ConflictException({ code: 'PAYMENT_SUBJECT_NOT_PAYABLE', message: 'The selected order cannot be paid in its current status' });
+    if (subject.currency !== CurrencyCode.RUB) throw new ConflictException({ code: 'PAYMENT_CURRENCY_UNSUPPORTED', message: 'Raiffeisen payments require a RUB order total' });
+    this.expiration(subject.expiresAt);
+    const active = await this.repository.findActiveForPayable(input.customerId, input.payableType, input.payableId, new Date());
+    if (active?.paymentMethod) {
+      const existingOption = this.provider.paymentOptions.find(option => option.method === active.paymentMethod);
+      return existingOption ? [{ ...existingOption }] : [];
+    }
+    if (active) return [...this.provider.paymentOptions];
+    return [...this.provider.paymentOptions];
   }
 
   async get(customerId: string, paymentId: string): Promise<Payment> {
     const payment = await this.repository.findById(customerId, paymentId);
     if (!payment) this.notFound();
+    return payment;
+  }
+
+  async getMockCheckout(providerOrderId: string): Promise<Payment> {
+    this.assertMockCheckoutEnabled();
+    const payment = await this.repository.findByProviderOrderId('mock', providerOrderId);
+    if (!payment) this.notFound();
+    return payment;
+  }
+
+  async completeMockCheckout(providerOrderId: string, succeeded: boolean): Promise<Payment> {
+    const payment = await this.getMockCheckout(providerOrderId);
+    if (payment.status === PaymentStatus.SUCCEEDED) return payment;
+    if (payment.status !== PaymentStatus.PENDING) {
+      throw new ConflictException({
+        code: 'MOCK_PAYMENT_NOT_PENDING',
+        message: 'This test payment is no longer pending',
+      });
+    }
+    if (!succeeded) {
+      payment.fail('MOCK_DECLINED');
+      await this.repository.save(payment);
+      return payment;
+    }
+    payment.succeed(
+      `mock-${payment.providerOrderId}`,
+      payment.paymentMethod ?? 'ACQUIRING',
+      DateTimeValueObject.now(),
+    );
+    await this.repository.save(payment);
+    await this.publishSucceeded(payment);
     return payment;
   }
 
@@ -224,6 +271,15 @@ export class PaymentsService {
       });
     }
     return providerExpiry < standard ? providerExpiry : standard;
+  }
+
+  private assertMockCheckoutEnabled(): void {
+    if (
+      this.provider.name !== 'mock' ||
+      this.config.get<string>('NODE_ENV') === 'production'
+    ) {
+      throw new NotFoundException();
+    }
   }
 
   private notFound(): never {

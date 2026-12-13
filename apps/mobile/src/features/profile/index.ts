@@ -1,10 +1,14 @@
 export { AddTravelerScreen } from './screens/AddTravelerScreen';
+export { addTravelerDocumentWithDetails, createTravelerWithDocument, updateTravelerWithDocument } from './api/travelers.api';
+export { customerTravelersQueryKey } from './model/useCustomerTravelers';
 export { EditProfileScreen } from './screens/EditProfileScreen';
 export { ProfileScreen } from './screens/ProfileScreen';
 export { SettingsScreen } from './screens/SettingsScreen';
 export { TravelersScreen } from './screens/TravelersScreen';
+export { DocumentsScreen } from './screens/DocumentsScreen';
 export { TravelerDetailsScreen } from './screens/TravelerDetailsScreen';
 export { FlightBookingsScreen } from './screens/FlightBookingsScreen';
+export { FlightBookingDetailsScreen } from './screens/FlightBookingDetailsScreen';
 export { useCustomerProfile, useUpdateCustomerProfile } from './model/useCustomerProfile';
 export { useCustomerTravelers } from './model/useCustomerTravelers';
 export type { CustomerTraveler } from './api/travelers.api';

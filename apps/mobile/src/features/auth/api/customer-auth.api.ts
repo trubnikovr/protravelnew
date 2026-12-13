@@ -2,9 +2,7 @@ import {apiRequest} from '../../../shared/api/api-client';
 
 export type CustomerAuthSession = {
   accessToken: string;
-  refreshToken: string;
   tokenType: 'Bearer';
-  expiresIn: number;
 };
 
 export type CustomerLoginChallenge = {
@@ -32,11 +30,3 @@ export function verifyLoginCode(
   });
 }
 
-export function refreshCustomerSession(
-  refreshToken: string,
-): Promise<CustomerAuthSession> {
-  return apiRequest('/auth/refresh', {
-    method: 'POST',
-    body: JSON.stringify({refreshToken}),
-  });
-}
