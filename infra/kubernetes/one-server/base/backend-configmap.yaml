@@ -39,13 +39,13 @@ data:
   SENTRY_RELEASE: replace-with-git-sha
   SENTRY_TRACES_SAMPLE_RATE: "0"
   HEALTH_MAX_HEAP_PERCENT: "90"
-  OTEL_ENABLED: "true"
+  OTEL_ENABLED: "false"
   OTEL_SERVICE_NAME: protravel-backend-api
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4318
   OTEL_EXPORT_INTERVAL_MS: "10000"
   OBSERVABILITY_HEALTH_TIMEOUT_MS: "500"
-  GRAFANA_HEALTH_URL: http://grafana.observability.svc.cluster.local:3000/api/health
-  OTEL_COLLECTOR_HEALTH_URL: http://otel-collector.observability.svc.cluster.local:13133
-  TEMPO_HEALTH_URL: http://tempo.observability.svc.cluster.local:3200/ready
-  LOKI_HEALTH_URL: http://loki.observability.svc.cluster.local:3100/ready
-  PROMETHEUS_HEALTH_URL: http://prometheus.observability.svc.cluster.local:9090/-/ready
+  GRAFANA_HEALTH_URL: ""
+  OTEL_COLLECTOR_HEALTH_URL: ""
+  TEMPO_HEALTH_URL: ""
+  LOKI_HEALTH_URL: ""
+  PROMETHEUS_HEALTH_URL: ""
