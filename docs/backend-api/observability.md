@@ -12,6 +12,13 @@ of an API request.
 - OTLP metrics are exposed to Prometheus by the Collector;
 - Grafana provisions Prometheus, Loki and Tempo as data sources.
 - Sentry captures unhandled backend exceptions when `SENTRY_DSN` is configured.
+- The CaravanTour Sentry backend project is `caravantur-backend`. Configure its
+  DSN using `SENTRY_DSN` in the server's private Kubernetes Secret; the DSN is
+  not an authentication token. Development samples traces at 100% unless an
+  explicit rate is configured; the production overlay retains its 0% default.
+  Request bodies, headers, cookies, URL query data, user data and console/HTTP
+  breadcrumbs are excluded from collection. Error messages can still contain
+  sensitive content, so review and sanitize errors before reporting them.
   Personal data is not sent by default, and Sentry performance tracing is
   disabled because OpenTelemetry owns distributed tracing.
 

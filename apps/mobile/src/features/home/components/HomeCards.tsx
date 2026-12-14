@@ -34,11 +34,13 @@ export function RecommendedTourCard({
 
 export function DestinationCard({
   destination,
+  onPress,
 }: {
   destination: DestinationCardModel;
+  onPress: () => void;
 }) {
   return (
-    <View style={styles.homeCardShadow}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.homeCardShadow}>
       <View style={styles.destinationCard}>
         <Image source={destination.image} style={styles.destinationImage} />
         <View style={styles.destinationOverlay} />
@@ -50,7 +52,7 @@ export function DestinationCard({
           </Text>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

@@ -4,8 +4,74 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
+| [**mobileAppConfigCompanyAbout**](MobileAppConfigApi.md#mobileappconfigcompanyabout) | **GET** /api/v1/app-config/company-about | Get public company information |
 | [**mobileAppConfigGet**](MobileAppConfigApi.md#mobileappconfigget) | **GET** /api/v1/app-config | Get mobile availability and update policy |
 
+
+
+## mobileAppConfigCompanyAbout
+
+> MobileAppConfigCompanyAbout200Response mobileAppConfigCompanyAbout(acceptLanguage)
+
+Get public company information
+
+### Example
+
+```ts
+import {
+  Configuration,
+  MobileAppConfigApi,
+} from '';
+import type { MobileAppConfigCompanyAboutRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new MobileAppConfigApi();
+
+  const body = {
+    // 'ru' | 'uz' | 'en' | Response language. Defaults to ru. (optional)
+    acceptLanguage: acceptLanguage_example,
+  } satisfies MobileAppConfigCompanyAboutRequest;
+
+  try {
+    const data = await api.mobileAppConfigCompanyAbout(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |
+
+### Return type
+
+[**MobileAppConfigCompanyAbout200Response**](MobileAppConfigCompanyAbout200Response.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
 ## mobileAppConfigGet

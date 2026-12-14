@@ -89,6 +89,21 @@ require an explicit URL. Restart Metro with `npm run mobile:start -- --reset-cac
 after changing the file, and rebuild release bundles with the intended value.
 Values are embedded in the application bundle and must not contain secrets.
 
+Sentry uses the `caravantur-mobile` project. Set its public DSN as `SENTRY_DSN`
+in `apps/mobile/.env` and restart Metro with `--reset-cache` after changes; the
+value is embedded in the app and is not a credential. Errors and traces are
+enabled (100% development, 10% production). Error-triggered replay masks text,
+images and vector graphics; ordinary-session replay is disabled. User data,
+HTTP bodies, headers, cookies, URL query data and console/network breadcrumbs
+are excluded. Error messages can still contain sensitive data.
+
+Android and iOS source map uploads are enabled when `SENTRY_AUTH_TOKEN` is
+provided to the build environment; org/project settings live in each platform's
+`sentry.properties`. Without a token the build skips upload. Configure CI with
+a dedicated organization token and keep it out of the application bundle and
+Git. Native iOS debug symbols and Android native mappings need an additional
+release-build upload step before native production traces can be symbolicated.
+
 - Request and response interfaces come from
   `packages/api-contract/v1/mobile.openapi.json`; do not duplicate backend DTOs
   by hand in a mobile feature.

@@ -1,4 +1,5 @@
 export type AppSettings = {
+  companyAbout: string;
   mobileEnabled: boolean;
   mobileMinimumVersion: string;
   mobileCurrentVersion: string;

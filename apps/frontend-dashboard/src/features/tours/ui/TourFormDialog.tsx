@@ -67,6 +67,7 @@ interface TourFormValues {
   activeFrom: string;
   activeTo: string;
   isFeatured: boolean;
+  isHot: boolean;
   sortOrder: string;
   content: ContentValues;
 }
@@ -141,6 +142,7 @@ function defaultValues(tour?: TourResponseDto | null): TourFormValues {
     activeFrom: dateInput(tour?.activeFrom),
     activeTo: dateInput(tour?.activeTo),
     isFeatured: tour?.isFeatured ?? false,
+    isHot: tour?.isHot ?? false,
     sortOrder: String(tour?.sortOrder ?? 0),
     content: tour
       ? {
@@ -254,6 +256,7 @@ function toPayload(value: TourFormValues): CreateTourRequestDto {
       ? new Date(`${value.activeTo}T00:00:00.000Z`)
       : null,
     isFeatured: value.isFeatured,
+    isHot: value.isHot,
     sortOrder: Number(value.sortOrder),
     content: {
       title: value.content.title.trim(),
@@ -393,6 +396,14 @@ export function TourFormDialog({
                   onChange={(event) => field.handleChange(event.target.value)}
                 />
               </Field>
+            )}
+          </form.Field>
+          <form.Field name="isHot">
+            {(field) => (
+              <label className="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium md:col-span-2">
+                <input type="checkbox" checked={field.state.value} onChange={(event) => field.handleChange(event.target.checked)} />
+                {t("hotTour")}
+              </label>
             )}
           </form.Field>
         </section>

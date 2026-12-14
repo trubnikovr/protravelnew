@@ -40,6 +40,17 @@ function SettingsForm({ initial }: { initial: AdminSettingsDto }) {
     <main className="mx-auto max-w-4xl p-4 sm:p-6">
       <h1 className="text-2xl font-bold">{t('settingsTitle')}</h1>
       <form className="mt-6 space-y-6" onSubmit={submit}>
+        <section className="space-y-3 rounded-xl border bg-card p-5">
+          <h2 className="text-lg font-semibold">{t('settingsCompanyAbout')}</h2>
+          <p className="text-sm text-muted-foreground">{t('settingsCompanyAboutHint')}</p>
+          <textarea
+            aria-label={t('settingsCompanyAbout')}
+            className="min-h-40 w-full rounded-md border bg-background p-3 text-sm"
+            maxLength={10000}
+            value={form.companyAbout ?? ''}
+            onChange={event => { setSaved(false); setForm({ ...form, companyAbout: event.target.value }); }}
+          />
+        </section>
         <section className="rounded-xl border bg-card p-5">
           <h2 className="text-lg font-semibold">{t('settingsApplication')}</h2>
           <label className="mt-4 flex items-center gap-3 text-sm">

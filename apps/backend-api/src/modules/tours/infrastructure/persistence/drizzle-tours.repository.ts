@@ -204,6 +204,9 @@ export class DrizzleToursRepository implements ToursRepository {
     if (filter.isFeatured !== undefined) {
       conditions.push(eq(tours.isFeatured, filter.isFeatured));
     }
+    if (filter.isHot !== undefined) {
+      conditions.push(eq(tours.isHot, filter.isHot));
+    }
     if (filter.search) {
       const match = or(
         ilike(tours.slug, `%${filter.search}%`),
@@ -414,6 +417,7 @@ export class DrizzleToursRepository implements ToursRepository {
       activeFrom: data.activeFrom?.toString() ?? null,
       activeTo: data.activeTo?.toString() ?? null,
       isFeatured: data.isFeatured,
+      isHot: data.isHot,
       sortOrder: data.sortOrder,
     };
   }
@@ -446,6 +450,7 @@ export class DrizzleToursRepository implements ToursRepository {
         ? { activeTo: data.activeTo?.toString() ?? null }
         : {}),
       ...(data.isFeatured !== undefined ? { isFeatured: data.isFeatured } : {}),
+      ...(data.isHot !== undefined ? { isHot: data.isHot } : {}),
       ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
     };
   }

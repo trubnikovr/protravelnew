@@ -1,5 +1,5 @@
 import { getApiErrorMessage } from '../../../shared/api/api-errors';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ImageBackground,
   Modal,
@@ -26,6 +26,7 @@ type Sort = 'recommended' | 'price';
 type Filters = {
   destination: DestinationFilter | null;
   sort: Sort;
+  collection: 'featured' | 'hot' | null;
 };
 
 type DestinationFilter = { label: string; value: string };
@@ -33,16 +34,25 @@ type DestinationFilter = { label: string; value: string };
 const initialFilters: Filters = {
   destination: null,
   sort: 'recommended',
+  collection: null,
 };
 
-export function ToursScreen({ navigation }: Props) {
+export function ToursScreen({ navigation, route }: Props) {
   const { t } = useTranslation();
   const [filters, setFilters] = useState(initialFilters);
   const [draft, setDraft] = useState(initialFilters);
   const [filtersVisible, setFiltersVisible] = useState(false);
+  useEffect(() => {
+    if (!route.params?.requestId) return;
+    const next: Filters = { ...initialFilters, collection: route.params.collection ?? null, destination: route.params.destination ?? null };
+    setFilters(next);
+    setDraft(next);
+    setFiltersVisible(route.params.openFilters ?? false);
+  }, [route.params]);
   const catalog = useTours({
     destination: filters.destination?.value,
     sort: filters.sort,
+    collection: filters.collection ?? undefined,
   });
   const allCatalog = useTours({ sort: 'recommended' });
   const destinations = useMemo(
@@ -129,9 +139,9 @@ export function ToursScreen({ navigation }: Props) {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          {(filters.destination || filters.sort !== 'recommended') && (
+          {(filters.destination || filters.collection || filters.sort !== 'recommended') && (
             <View style={styles.resultHeader}>
-              <View />
+              <Text>{filters.collection === 'hot' ? t('home.hotTours') : filters.collection === 'featured' ? t('home.recommended') : filters.destination?.label}</Text>
               <Pressable onPress={() => setFilters(initialFilters)}>
                 <Text style={styles.resetText}>{t('tours.reset')}</Text>
               </Pressable>
@@ -228,6 +238,12 @@ function TourFiltersSheet({
             </Pressable>
           </View>
           <ScrollView showsVerticalScrollIndicator={false}>
+            <Text style={styles.sectionTitle}>{t('tours.collection')}</Text>
+            <View style={styles.chips}>
+              <FilterChoice label={t('tours.allCollections')} onPress={() => onChange({ ...filters, collection: null })} selected={!filters.collection} />
+              <FilterChoice label={t('home.recommended')} onPress={() => onChange({ ...filters, collection: 'featured' })} selected={filters.collection === 'featured'} />
+              <FilterChoice label={t('home.hotTours')} onPress={() => onChange({ ...filters, collection: 'hot' })} selected={filters.collection === 'hot'} />
+            </View>
             <Text style={styles.sectionTitle}>{t('tours.destination')}</Text>
             <View style={styles.chips}>
               <FilterChoice

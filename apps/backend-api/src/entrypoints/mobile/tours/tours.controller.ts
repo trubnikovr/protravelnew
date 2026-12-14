@@ -61,6 +61,8 @@ export class ToursController {
       limit: query.limit,
       status: TourStatus.PUBLISHED,
       destination: query.destination,
+      ...(query.featured === 'true' ? { isFeatured: true } : {}),
+      ...(query.hot === 'true' ? { isHot: true } : {}),
       sortBy:
         query.sort === PublicTourSort.PRICE
           ? ('price' as const)

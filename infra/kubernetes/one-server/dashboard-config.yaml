@@ -4,4 +4,4 @@ metadata:
   name: protravel-dashboard-runtime
 data:
   config.js: |
-    window.__PROTRAVEL_CONFIG__ = { apiUrl: 'https://' + 'api.protravel.example' };
+    window.__PROTRAVEL_CONFIG__ = { apiUrl: 'https://' + 'api.protravel.example', sentryDsn: 'https://6344cc597e7eb8d7238b2a7db42ce4b7@o4512592876470272.ingest.de.sentry.io/4512593669521488' };

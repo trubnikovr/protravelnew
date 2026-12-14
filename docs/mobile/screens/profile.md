@@ -10,6 +10,7 @@ PDF pages 42 and 54–64.
 - Profile stack: `ProfileOverview`.
 - Profile stack: `EditProfile`.
 - Profile stack: `Settings`.
+- Profile stack: `CompanyAbout`.
 - Profile stack: `Travelers`.
 - Profile stack: `Documents`.
 - Profile stack: `AddTraveler`.
@@ -38,6 +39,8 @@ of profile routes. A successful phone/SMS login replaces it with
 - add-traveller form with personal and contact data; citizenship is read from the traveler's documents;
 - traveler gender uses a two-option segmented radio group without a visible label;
 - separate shortcuts to flight orders and tour bookings;
+- “О компании” loads the current public text configured by the super-admin;
+  loading, empty and retry states are shown when needed;
 - flight bookings without a provider management token display a support message;
 - logout action.
 

@@ -1,0 +1,1 @@
+ALTER TABLE "app_settings" ADD COLUMN "company_about" text DEFAULT '' NOT NULL;

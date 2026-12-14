@@ -19,7 +19,7 @@ PDF page 67.
 - card-shaped skeletons for the initial load, plus error, empty and content
   states. Cached cards stay visible during background refreshes.
 
-The screen contains the section header and the news feed over
+The screen contains the news feed without a section header over
 `news-background-v2.png`: travelers reading in a seaside cafe, illustrated in
 the same blue/lavender, mustard and terracotta style as Profile and Tours.
 The background remains decorative and has no embedded text or promotional
@@ -47,7 +47,8 @@ Marking an article read is a mutation with an optimistic cache update and
 rollback if the backend request fails.
 
 The detail screen shows the category, publication date, title and full article
-content in a vertically scrollable view.
+content in a vertically scrollable view. Dates in the feed and detail screen
+do not include a time.
 
 ## UI
 

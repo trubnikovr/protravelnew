@@ -1,0 +1,48 @@
+require 'uri'
+require 'dotenv'
+
+default_platform(:android)
+
+def required_env(name)
+  value = ENV[name]
+  UI.user_error!("Set #{name} before running this lane") if value.nil? || value.strip.empty?
+  value
+end
+
+def validate_android_release
+  code = required_env('ANDROID_VERSION_CODE')
+  UI.user_error!('ANDROID_VERSION_CODE must be a positive integer no greater than 2100000000') unless code.match?(/\A[1-9]\d*\z/) && code.to_i <= 2_100_000_000
+  %w[ANDROID_KEYSTORE_PATH ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD].each { |name| required_env(name) }
+  UI.user_error!('ANDROID_KEYSTORE_PATH must point to an existing file') unless File.file?(ENV['ANDROID_KEYSTORE_PATH'])
+  env_file = File.expand_path('../.env', __dir__)
+  UI.user_error!('Create apps/mobile/.env with the production API_BASE_URL') unless File.file?(env_file)
+  url = Dotenv.parse(env_file)['API_BASE_URL']
+  begin
+    uri = URI.parse(url.to_s)
+    valid_url = uri.is_a?(URI::HTTPS) && uri.host && !%w[localhost 127.0.0.1 10.0.2.2].include?(uri.host)
+  rescue URI::InvalidURIError
+    valid_url = false
+  end
+  UI.user_error!('Set a public HTTPS API_BASE_URL in apps/mobile/.env') unless valid_url
+end
+
+platform :android do
+  desc 'Build a signed Android App Bundle'
+  lane :build do
+    validate_android_release
+    gradle(task: 'bundle', build_type: 'Release', project_dir: File.expand_path('../android', __dir__))
+  end
+
+  desc 'Build and upload a draft release to Google Play internal testing'
+  lane :internal do
+    credentials = required_env('PLAY_SERVICE_ACCOUNT_JSON')
+    UI.user_error!('PLAY_SERVICE_ACCOUNT_JSON must point to an existing JSON file') unless File.file?(credentials)
+    build
+    upload_to_play_store(
+      track: 'internal', release_status: 'draft', json_key: credentials,
+      aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
+      skip_upload_metadata: true, skip_upload_images: true,
+      skip_upload_screenshots: true, skip_upload_changelogs: true
+    )
+  end
+end

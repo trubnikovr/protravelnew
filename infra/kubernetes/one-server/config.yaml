@@ -3,8 +3,8 @@ kind: ConfigMap
 metadata:
   name: protravel-backend-config
 data:
-  CORS_ORIGINS: https://admin.protravel.example
-  PUBLIC_API_URL: https://api.protravel.example
+  CORS_ORIGINS: https://admin.caravantur-app.uz
+  PUBLIC_API_URL: https://api.caravantur-app.uz
   TTBOOKING_BASE_URL: https://replace-with-ttbooking-endpoint.example
   TTBOOKING_FARE_RULES_URL: https://replace-with-ttbooking-rules.example
   DATABASE_HOST: protravel-postgres-rw

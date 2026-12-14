@@ -18,6 +18,7 @@ export class PublicTourApiMapper {
       destinations: this.destinations(tour),
       coverImage: tour.coverImage ? { url: tour.coverImage.toString() } : null,
       isFeatured: tour.isFeatured,
+      isHot: tour.isHot,
       content: tour.content,
     };
   }

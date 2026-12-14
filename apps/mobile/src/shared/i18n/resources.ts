@@ -385,6 +385,8 @@ export const resources = {
         title: 'Туры',
         filters: 'Фильтры',
         destination: 'Направление',
+        collection: 'Подборка',
+        allCollections: 'Все туры',
         anyDestination: 'Любое',
         sort: 'Сортировка',
         recommended: 'Рекомендуемые',
@@ -440,6 +442,9 @@ export const resources = {
         empty: 'Новых материалов пока нет.',
       },
       profile: {
+        companyAbout: 'О компании',
+        companyAboutEmpty: 'Информация о компании пока не добавлена.',
+        companyAboutError: 'Не удалось загрузить информацию о компании.',
         title: 'Профиль',
         userName: 'Имя не указано',
         edit: 'Изменить данные',

@@ -58,6 +58,7 @@ export const tours = pgTable(
     activeFrom: date('active_from'),
     activeTo: date('active_to'),
     isFeatured: boolean('is_featured').notNull().default(false),
+    isHot: boolean('is_hot').notNull().default(false),
     sortOrder: integer('sort_order').notNull().default(0),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })

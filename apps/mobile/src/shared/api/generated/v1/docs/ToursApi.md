@@ -79,7 +79,7 @@ No authorization required
 
 ## toursList
 
-> ToursList200Response toursList(page, limit, destination, sort, acceptLanguage)
+> ToursList200Response toursList(page, limit, destination, featured, hot, sort, acceptLanguage)
 
 List published tours for mobile catalog
 
@@ -103,6 +103,10 @@ async function example() {
     limit: 8.14,
     // string | Country or city name (optional)
     destination: destination_example,
+    // 'true' (optional)
+    featured: featured_example,
+    // 'true' (optional)
+    hot: hot_example,
     // 'recommended' | 'price' (optional)
     sort: sort_example,
     // 'ru' | 'uz' | 'en' | Response language. Defaults to ru. (optional)
@@ -129,6 +133,8 @@ example().catch(console.error);
 | **page** | `number` |  | [Optional] [Defaults to `1`] |
 | **limit** | `number` |  | [Optional] [Defaults to `20`] |
 | **destination** | `string` | Country or city name | [Optional] [Defaults to `undefined`] |
+| **featured** | `true` |  | [Optional] [Defaults to `undefined`] [Enum: true] |
+| **hot** | `true` |  | [Optional] [Defaults to `undefined`] [Enum: true] |
 | **sort** | `recommended`, `price` |  | [Optional] [Defaults to `&#39;recommended&#39;`] [Enum: recommended, price] |
 | **acceptLanguage** | `ru`, `uz`, `en` | Response language. Defaults to ru. | [Optional] [Defaults to `&#39;ru&#39;`] [Enum: ru, uz, en] |
 

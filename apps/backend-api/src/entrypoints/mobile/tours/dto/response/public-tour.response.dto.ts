@@ -66,6 +66,7 @@ export class PublicTourListItemResponseDto {
   @ApiPropertyOptional({ nullable: true, type: ImageResponseDto })
   coverImage!: ImageResponseDto | null;
   @ApiProperty() isFeatured!: boolean;
+  @ApiProperty() isHot!: boolean;
   @ApiProperty({ type: PublicTourContentResponseDto })
   content!: PublicTourContentResponseDto;
 }

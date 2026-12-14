@@ -150,6 +150,7 @@ export class AdminToursController {
           : null,
       programDays: dto.type === TourType.EXCURSION ? dto.programDays : [],
       isFeatured: dto.isFeatured,
+      isHot: dto.isHot ?? false,
       sortOrder: dto.sortOrder,
       content: dto.content,
     };
@@ -235,6 +236,7 @@ export class AdminToursController {
           }
         : {}),
       ...(dto.isFeatured !== undefined ? { isFeatured: dto.isFeatured } : {}),
+      ...(dto.isHot !== undefined ? { isHot: dto.isHot } : {}),
       ...(dto.sortOrder !== undefined ? { sortOrder: dto.sortOrder } : {}),
     };
   }

@@ -3225,6 +3225,28 @@
             }
           },
           {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
+            "name": "hot",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
+          },
+          {
             "name": "sort",
             "required": false,
             "in": "query",
@@ -3620,6 +3642,56 @@
           }
         },
         "summary": "Get mobile availability and update policy",
+        "tags": [
+          "mobile/app-config"
+        ]
+      }
+    },
+    "/api/v1/app-config/company-about": {
+      "get": {
+        "operationId": "MobileAppConfig_companyAbout",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Response language. Defaults to ru.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "uz",
+                "en"
+              ],
+              "default": "ru"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CompanyAboutResponseDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get public company information",
         "tags": [
           "mobile/app-config"
         ]
@@ -6062,6 +6134,9 @@
           "isFeatured": {
             "type": "boolean"
           },
+          "isHot": {
+            "type": "boolean"
+          },
           "content": {
             "$ref": "#/components/schemas/PublicTourContentResponseDto"
           }
@@ -6075,6 +6150,7 @@
           "price",
           "destinations",
           "isFeatured",
+          "isHot",
           "content"
         ]
       },
@@ -6227,6 +6303,9 @@
           "isFeatured": {
             "type": "boolean"
           },
+          "isHot": {
+            "type": "boolean"
+          },
           "content": {
             "$ref": "#/components/schemas/PublicTourContentResponseDto"
           },
@@ -6286,6 +6365,7 @@
           "price",
           "destinations",
           "isFeatured",
+          "isHot",
           "content",
           "departures",
           "programDays",
@@ -6376,6 +6456,17 @@
           "minimumVersion",
           "currentVersion",
           "storeUrl"
+        ]
+      },
+      "CompanyAboutResponseDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
         ]
       }
     }

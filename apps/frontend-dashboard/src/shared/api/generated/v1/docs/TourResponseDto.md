@@ -27,6 +27,7 @@ Name | Type
 `activeFrom` | Date
 `activeTo` | Date
 `isFeatured` | boolean
+`isHot` | boolean
 `sortOrder` | number
 `content` | [TourContentResponseDto](TourContentResponseDto.md)
 `publishedAt` | Date
@@ -59,6 +60,7 @@ const example = {
   "activeFrom": null,
   "activeTo": null,
   "isFeatured": null,
+  "isHot": null,
   "sortOrder": null,
   "content": null,
   "publishedAt": null,

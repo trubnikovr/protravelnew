@@ -1,4 +1,5 @@
 export { AddTravelerScreen } from './screens/AddTravelerScreen';
+export { CompanyAboutScreen } from './screens/CompanyAboutScreen';
 export { addTravelerDocumentWithDetails, createTravelerWithDocument, updateTravelerWithDocument } from './api/travelers.api';
 export { customerTravelersQueryKey } from './model/useCustomerTravelers';
 export { EditProfileScreen } from './screens/EditProfileScreen';

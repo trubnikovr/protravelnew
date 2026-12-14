@@ -5472,6 +5472,9 @@
           "isFeatured": {
             "type": "boolean"
           },
+          "isHot": {
+            "type": "boolean"
+          },
           "sortOrder": {
             "type": "number"
           },
@@ -5499,6 +5502,7 @@
           "programDays",
           "galleryImages",
           "isFeatured",
+          "isHot",
           "sortOrder",
           "content"
         ]
@@ -5844,6 +5848,10 @@
             "type": "boolean",
             "default": false
           },
+          "isHot": {
+            "type": "boolean",
+            "default": false
+          },
           "sortOrder": {
             "type": "number",
             "default": 0
@@ -5987,6 +5995,10 @@
             "nullable": true
           },
           "isFeatured": {
+            "type": "boolean",
+            "default": false
+          },
+          "isHot": {
             "type": "boolean",
             "default": false
           },
@@ -6783,6 +6795,10 @@
       "AdminSettingsDto": {
         "type": "object",
         "properties": {
+          "companyAbout": {
+            "type": "string",
+            "maxLength": 10000
+          },
           "mobileEnabled": {
             "type": "boolean"
           },

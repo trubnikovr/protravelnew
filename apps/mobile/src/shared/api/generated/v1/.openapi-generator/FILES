@@ -19,6 +19,7 @@ apis/TravelFactsApi.ts
 apis/index.ts
 docs/AddTravelerDocumentWithDetailsRequestDto.md
 docs/ApiResponseMetaDto.md
+docs/CompanyAboutResponseDto.md
 docs/CreateCustomerTourBookingRequestDto.md
 docs/CreateFlightOrderRequestDto.md
 docs/CreateFlightSearchRequestDto.md
@@ -94,6 +95,7 @@ docs/MePaymentsApi.md
 docs/MeTourBookingsApi.md
 docs/MeTravelersApi.md
 docs/MobileAppConfigApi.md
+docs/MobileAppConfigCompanyAbout200Response.md
 docs/MobileAppConfigGet200Response.md
 docs/MobileAppConfigResponseDto.md
 docs/MoneyResponseDto.md
@@ -145,6 +147,7 @@ docs/VerifyCustomerLoginRequestDto.md
 index.ts
 models/AddTravelerDocumentWithDetailsRequestDto.ts
 models/ApiResponseMetaDto.ts
+models/CompanyAboutResponseDto.ts
 models/CreateCustomerTourBookingRequestDto.ts
 models/CreateFlightOrderRequestDto.ts
 models/CreateFlightSearchRequestDto.ts
@@ -209,6 +212,7 @@ models/HomeResponseDto.ts
 models/HomeTourResponseDto.ts
 models/ImageResponseDto.ts
 models/LivenessResponseDto.ts
+models/MobileAppConfigCompanyAbout200Response.ts
 models/MobileAppConfigGet200Response.ts
 models/MobileAppConfigResponseDto.ts
 models/MoneyResponseDto.ts

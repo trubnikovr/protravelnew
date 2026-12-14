@@ -1,0 +1,1 @@
+ALTER TABLE "tours" ADD COLUMN "is_hot" boolean DEFAULT false NOT NULL;

@@ -106,6 +106,7 @@ export class TourPersistenceMapper {
         description: item.description,
       })),
       isFeatured: tour.isFeatured,
+      isHot: tour.isHot,
       sortOrder: tour.sortOrder,
       content: {
         title: bundle.content.title,

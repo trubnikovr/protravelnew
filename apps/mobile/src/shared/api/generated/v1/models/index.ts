@@ -2,6 +2,7 @@
 /* eslint-disable */
 export * from './AddTravelerDocumentWithDetailsRequestDto';
 export * from './ApiResponseMetaDto';
+export * from './CompanyAboutResponseDto';
 export * from './CreateCustomerTourBookingRequestDto';
 export * from './CreateFlightOrderRequestDto';
 export * from './CreateFlightSearchRequestDto';
@@ -66,6 +67,7 @@ export * from './HomeResponseDto';
 export * from './HomeTourResponseDto';
 export * from './ImageResponseDto';
 export * from './LivenessResponseDto';
+export * from './MobileAppConfigCompanyAbout200Response';
 export * from './MobileAppConfigGet200Response';
 export * from './MobileAppConfigResponseDto';
 export * from './MoneyResponseDto';

@@ -64,4 +64,8 @@ jobs:
           context: .
           file: apps/frontend-dashboard/Dockerfile
           push: true
+          build-args: |
+            SENTRY_RELEASE=${{ env.COMMIT_SHA }}
+          secrets: |
+            sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           tags: ghcr.io/trubnikovr/protravelnew-dashboard:${{ env.COMMIT_SHA }}

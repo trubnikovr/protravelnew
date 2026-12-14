@@ -13,10 +13,19 @@ The mobile catalog uses backend-owned published tour data.
 - `GET /api/v1/tours` — paginated published catalog;
 - `GET /api/v1/tours/:id` — full customer-facing tour details.
 
-The list accepts `page`, `limit`, optional `destination`, and `sort` with
+The list accepts `page`, `limit`, optional `destination`, `featured=true`,
+`hot=true`, and `sort` with
 `recommended` or `price`. Destination matches a Russian country or city name.
 Recommended order uses the administrative `sortOrder`; price order is
 ascending. Draft and archived tours are never exposed.
+The super-admin or tour editor explicitly marks a tour as hot; existing tours
+default to not hot. Home hot tours and the catalog hot filter use this flag.
+Home recommendations and the featured filter use `isFeatured`.
+Home popular destinations are grouped by the first destination of each of the
+100 earliest `sortOrder` published tours. The two destinations with the most
+tours are shown; ties follow insertion order. Each destination card uses the
+cheapest tour in that group for its starting price and image. This is a capped
+sample, not a count across the full catalog.
 
 List items contain card data, destinations, cover, duration, price and short
 content. Details additionally contain departures, package or excursion

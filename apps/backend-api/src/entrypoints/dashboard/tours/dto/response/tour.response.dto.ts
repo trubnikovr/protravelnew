@@ -40,6 +40,7 @@ export class TourResponseDto extends EntityResponseDto {
   @ApiPropertyOptional({ nullable: true, type: String, format: 'date' })
   activeTo!: string | null;
   @ApiProperty() isFeatured!: boolean;
+  @ApiProperty() isHot!: boolean;
   @ApiProperty() sortOrder!: number;
   @ApiProperty({ type: TourContentResponseDto })
   content!: TourContentResponseDto;

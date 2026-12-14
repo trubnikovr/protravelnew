@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsEmail, IsString, IsUrl, Matches, MaxLength, ValidateIf } from 'class-validator';
 
 export class AdminSettingsDto {
+  @ApiProperty({ required: false, maxLength: 10000 }) @ValidateIf((_object, value: unknown) => value !== undefined) @IsString() @MaxLength(10000) companyAbout!: string;
   @ApiProperty() @IsBoolean() mobileEnabled!: boolean;
   @ApiProperty({ example: '1.0.0', description: 'Minimum supported mobile version; lower versions are blocked.' }) @IsString() @Matches(/^(?:\d+\.\d+\.\d+)?$/) mobileMinimumVersion!: string;
   @ApiProperty({ example: '1.2.0', description: 'Current mobile version recommended to users.' }) @IsString() @Matches(/^(?:\d+\.\d+\.\d+)?$/) mobileCurrentVersion!: string;

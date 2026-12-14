@@ -17,6 +17,7 @@ Name | Type
 `destinations` | [Array&lt;PublicTourDestinationResponseDto&gt;](PublicTourDestinationResponseDto.md)
 `coverImage` | [ImageResponseDto](ImageResponseDto.md)
 `isFeatured` | boolean
+`isHot` | boolean
 `content` | [PublicTourContentResponseDto](PublicTourContentResponseDto.md)
 
 ## Example
@@ -37,6 +38,7 @@ const example = {
   "destinations": null,
   "coverImage": null,
   "isFeatured": null,
+  "isHot": null,
   "content": null,
 } satisfies PublicTourListItemResponseDto
 

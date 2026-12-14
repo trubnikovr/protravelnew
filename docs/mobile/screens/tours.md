@@ -21,15 +21,15 @@ Profile backgrounds. The image was generated with those two assets as style
 references; the prompt is recorded in `design/tours-background-prompt.md`.
 Tour details and booking screens keep their standard backgrounds.
 
-The header filter button opens a bottom sheet. The sheet follows the mobile
-reference layout and contains only destination and recommended/price sorting.
+The header filter button opens a bottom sheet. It contains tour collection
+(all, featured or hot), destination and recommended/price sorting.
 Traveller counts belong to checkout rather than catalog filtering. Draft
 changes affect the catalog only after the primary Apply action. Active filters
 can be reset from the result header.
 
 Destination and sorting values are sent to the backend. A separate unfiltered
 catalog query supplies stable destination options and shares the TanStack
-Query cache.
+Query cache. The catalog reads every API page to include all matching tours.
 
 Tour cards open the shared detail screen backed by `GET /api/v1/tours/:id`.
 It displays configured traveler limits. Checkout requires a selection within

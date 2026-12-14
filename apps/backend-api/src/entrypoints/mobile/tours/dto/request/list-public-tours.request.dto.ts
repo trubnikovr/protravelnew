@@ -3,6 +3,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsEnum,
   IsInt,
+  IsIn,
   IsOptional,
   IsString,
   Max,
@@ -34,6 +35,16 @@ export class ListPublicToursRequestDto {
   @IsString()
   @MaxLength(120)
   destination?: string;
+
+  @ApiPropertyOptional({ enum: ['true'] })
+  @IsOptional()
+  @IsIn(['true'])
+  featured?: string;
+
+  @ApiPropertyOptional({ enum: ['true'] })
+  @IsOptional()
+  @IsIn(['true'])
+  hot?: string;
 
   @ApiPropertyOptional({
     enum: PublicTourSort,

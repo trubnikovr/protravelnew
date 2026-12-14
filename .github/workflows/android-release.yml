@@ -1,0 +1,73 @@
+name: Android release
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'New Google Play version code (must increase with each upload)'
+        required: true
+        type: string
+      upload_to_play:
+        description: 'Upload a draft to Google Play internal testing'
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      BUNDLE_GEMFILE: apps/mobile/fastlane/Gemfile
+      ANDROID_VERSION_CODE: ${{ inputs.version_code }}
+      ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/android-upload.jks
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: npm ci
+      - name: Prepare Android signing and app configuration
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          API_BASE_URL: ${{ vars.ANDROID_API_BASE_URL }}
+          SENTRY_DSN: ${{ vars.ANDROID_SENTRY_DSN }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          node -e 'require("fs").writeFileSync("apps/mobile/.env", `API_BASE_URL=${JSON.stringify(process.env.API_BASE_URL)}\nSENTRY_DSN=${JSON.stringify(process.env.SENTRY_DSN)}\n`, {mode: 0o600})'
+      - name: Build signed bundle
+        if: ${{ !inputs.upload_to_play }}
+        working-directory: apps/mobile/fastlane
+        run: bundle exec fastlane android build
+        env:
+          BUNDLE_GEMFILE: Gemfile
+      - name: Upload draft to internal testing
+        if: ${{ inputs.upload_to_play }}
+        working-directory: apps/mobile/fastlane
+        env:
+          BUNDLE_GEMFILE: Gemfile
+          PLAY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ runner.temp }}/google-play-service-account.json
+        run: |
+          test -n "$PLAY_JSON"
+          printf '%s' "$PLAY_JSON" > "$PLAY_SERVICE_ACCOUNT_JSON"
+          bundle exec fastlane android internal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release-aab
+          path: apps/mobile/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 7

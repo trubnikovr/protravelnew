@@ -23,7 +23,7 @@ export class HomeService {
   async get(): Promise<HomeContent> {
     const [recommended, hot, published] = await Promise.all([
       this.tours.list(this.filter('sortOrder', 2, true)),
-      this.tours.list(this.filter('price', 2)),
+      this.tours.list({ ...this.filter('sortOrder', 2), isHot: true }),
       this.tours.list(this.filter('sortOrder', 100)),
     ]);
     return {

@@ -17,6 +17,7 @@ Name | Type
 `destinations` | [Array&lt;PublicTourDestinationResponseDto&gt;](PublicTourDestinationResponseDto.md)
 `coverImage` | [ImageResponseDto](ImageResponseDto.md)
 `isFeatured` | boolean
+`isHot` | boolean
 `content` | [PublicTourContentResponseDto](PublicTourContentResponseDto.md)
 `departures` | [Array&lt;PublicTourDepartureResponseDto&gt;](PublicTourDepartureResponseDto.md)
 `packageDetails` | [PublicTourPackageDetailsResponseDto](PublicTourPackageDetailsResponseDto.md)
@@ -44,6 +45,7 @@ const example = {
   "destinations": null,
   "coverImage": null,
   "isFeatured": null,
+  "isHot": null,
   "content": null,
   "departures": null,
   "packageDetails": null,

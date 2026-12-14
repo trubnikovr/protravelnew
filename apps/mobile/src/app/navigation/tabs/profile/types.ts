@@ -2,6 +2,7 @@ export type ProfileStackParamList = {
   ProfileOverview: undefined;
   EditProfile: undefined;
   Settings: undefined;
+  CompanyAbout: undefined;
   Travelers: undefined;
   Documents: undefined;
   AddTraveler: undefined;

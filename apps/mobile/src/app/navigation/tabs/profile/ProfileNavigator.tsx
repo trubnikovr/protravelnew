@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
   AddTravelerScreen,
+  CompanyAboutScreen,
   EditProfileScreen,
   ProfileScreen,
   SettingsScreen,
@@ -40,6 +41,7 @@ export function ProfileNavigator() {
       <Stack.Screen component={ProfileScreen} name="ProfileOverview" />
       <Stack.Screen component={EditProfileScreen} name="EditProfile" />
       <Stack.Screen component={SettingsScreen} name="Settings" />
+      <Stack.Screen component={CompanyAboutScreen} name="CompanyAbout" />
       <Stack.Screen component={TravelersScreen} name="Travelers" />
       <Stack.Screen component={DocumentsScreen} name="Documents" />
       <Stack.Screen component={AddTravelerScreen} name="AddTraveler" />

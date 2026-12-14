@@ -19,3 +19,8 @@ Setting `mobileEnabled` to false keeps the endpoint available but tells the
 mobile app to show the maintenance screen. The app checks at launch and when it
 returns to the foreground. Store URLs are configured separately for iOS and
 Android.
+
+The super-admin can edit `companyAbout` (plain text, up to 10,000 characters).
+`GET /api/v1/app-config/company-about` exposes only this public text to the
+mobile profile. An empty value means no company information has been entered.
+Older admin clients may omit the field on save without overwriting it.

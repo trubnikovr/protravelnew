@@ -21,6 +21,7 @@ CMD ["npm", "run", "backend:db:migrate"]
 
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production \
+    NODE_OPTIONS=--enable-source-maps \
     PORT=3000
 WORKDIR /app
 COPY --from=dependencies /workspace/node_modules ./node_modules

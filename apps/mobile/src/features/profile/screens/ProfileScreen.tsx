@@ -13,6 +13,7 @@ import {
   CircleUserRound,
   FileText,
   LogOut,
+  Info,
   Plane,
   Ticket,
   UserRoundPen,
@@ -32,6 +33,7 @@ const menu = [
   { id: 'documents', titleKey: 'profile.documents', icon: FileText },
   { id: 'flightBookings', titleKey: 'profile.flightBookings', icon: Plane },
   { id: 'tourBookings', titleKey: 'profile.tourBookings', icon: Ticket },
+  { id: 'companyAbout', titleKey: 'profile.companyAbout', icon: Info },
 ] as const;
 
 type ProfileNavigation = NativeStackNavigationProp<
@@ -54,6 +56,8 @@ export function ProfileScreen() {
       navigation.navigate('FlightBookings');
     } else if (id === 'documents') {
       navigation.navigate('Documents');
+    } else if (id === 'companyAbout') {
+      navigation.navigate('CompanyAbout');
     } else {
       navigation.navigate('Bookings');
     }

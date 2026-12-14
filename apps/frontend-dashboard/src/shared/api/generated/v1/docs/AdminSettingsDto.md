@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`companyAbout` | string
 `mobileEnabled` | boolean
 `mobileMinimumVersion` | string
 `mobileCurrentVersion` | string
@@ -24,6 +25,7 @@ import type { AdminSettingsDto } from ''
 
 // TODO: Update the object below with actual values
 const example = {
+  "companyAbout": null,
   "mobileEnabled": null,
   "mobileMinimumVersion": 1.0.0,
   "mobileCurrentVersion": 1.2.0,

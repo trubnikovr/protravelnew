@@ -52,7 +52,11 @@ export function HomeScreen() {
       screen: 'AviaSearchForm',
     });
   const openTours = () =>
-    navigation.navigate('Tours', { screen: 'TourCatalog' });
+    navigation.navigate('Tours', { screen: 'TourCatalog', params: { collection: undefined, destination: undefined, openFilters: false, requestId: Date.now() } });
+  const openTourCollection = (collection: 'featured' | 'hot') =>
+    navigation.navigate('Tours', { screen: 'TourCatalog', params: { collection, destination: undefined, openFilters: false, requestId: Date.now() } });
+  const openDestinations = () =>
+    navigation.navigate('Tours', { screen: 'TourCatalog', params: { collection: undefined, destination: undefined, openFilters: false, requestId: Date.now() } });
   const refresh = async () => {
     setRefreshing(true);
     try {
@@ -112,8 +116,8 @@ export function HomeScreen() {
           </Text>
         ) : (
           <>
-            <View style={styles.section}>
-              <SectionHeader title={t('home.recommended')} />
+            {home.recommended.length > 0 ? <View style={styles.section}>
+              <SectionHeader onPress={() => openTourCollection('featured')} title={t('home.recommended')} />
               <View style={styles.twoColumnList}>
                 {home.recommended.map(hotel => (
                   <RecommendedTourCard
@@ -125,22 +129,23 @@ export function HomeScreen() {
                   />
                 ))}
               </View>
-            </View>
+            </View> : null}
 
-            <View style={styles.section}>
-              <SectionHeader title={t('home.destinations')} />
+            {home.popularDestinations.length > 0 ? <View style={styles.section}>
+              <SectionHeader onPress={openDestinations} title={t('home.destinations')} />
               <View style={styles.twoColumnList}>
                 {home.popularDestinations.map(destination => (
                   <DestinationCard
                     destination={destination}
                     key={destination.id}
+                    onPress={() => navigation.navigate('Tours', { screen: 'TourCatalog', params: { collection: undefined, openFilters: false, destination: { label: [destination.subtitle, destination.title].filter((value, index, values) => value && values.indexOf(value) === index).join(', '), value: destination.title }, requestId: Date.now() } })}
                   />
                 ))}
               </View>
-            </View>
+            </View> : null}
 
-            <View style={styles.section}>
-              <SectionHeader title={t('home.hotTours')} />
+            {home.hotTours.length > 0 ? <View style={styles.section}>
+              <SectionHeader onPress={() => openTourCollection('hot')} title={t('home.hotTours')} />
               <View style={styles.twoColumnList}>
                 {home.hotTours.map(hotel => (
                   <RecommendedTourCard
@@ -152,7 +157,7 @@ export function HomeScreen() {
                   />
                 ))}
               </View>
-            </View>
+            </View> : null}
           </>
         )}
       </ScrollView>

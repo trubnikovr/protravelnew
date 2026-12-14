@@ -89,6 +89,44 @@ secrets, backup restoration and application security before public use.
 
 CI validates backend, dashboard and mobile TypeScript/lint, builds backend and
 dashboard, validates the migration journal and renders this overlay. Image
-publishing does not deploy to the cluster: the operator-run release script is
-not yet connected to a remote CD workflow. A successful CI run does not mean that
+publishing does not deploy to the cluster. The manually triggered **Deploy
+server** workflow is a prepared remote CD path; it is not operational until the
+server and GitHub settings below are provisioned and verified. A successful CI run does not mean that
 backups, payment configuration or a production rollout have been verified.
+
+## Prepared GitHub deployment path
+
+The manual workflow accepts a full main-branch SHA, verifies successful CI and
+that all three SHA-tagged images are available, then requests deployment over
+SSH. The receiver independently rechecks that the SHA is on main and has a
+successful push CI run using the public GitHub API, and runs `release.py` from a
+temporary checkout. That script applies prerequisites, waits for the database,
+runs migrations, and only then rolls out the applications. A failed migration
+blocks rollout; deployment is not a database rollback mechanism.
+
+Provision on the server before using it:
+
+1. Complete the prerequisites above, including k3s, TLS, production provider
+   configuration, namespace, secrets, registry access and tested backups.
+2. Create `/opt/caravantur/repository` as a Git clone of this repository with
+   `origin/main` fetch access. The deploy account must be able to create Git
+   worktrees and reach the Kubernetes cluster. Configure its kubeconfig and
+   set the actual context in `receive-release.sh` before installing it.
+3. Store the real `domains.env` and the fully configured `config.yaml` as
+   `/etc/caravantur/domains.env` and `/etc/caravantur/config.yaml`. Protect them
+   from changes by untrusted accounts. The receiver copies these into its
+   temporary checkout; Kubernetes secrets remain provisioned on the server.
+4. Install `receive-release.sh` at `/usr/local/sbin/caravantur-deploy` with
+   executable permissions and root-controlled ownership. Give a dedicated SSH
+   key only the forced command `/usr/local/sbin/caravantur-deploy`, with agent,
+   port and X11 forwarding and PTY disabled. Do not grant an unrestricted shell
+   to the CI key. Deployment access can change application code and database
+   schema and must be restricted to trusted maintainers.
+
+Set GitHub Actions variables `DEPLOY_HOST`, `DEPLOY_USER`, optional
+`DEPLOY_PORT`, and `DEPLOY_KNOWN_HOSTS` containing the server's independently
+verified SSH host key in known_hosts format. Set `DEPLOY_SSH_PRIVATE_KEY` as a
+GitHub Actions secret. Do not accept a host key fetched without independent
+verification. Never put backend environment secrets, kubeconfig, service-account
+JSON or SSH private keys in the public repository. Once the server is ready,
+manually run **Deploy server** for a SHA whose CI and image publishing succeeded.

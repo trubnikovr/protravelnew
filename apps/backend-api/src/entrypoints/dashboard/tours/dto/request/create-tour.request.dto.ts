@@ -142,6 +142,11 @@ export class CreateTourRequestDto {
   @IsBoolean()
   isFeatured!: boolean;
 
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @IsBoolean()
+  isHot?: boolean;
+
   @ApiProperty({ default: 0 })
   @IsInt()
   sortOrder!: number;

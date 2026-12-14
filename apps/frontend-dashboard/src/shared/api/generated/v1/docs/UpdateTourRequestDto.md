@@ -24,6 +24,7 @@ Name | Type
 `activeFrom` | Date
 `activeTo` | Date
 `isFeatured` | boolean
+`isHot` | boolean
 `sortOrder` | number
 `content` | [TourContentRequestDto](TourContentRequestDto.md)
 
@@ -52,6 +53,7 @@ const example = {
   "activeFrom": null,
   "activeTo": null,
   "isFeatured": null,
+  "isHot": null,
   "sortOrder": null,
   "content": null,
 } satisfies UpdateTourRequestDto

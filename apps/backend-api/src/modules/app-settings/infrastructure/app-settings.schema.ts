@@ -1,7 +1,8 @@
-import { boolean, integer, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { boolean, integer, pgTable, text, timestamp, varchar } from 'drizzle-orm/pg-core';
 
 export const appSettings = pgTable('app_settings', {
   id: integer('id').primaryKey(),
+  companyAbout: text('company_about').notNull().default(''),
   mobileEnabled: boolean('mobile_enabled').notNull().default(true),
   mobileMinimumVersion: varchar('mobile_minimum_version', { length: 32 }).notNull().default(''),
   mobileCurrentVersion: varchar('mobile_current_version', { length: 32 }).notNull().default(''),

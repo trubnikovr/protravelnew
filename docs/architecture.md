@@ -29,6 +29,13 @@ Operational mobile banners use the shared OpenAPI contract:
 `GET /api/v1/system-messages` returns active `info`/`error` records, while the
 admin API owns creation and activation. Mobile never hardcodes outage text.
 
+Company information is edited in super-admin settings and exposed as public
+plain text through `GET /api/v1/app-config/company-about` for the mobile profile.
+
+Tour editors mark featured and hot tours independently. Home links open the
+mobile tour catalog with the corresponding backend filter; destinations open
+the destination selector or filter the catalog directly.
+
 Flight search uses `POST /api/v1/flights/search`; flight booking and order
 creation use `POST /api/v1/flight-orders/create-flight-order`. The previous v1
 paths remain available for existing clients.

@@ -22,6 +22,9 @@ PDF page 1 for category and offer-card layout.
 Recommended tours, popular destinations and hot tours are loaded together
 from `GET /api/v1/home`. Product categories remain local navigation actions.
 The screen handles loading, empty, error/retry and content states.
+Each home section (recommended, popular destinations, hot tours) is hidden
+when its API result is empty, including its “Показать все” action. When every
+section is empty, the home-level empty message is shown.
 Initial loading uses a pulsing `HomeSkeleton` with the three section headings
 and two placeholder cards per row. It matches the content's horizontal insets,
 section spacing and fixed cover heights, reserving room for tour details and
@@ -68,6 +71,9 @@ badge is hidden when the category is not set.
 
 - The Tours category opens the Tours tab, and the Flights category opens the
   Flights form.
+- “Показать все” opens the catalog with the featured or hot filter selected;
+  for destinations it opens the destination filter. A destination card opens
+  the catalog filtered to that destination.
 - Recommended and hot-tour cards open details for the selected backend tour.
 - A selected card loads its full content from `GET /api/v1/tours/:id`; the
   primary action opens Bookings inside Profile.

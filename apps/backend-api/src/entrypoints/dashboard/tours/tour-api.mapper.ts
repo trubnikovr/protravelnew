@@ -50,6 +50,7 @@ export class TourApiMapper {
       activeFrom: tour.activeFrom?.toString() ?? null,
       activeTo: tour.activeTo?.toString() ?? null,
       isFeatured: tour.isFeatured,
+      isHot: tour.isHot,
       sortOrder: tour.sortOrder,
       content: tour.content,
       publishedAt: tour.publishedAt?.toString() ?? null,

@@ -38,6 +38,7 @@ export interface TourProperties extends DomainEntityProperties {
   excursionDetails: TourExcursionDetails | null;
   programDays: TourProgramDay[];
   isFeatured: boolean;
+  isHot: boolean;
   sortOrder: number;
   content: TourContent;
   publishedAt: DateTimeValueObject | null;
@@ -149,6 +150,9 @@ export class Tour extends DomainEntity<TourProperties> {
   }
   get isFeatured() {
     return this.properties.isFeatured;
+  }
+  get isHot() {
+    return this.properties.isHot;
   }
   get sortOrder() {
     return this.properties.sortOrder;

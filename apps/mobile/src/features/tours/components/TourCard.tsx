@@ -28,6 +28,7 @@ export function TourCard({
   return (
     <TourOfferCard
       duration={`${tour.durationDays} дн. / ${tour.durationNights} ноч.`}
+      hot={tour.isHot}
       image={tourImage(tour)}
       location={tourLocation(tour)}
       onPress={onPress}

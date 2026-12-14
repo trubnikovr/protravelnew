@@ -5,6 +5,9 @@ export const envValidationSchema = Joi.object({
     .valid('development', 'test', 'production')
     .default('development'),
   PORT: Joi.number().port().default(3000),
+  HOST: Joi.string()
+    .ip({ version: ['ipv4', 'ipv6'], cidr: 'optional' })
+    .default('0.0.0.0'),
   API_PREFIX: Joi.string().default('api'),
   CORS_ORIGINS: Joi.string().default(
     'http://localhost:3001,http://localhost:8081',

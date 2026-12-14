@@ -18,6 +18,7 @@ export class AppSettingsService {
 
   async save(input: AppSettings): Promise<AppSettings> {
     this.validateVersionRange(input);
+    if (input.companyAbout === undefined) input = { ...input, companyAbout: (await this.get()).companyAbout };
     const [row] = await this.db.insert(appSettings).values({ id: 1, ...input })
       .onConflictDoUpdate({ target: appSettings.id, set: { ...input, updatedAt: new Date() } }).returning();
     return row;
@@ -43,6 +44,7 @@ export class AppSettingsService {
 
   private defaults(): AppSettings {
     return {
+      companyAbout: '',
       mobileEnabled: true,
       mobileMinimumVersion: '',
       mobileCurrentVersion: '',

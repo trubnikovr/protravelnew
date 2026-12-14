@@ -36,6 +36,7 @@ export interface TourWriteData {
   excursionDetails: TourExcursionDetails | null;
   programDays: TourProgramDay[];
   isFeatured: boolean;
+  isHot: boolean;
   sortOrder: number;
   content: TourContent;
 }
@@ -48,6 +49,7 @@ export interface TourListFilter {
   status?: TourStatus;
   type?: TourType;
   isFeatured?: boolean;
+  isHot?: boolean;
   search?: string;
   destination?: string;
   sortBy: 'createdAt' | 'updatedAt' | 'sortOrder' | 'price' | 'durationDays';

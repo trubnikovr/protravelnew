@@ -20,6 +20,9 @@ Admin and mobile tour contracts include optional minimum and maximum traveler
 counts per booking; the backend validates these bounds.
 Mobile tour booking creation accepts a traveler count with optional saved
 traveler IDs; existing requests containing IDs alone remain supported.
+The mobile contract exposes company information configured by the dashboard.
+The tour contracts expose the independently managed hot-tour flag and mobile
+featured/hot catalog filters.
 The admin contract supports adding and editing booking-specific traveler details.
 The dashboard v1 contract also exposes flight order listings and team-wide
 review markers and counters for flight and tour orders.

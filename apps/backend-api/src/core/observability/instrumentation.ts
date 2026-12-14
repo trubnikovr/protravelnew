@@ -21,7 +21,16 @@ Sentry.init({
   environment:
     process.env.SENTRY_ENVIRONMENT || process.env.NODE_ENV || 'development',
   release: process.env.SENTRY_RELEASE || process.env.npm_package_version,
-  tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? 0),
+  tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? (process.env.NODE_ENV === 'development' ? 1 : 0)),
+  dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false },
+  beforeBreadcrumb(breadcrumb) {
+    return ['console', 'http'].includes(breadcrumb.category ?? '') ? null : breadcrumb;
+  },
+  beforeSend(event) {
+    delete event.request;
+    delete event.user;
+    return event;
+  },
 });
 
 if (enabled) {

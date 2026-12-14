@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NewsStackParamList } from '../../../app/navigation/types';
-import { PrimaryButton, ScreenHeader, SkeletonBlock, TravelStateCard } from '../../../shared/ui';
+import { PrimaryButton, SkeletonBlock, TravelStateCard } from '../../../shared/ui';
 import { theme, typography } from '../../../shared/theme/theme';
 import { useNews } from '../model/useNews';
 import type { NewsArticle, NewsCategory } from '../api/news.api';
@@ -35,7 +35,6 @@ export function NewsScreen({ navigation }: Props) {
         source={require('../../../shared/assets/images/news-background-v2.png')}
         style={styles.background}
       />
-      <ScreenHeader title={t('news.title')} />
       <ScrollView
         contentContainerStyle={[styles.content, error && !articles.length ? styles.errorContent : undefined]}
         refreshControl={

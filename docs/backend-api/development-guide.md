@@ -112,6 +112,10 @@ provider is simulated.
 
 ## Local commands
 
+The API binds to `0.0.0.0` by default so container deployments can receive
+traffic. Set `HOST=127.0.0.1` for a server-side dev process that should only be
+reachable locally, such as one accessed through an SSH tunnel.
+
 PostgreSQL and Redis are expected to run as local services during the current
 architecture phase. Do not start Docker Compose unless it is requested
 explicitly.

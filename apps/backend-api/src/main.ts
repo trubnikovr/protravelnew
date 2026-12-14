@@ -20,7 +20,19 @@ async function bootstrap(): Promise<void> {
   }
 
   app.useLogger(app.get(PinoLogger));
-  app.use(helmet());
+  const isProduction = config.get<string>('NODE_ENV') === 'production';
+  app.use(
+    helmet(
+      isProduction
+        ? {}
+        : {
+            contentSecurityPolicy: {
+              directives: { upgradeInsecureRequests: null },
+            },
+            strictTransportSecurity: false,
+          },
+    ),
+  );
   app.use(compression());
   const corsOrigins = config
     .getOrThrow<string>('CORS_ORIGINS')
@@ -48,8 +60,9 @@ async function bootstrap(): Promise<void> {
   setupSwagger(app, config.getOrThrow<string>('API_PREFIX'));
 
   const port = config.getOrThrow<number>('PORT');
-  await app.listen(port);
-  Logger.log(`API listening on http://localhost:${port}`, 'Bootstrap');
+  const host = config.getOrThrow<string>('HOST');
+  await app.listen(port, host);
+  Logger.log(`API listening on http://${host}:${port}`, 'Bootstrap');
 }
 
 void bootstrap();

@@ -6,7 +6,7 @@ data:
   NODE_ENV: production
   PORT: "3000"
   API_PREFIX: api
-  CORS_ORIGINS: https://admin.protravel.example
+  CORS_ORIGINS: https://admin.caravantur-app.uz
   DATABASE_HOST: protravel-postgres-rw
   DATABASE_PORT: "5432"
   DATABASE_NAME: protravel
@@ -33,7 +33,7 @@ data:
   TTBOOKING_DEFAULT_CURRENCY: RUB
   TTBOOKING_AMOUNT_MULTIPLIER: "1"
   UPLOAD_DIRECTORY: /data/uploads
-  PUBLIC_API_URL: https://api.protravel.example
+  PUBLIC_API_URL: https://api.caravantur-app.uz
   LOG_LEVEL: info
   SENTRY_ENVIRONMENT: production
   SENTRY_RELEASE: replace-with-git-sha
