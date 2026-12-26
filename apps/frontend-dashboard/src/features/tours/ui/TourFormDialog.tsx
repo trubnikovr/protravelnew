@@ -54,7 +54,8 @@ interface TourFormValues {
   durationNights: string;
   amount: string;
   currency: "RUB" | "USD" | "EUR";
-  hotelName: string;
+  hotels: string;
+  restaurants: string;
   hotelCategory: string;
   mealType: MealType;
   transferIncluded: boolean;
@@ -126,7 +127,8 @@ function defaultValues(tour?: TourResponseDto | null): TourFormValues {
     durationNights: String(tour?.durationNights ?? 0),
     amount: tour?.price.amount ?? "",
     currency: tour?.price.currency ?? "RUB",
-    hotelName: tour?.packageDetails?.hotelName ?? "",
+    hotels: (tour?.hotels ?? (tour?.packageDetails?.hotelName ? [tour.packageDetails.hotelName] : [])).join("\n"),
+    restaurants: (tour?.restaurants ?? []).join("\n"),
     hotelCategory: String(tour?.packageDetails?.hotelCategory ?? ""),
     mealType: tour?.packageDetails?.mealType ?? "breakfast",
     transferIncluded: tour?.packageDetails?.transferIncluded ?? false,
@@ -186,7 +188,12 @@ function validateTourForm(value: TourFormValues, t: TFunction) {
   if (value.activeFrom && value.activeTo && value.activeFrom > value.activeTo) {
     errors.activeTo = t("activePeriodInvalid");
   }
-  if (value.type === "package") required("hotelName", value.hotelName);
+  if (value.type === "package") required("hotels", value.hotels);
+  for (const key of ["hotels", "restaurants"] as const) {
+    if (lines(value[key]).length > 30 || lines(value[key]).some((name) => name.length > 255)) {
+      errors[key] = t("placesInvalid");
+    }
+  }
   if (value.type === "excursion") {
     required("guideLanguage", value.guideLanguage);
     required("program", value.program);
@@ -225,10 +232,12 @@ function toPayload(value: TourFormValues): CreateTourRequestDto {
       nights: item.nights,
     })),
     departures: value.departures,
+    hotels: lines(value.hotels),
+    restaurants: lines(value.restaurants),
     packageDetails:
       value.type === "package"
         ? {
-            hotelName: value.hotelName.trim(),
+            hotelName: lines(value.hotels)[0] ?? "",
             hotelCategory: value.hotelCategory
               ? Number(value.hotelCategory)
               : null,
@@ -272,6 +281,7 @@ interface TourFormDialogProps {
   open: boolean;
   tour?: TourResponseDto | null;
   onClose: () => void;
+  saveError?: string | null;
   onSubmit: (payload: CreateTourRequestDto) => Promise<void>;
 }
 
@@ -279,6 +289,7 @@ export function TourFormDialog({
   open,
   tour,
   onClose,
+  saveError,
   onSubmit,
 }: TourFormDialogProps) {
   const { t } = useTranslation();
@@ -292,7 +303,13 @@ export function TourFormDialog({
     onSubmit: async ({ value }) => {
       const errors = validateTourForm(value, t);
       setValidationErrors(errors);
-      if (!Object.keys(errors).length) await onSubmit(toPayload(value));
+      if (!Object.keys(errors).length) {
+        try {
+          await onSubmit(toPayload(value));
+        } catch {
+          // The parent displays the request error in the dialog.
+        }
+      }
     },
   });
 
@@ -559,13 +576,25 @@ export function TourFormDialog({
           </form.Field>
         </section>
 
+        <section className="grid gap-4 rounded-xl border bg-card p-5 md:grid-cols-2">
+          {(["hotels", "restaurants"] as const).map((name) => (
+            <form.Field key={name} name={name}>
+              {(field) => (
+                <Field label={t(name)} error={validationErrors[name]}>
+                  <Textarea value={field.state.value} placeholder={t("placesHint")}
+                    onChange={(event) => { field.handleChange(event.target.value); clearError(name); }} />
+                </Field>
+              )}
+            </form.Field>
+          ))}
+        </section>
+
         <form.Subscribe selector={(state) => state.values}>
           {(values) =>
             values.type === "package" ? (
               <PackageFields
                 values={values}
                 errors={validationErrors}
-                onHotelName={(value) => form.setFieldValue("hotelName", value)}
                 onHotelCategory={(value) =>
                   form.setFieldValue("hotelCategory", value)
                 }
@@ -737,6 +766,9 @@ export function TourFormDialog({
                   {tour ? t("save") : t("createTour")}
                 </Button>
               </div>
+              {saveError && (
+                <p role="alert" className="text-sm text-destructive">{saveError}</p>
+              )}
               {Object.keys(validationErrors).length > 0 && (
                 <div className="rounded-lg border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">
                   {t("formHasErrors")}
@@ -889,9 +921,6 @@ function DestinationPicker({
 
 function PackageFields({
   values,
-  errors,
-  clearError,
-  onHotelName,
   onHotelCategory,
   onMealType,
   onTransferIncluded,
@@ -903,15 +932,6 @@ function PackageFields({
       <div className="md:col-span-2 lg:col-span-4">
         <h3 className="font-bold">{t("accommodation")}</h3>
       </div>
-      <Field required label={t("hotelName")} error={errors.hotelName}>
-        <Input
-          value={values.hotelName}
-          onChange={(event) => {
-            onHotelName(event.target.value);
-            clearError("hotelName");
-          }}
-        />
-      </Field>
       <Field label={t("hotelCategory")}>
         <Input
           type="number"
@@ -1003,7 +1023,6 @@ interface FormSectionProps {
 }
 
 interface PackageFieldsProps extends FormSectionProps {
-  onHotelName: (value: string) => void;
   onHotelCategory: (value: string) => void;
   onMealType: (value: MealType) => void;
   onTransferIncluded: (value: boolean) => void;

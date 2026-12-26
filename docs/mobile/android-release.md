@@ -6,6 +6,9 @@ automation is not configured. Use Node from `.nvmrc`, JDK 17, Ruby 3.3 or newer,
 the Android SDK and the root npm dependencies. The Fastlane bundle is separate
 from the CocoaPods Gemfile.
 
+The Android Gradle configuration resolves the Hermes compiler from the root
+workspace `node_modules`, so release bundling works with the monorepo layout.
+
 Create the app in Google Play Console and complete the required store setup.
 Keep the Android upload keystore backed up securely outside the repository:
 losing it can prevent future updates. Google Play App Signing uses an upload
@@ -35,7 +38,15 @@ bundle install
 bundle exec fastlane android build
 # When ready to upload a draft to internal testing:
 bundle exec fastlane android internal
+# Or upload a draft to the closed testing track:
+bundle exec fastlane android closed
 ```
+
+The closed testing lane targets the `alpha` track by default. Set
+`PLAY_CLOSED_TRACK` to the Google Play API identifier of an existing custom
+closed testing track to use that track instead. Configure the track and its
+testers in Play Console, then complete the required steps there to make the
+draft available to testers.
 
 The bundle is written to `apps/mobile/android/app/build/outputs/bundle/release/`.
 Neither lane uses the debug key. The first Play upload may need to be completed

@@ -19,7 +19,8 @@ values.
 
 - Tour content is entered in Russian. The form has no language tabs.
 - Saving validates the visible Russian fields. Individual fields show an
-  inline message and a summary is rendered below the action buttons.
+  inline message and a summary is rendered below the action buttons. API
+  errors from creating or editing a tour are also shown inside the form.
 - Required content fields are title, short description and description.
   Common required fields are slug, at least one destination, duration and
   price. Required strings are also rejected as empty by the backend DTO.
@@ -44,3 +45,5 @@ An administrator uploads one main image and up to 12 additional gallery
 images. Accepted formats are JPEG, PNG and WebP, up to 10 MB per file. Uploads
 are sent to `POST /api/v1/dashboard/files/images`; the returned URLs are persisted
 in the tour contract. The dashboard never reads local backend filesystem paths.
+
+Both tour types accept up to 30 hotel names and 30 restaurant names, one per line. Package tours require at least one hotel; the first remains the legacy hotel name.

@@ -102,10 +102,13 @@ export class DrizzleToursRepository implements ToursRepository {
     const existing = await this.findById(id);
     if (!existing) return null;
     const relations = this.mergeTypeRelations(existing, data);
+    const hotels = data.hotels ?? (data.packageDetails
+      ? [data.packageDetails.hotelName, ...existing.hotels.slice(1)]
+      : undefined);
     await this.database.transaction(async (transaction) => {
       await transaction
         .update(tours)
-        .set({ ...this.toUpdateColumns(data), updatedAt: new Date() })
+        .set({ ...this.toUpdateColumns(data), ...(hotels ? { hotels } : {}), updatedAt: new Date() })
         .where(eq(tours.id, id));
       await this.updateRelations(transaction, id, relations);
     });
@@ -407,6 +410,8 @@ export class DrizzleToursRepository implements ToursRepository {
       slug: data.slug,
       status: data.status,
       type: data.type,
+      hotels: data.hotels,
+      restaurants: data.restaurants,
       minTravelers: data.minTravelers,
       maxTravelers: data.maxTravelers,
       durationDays: data.durationDays,
@@ -429,6 +434,8 @@ export class DrizzleToursRepository implements ToursRepository {
         ? { status: data.status, publishedAt: this.publishedAt(data.status) }
         : {}),
       ...(data.type !== undefined ? { type: data.type } : {}),
+      ...(data.hotels !== undefined ? { hotels: data.hotels } : {}),
+      ...(data.restaurants !== undefined ? { restaurants: data.restaurants } : {}),
       ...(data.minTravelers !== undefined ? { minTravelers: data.minTravelers } : {}),
       ...(data.maxTravelers !== undefined ? { maxTravelers: data.maxTravelers } : {}),
       ...(data.durationDays !== undefined

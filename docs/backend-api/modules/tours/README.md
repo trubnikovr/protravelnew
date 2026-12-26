@@ -40,3 +40,5 @@ The v1 OpenAPI source is
 `packages/api-contract/v1/mobile.openapi.json`. Mobile converts responses with
 the generated v1 model serializers and caches catalog/detail queries with
 TanStack Query.
+
+Tour detail responses expose `hotels` and `restaurants` as ordered arrays of names for both tour types. Existing package hotel names are migrated into `hotels`; `packageDetails.hotelName` remains available for older clients. Dashboard writes accept these optional arrays.

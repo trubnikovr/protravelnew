@@ -403,6 +403,8 @@ export const resources = {
         activeFrom: 'Доступен с',
         activeTo: 'Доступен до',
         accommodation: 'Размещение',
+        hotels: 'Гостиницы',
+        restaurants: 'Рестораны',
         hotel: 'Отель',
         meal: 'Питание',
         transfer: 'Трансфер',

@@ -21,6 +21,8 @@ export interface TourWriteData {
   slug: string;
   status: TourStatus;
   type: TourType;
+  hotels: string[];
+  restaurants: string[];
   minTravelers: number | null;
   maxTravelers: number | null;
   durationDays: number;

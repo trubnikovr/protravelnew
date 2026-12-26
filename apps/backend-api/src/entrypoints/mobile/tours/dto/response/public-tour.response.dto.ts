@@ -72,6 +72,8 @@ export class PublicTourListItemResponseDto {
 }
 
 export class PublicTourResponseDto extends PublicTourListItemResponseDto {
+  @ApiProperty({ type: [String] }) hotels!: string[];
+  @ApiProperty({ type: [String] }) restaurants!: string[];
   @ApiProperty({ type: [PublicTourDepartureResponseDto] })
   departures!: PublicTourDepartureResponseDto[];
   @ApiPropertyOptional({

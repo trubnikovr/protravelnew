@@ -125,16 +125,14 @@ export function TourDetailsScreen() {
               />
             )}
           </InfoSection>
+          {((data.hotels?.length ?? 0) > 0 || (data.restaurants?.length ?? 0) > 0 || data.packageDetails?.hotelName) && (
+            <InfoSection title={t('tourDetails.accommodation')}>
+              {(data.hotels?.length ?? 0) > 0 ? <InfoRow label={t('tourDetails.hotels')} value={data.hotels.map((name, index) => index === 0 && data.packageDetails?.hotelCategory ? `${name} ${'★'.repeat(data.packageDetails.hotelCategory)}` : name).join(', ')} /> : data.packageDetails?.hotelName ? <InfoRow label={t('tourDetails.hotels')} value={`${data.packageDetails.hotelName}${data.packageDetails.hotelCategory ? ` ${'★'.repeat(data.packageDetails.hotelCategory)}` : ''}`} /> : null}
+              {(data.restaurants?.length ?? 0) > 0 && <InfoRow label={t('tourDetails.restaurants')} value={data.restaurants.join(', ')} />}
+            </InfoSection>
+          )}
           {data.packageDetails && (
             <InfoSection title={t('tourDetails.accommodation')}>
-              <InfoRow
-                label={t('tourDetails.hotel')}
-                value={`${data.packageDetails.hotelName}${
-                  data.packageDetails.hotelCategory
-                    ? ` ${'★'.repeat(data.packageDetails.hotelCategory)}`
-                    : ''
-                }`}
-              />
               <InfoRow
                 label={t('tourDetails.meal')}
                 value={t(`tourDetails.meals.${data.packageDetails.mealType}`)}

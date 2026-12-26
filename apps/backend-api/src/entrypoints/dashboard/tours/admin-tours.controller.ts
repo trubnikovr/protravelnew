@@ -123,6 +123,8 @@ export class AdminToursController {
       slug: dto.slug,
       status: dto.status,
       type: dto.type,
+      hotels: dto.hotels ?? (dto.packageDetails?.hotelName ? [dto.packageDetails.hotelName] : []),
+      restaurants: dto.restaurants ?? [],
       minTravelers: dto.minTravelers === undefined ? 1 : dto.minTravelers,
       maxTravelers: dto.maxTravelers === undefined ? 2 : dto.maxTravelers,
       durationDays: dto.durationDays,
@@ -162,6 +164,8 @@ export class AdminToursController {
       ...(dto.slug !== undefined ? { slug: dto.slug } : {}),
       ...(dto.status !== undefined ? { status: dto.status } : {}),
       ...(dto.type !== undefined ? { type: dto.type } : {}),
+      ...(dto.hotels !== undefined ? { hotels: dto.hotels } : {}),
+      ...(dto.restaurants !== undefined ? { restaurants: dto.restaurants } : {}),
       ...(dto.minTravelers !== undefined ? { minTravelers: dto.minTravelers } : {}),
       ...(dto.maxTravelers !== undefined ? { maxTravelers: dto.maxTravelers } : {}),
       ...(dto.durationDays !== undefined

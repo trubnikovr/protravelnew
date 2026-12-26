@@ -35,6 +35,8 @@ export class TourApiMapper {
         seatsTotal: item.seatsTotal,
         seatsAvailable: item.seatsAvailable,
       })),
+      hotels: tour.hotels,
+      restaurants: tour.restaurants,
       packageDetails: tour.packageDetails,
       excursionDetails: tour.excursionDetails,
       programDays: tour.programDays.map((item) => ({

@@ -8,6 +8,7 @@ import {
   IsDefined,
   IsEnum,
   IsInt,
+  IsNotEmpty,
   IsOptional,
   IsString,
   Matches,
@@ -42,6 +43,24 @@ export class CreateTourRequestDto {
   @ApiProperty({ enum: TourType })
   @IsEnum(TourType)
   type!: TourType;
+
+  @ApiPropertyOptional({ type: [String], maxItems: 30 })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  @MaxLength(255, { each: true })
+  hotels?: string[];
+
+  @ApiPropertyOptional({ type: [String], maxItems: 30 })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  @MaxLength(255, { each: true })
+  restaurants?: string[];
 
   @ApiPropertyOptional({ type: Number, nullable: true, minimum: 1, maximum: 100 })
   @IsOptional()

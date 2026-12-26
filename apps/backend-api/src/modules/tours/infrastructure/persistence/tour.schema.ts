@@ -43,6 +43,8 @@ export const tours = pgTable(
     slug: varchar('slug', { length: 160 }).notNull(),
     status: tourStatus('status').notNull().default('draft'),
     type: tourType('type').notNull(),
+    hotels: jsonb('hotels').$type<string[]>().notNull().default([]),
+    restaurants: jsonb('restaurants').$type<string[]>().notNull().default([]),
     minTravelers: integer('min_travelers'),
     maxTravelers: integer('max_travelers'),
     durationDays: integer('duration_days').notNull(),

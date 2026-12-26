@@ -18,6 +18,8 @@ Name | Type
 `durationNights` | number
 `price` | [MoneyResponseDto](MoneyResponseDto.md)
 `destinations` | [Array&lt;TourDestinationResponseDto&gt;](TourDestinationResponseDto.md)
+`hotels` | Array&lt;string&gt;
+`restaurants` | Array&lt;string&gt;
 `departures` | [Array&lt;TourDepartureResponseDto&gt;](TourDepartureResponseDto.md)
 `packageDetails` | [TourPackageDetailsResponseDto](TourPackageDetailsResponseDto.md)
 `excursionDetails` | [TourExcursionDetailsResponseDto](TourExcursionDetailsResponseDto.md)
@@ -51,6 +53,8 @@ const example = {
   "durationNights": null,
   "price": null,
   "destinations": null,
+  "hotels": null,
+  "restaurants": null,
   "departures": null,
   "packageDetails": null,
   "excursionDetails": null,

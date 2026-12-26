@@ -5414,6 +5414,18 @@
               "$ref": "#/components/schemas/TourDestinationResponseDto"
             }
           },
+          "hotels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restaurants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "departures": {
             "type": "array",
             "items": {
@@ -5498,6 +5510,8 @@
           "durationNights",
           "price",
           "destinations",
+          "hotels",
+          "restaurants",
           "departures",
           "programDays",
           "galleryImages",
@@ -5748,6 +5762,20 @@
               "excursion"
             ]
           },
+          "hotels": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restaurants": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "minTravelers": {
             "type": "number",
             "nullable": true,
@@ -5897,6 +5925,20 @@
               "package",
               "excursion"
             ]
+          },
+          "hotels": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restaurants": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "minTravelers": {
             "type": "number",

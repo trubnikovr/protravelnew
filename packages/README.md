@@ -50,3 +50,5 @@ The old `contact` request field is optional and ignored for compatibility.
 The preferred v1 endpoints are `POST /api/v1/flights/search` and
 `POST /api/v1/flight-orders/create-flight-order`; their former paths remain
 available and are marked deprecated.
+
+Tour detail contracts expose hotel and restaurant name lists for both tour types.

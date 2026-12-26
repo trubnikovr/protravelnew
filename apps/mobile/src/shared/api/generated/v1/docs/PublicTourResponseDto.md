@@ -19,6 +19,8 @@ Name | Type
 `isFeatured` | boolean
 `isHot` | boolean
 `content` | [PublicTourContentResponseDto](PublicTourContentResponseDto.md)
+`hotels` | Array&lt;string&gt;
+`restaurants` | Array&lt;string&gt;
 `departures` | [Array&lt;PublicTourDepartureResponseDto&gt;](PublicTourDepartureResponseDto.md)
 `packageDetails` | [PublicTourPackageDetailsResponseDto](PublicTourPackageDetailsResponseDto.md)
 `excursionDetails` | [PublicTourExcursionDetailsResponseDto](PublicTourExcursionDetailsResponseDto.md)
@@ -47,6 +49,8 @@ const example = {
   "isFeatured": null,
   "isHot": null,
   "content": null,
+  "hotels": null,
+  "restaurants": null,
   "departures": null,
   "packageDetails": null,
   "excursionDetails": null,

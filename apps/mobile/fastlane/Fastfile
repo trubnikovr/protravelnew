@@ -39,8 +39,24 @@ platform :android do
     UI.user_error!('PLAY_SERVICE_ACCOUNT_JSON must point to an existing JSON file') unless File.file?(credentials)
     build
     upload_to_play_store(
-      track: 'internal', release_status: 'draft', json_key: credentials,
+      package_name: 'com.caravantur', track: 'internal', release_status: 'draft', json_key: credentials,
       aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
+      skip_upload_metadata: true, skip_upload_images: true,
+      skip_upload_screenshots: true, skip_upload_changelogs: true
+    )
+  end
+
+  desc 'Build and upload a draft release to Google Play closed testing'
+  lane :closed do
+    credentials = required_env('PLAY_SERVICE_ACCOUNT_JSON')
+    UI.user_error!('PLAY_SERVICE_ACCOUNT_JSON must point to an existing JSON file') unless File.file?(credentials)
+    track = ENV.fetch('PLAY_CLOSED_TRACK', 'alpha').strip
+    UI.user_error!('PLAY_CLOSED_TRACK must not be empty') if track.empty?
+    build
+    upload_to_play_store(
+      package_name: 'com.caravantur', track: track, release_status: 'draft', json_key: credentials,
+      aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
+      skip_upload_apk: true,
       skip_upload_metadata: true, skip_upload_images: true,
       skip_upload_screenshots: true, skip_upload_changelogs: true
     )

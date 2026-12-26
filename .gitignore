@@ -83,3 +83,5 @@ apps/backend-api/uploads/
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+# Local Google Play service account credentials
+excellent-ion-517913-d9-7259e09dd351.json

@@ -21,6 +21,8 @@ export class TourResponseDto extends EntityResponseDto {
   @ApiProperty({ type: MoneyResponseDto }) price!: MoneyResponseDto;
   @ApiProperty({ type: [TourDestinationResponseDto] })
   destinations!: TourDestinationResponseDto[];
+  @ApiProperty({ type: [String] }) hotels!: string[];
+  @ApiProperty({ type: [String] }) restaurants!: string[];
   @ApiProperty({ type: [TourDepartureResponseDto] })
   departures!: TourDepartureResponseDto[];
   @ApiPropertyOptional({ type: TourPackageDetailsResponseDto, nullable: true })

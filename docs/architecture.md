@@ -99,3 +99,5 @@ card uses the current backend health-score calculation.
 
 Документация принадлежит приложению, которое отвечает за описанную область.
 Кросс-приложенческие решения остаются в корневой `docs`.
+
+Tour details share ordered hotel and restaurant name lists across the dashboard and mobile v1 contracts; the package hotel name remains for legacy clients.

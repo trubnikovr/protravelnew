@@ -23,6 +23,8 @@ export interface TourProperties extends DomainEntityProperties {
   slug: string;
   status: TourStatus;
   type: TourType;
+  hotels: string[];
+  restaurants: string[];
   minTravelers: number | null;
   maxTravelers: number | null;
   durationDays: number;
@@ -103,6 +105,10 @@ export class Tour extends DomainEntity<TourProperties> {
   get status() {
     return this.properties.status;
   }
+  get hotels() { return this.properties.hotels; }
+
+  get restaurants() { return this.properties.restaurants; }
+
   get type() {
     return this.properties.type;
   }

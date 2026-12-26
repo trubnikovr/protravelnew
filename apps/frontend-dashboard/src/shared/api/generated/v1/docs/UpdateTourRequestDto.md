@@ -9,6 +9,8 @@ Name | Type
 `slug` | string
 `status` | string
 `type` | string
+`hotels` | Array&lt;string&gt;
+`restaurants` | Array&lt;string&gt;
 `minTravelers` | number
 `maxTravelers` | number
 `durationDays` | number
@@ -38,6 +40,8 @@ const example = {
   "slug": turkey-family-week,
   "status": null,
   "type": null,
+  "hotels": null,
+  "restaurants": null,
   "minTravelers": null,
   "maxTravelers": null,
   "durationDays": null,

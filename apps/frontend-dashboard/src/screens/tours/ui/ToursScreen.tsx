@@ -384,6 +384,7 @@ export function ToursScreen() {
         key={editing?.id ?? (creating ? "create" : "closed")}
         open={creating || Boolean(editing)}
         tour={editing}
+        saveError={save.isError ? error : null}
         onClose={() => {
           setCreating(false);
           setEditing(null);

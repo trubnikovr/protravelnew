@@ -72,3 +72,5 @@ visually prominent.
 
 API failures use the shared [error-message catalog](../api-errors.md) in the
 existing error UI, preserving backend machine codes for specific guidance.
+
+Tour details display the hotel and restaurant names returned by the detail API, with a fallback to the legacy package hotel name.

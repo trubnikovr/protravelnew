@@ -43,11 +43,21 @@ export const toursQueryOptions = (filters: ToursListFilters) =>
     queryFn: () => listTours(filters),
   });
 
-export const createTour = async (payload: CreateTourRequestDto) =>
-  (await toursApi.adminToursCreate({ createTourRequestDto: payload })).data;
+export const createTour = async (payload: CreateTourRequestDto) => {
+  try {
+    return (await toursApi.adminToursCreate({ createTourRequestDto: payload })).data;
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
+};
 
-export const updateTour = async (id: string, payload: CreateTourRequestDto) =>
-  (await toursApi.adminToursUpdate({ id, updateTourRequestDto: payload })).data;
+export const updateTour = async (id: string, payload: CreateTourRequestDto) => {
+  try {
+    return (await toursApi.adminToursUpdate({ id, updateTourRequestDto: payload })).data;
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
+};
 
 export const deleteTour = (id: string) => toursApi.adminToursDelete({ id });
 

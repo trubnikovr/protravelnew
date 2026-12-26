@@ -43,6 +43,8 @@ export class TourPersistenceMapper {
       slug: tour.slug,
       status: tour.status as TourStatus,
       type: tour.type as TourType,
+      hotels: tour.hotels,
+      restaurants: tour.restaurants,
       minTravelers: tour.minTravelers,
       maxTravelers: tour.maxTravelers,
       durationDays: tour.durationDays,
