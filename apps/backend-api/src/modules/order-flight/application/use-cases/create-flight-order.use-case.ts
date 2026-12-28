@@ -28,6 +28,9 @@ import type {
 } from '../../domain/flight-order.types';
 import { FlightOrderEventMapper } from '../mappers/flight-order-event.mapper';
 import { AppLogger } from '@core/logging/app-logger';
+import { ProviderAuditService } from '@modules/audit/application/provider-audit.service';
+import { BusinessAuditWriter } from '@modules/audit/application/business-audit.writer';
+import { safeErrorCode } from '@modules/audit/application/safe-error-code';
 import { AppSettingsService } from '@modules/app-settings';
 import { validateFlightPassengerPhones } from '../flight-passenger-phone';
 import {
@@ -58,33 +61,47 @@ export class CreateFlightOrderUseCase {
     private readonly customerProfiles: GetCustomerForFlightBookingUseCase,
     private readonly logger: AppLogger,
     private readonly settings: AppSettingsService,
+    private readonly providerAudit: ProviderAuditService,
+    private readonly audit: BusinessAuditWriter,
   ) {
     this.logger.setContext(CreateFlightOrderUseCase.name);
   }
 
   async execute(input: CreateFlightOrderInput): Promise<FlightOrder> {
+    const orderId = EntityIdValueObject.create();
+    const context = { entityType: 'flight_order', entityId: orderId.toString(), relatedEntityType: 'flight_offer', relatedEntityId: input.offerId, actorType: 'customer' as const, actorId: input.customerId };
+    await this.audit.recordBestEffort({ ...context, eventType: 'flight.booking.requested' });
+    try { return await this.executeBooking(input, orderId); }
+    catch (error) {
+      await this.audit.recordBestEffort({ ...context, eventType: 'flight.booking.request_failed', newStatus: 'request_failed', resultCode: safeErrorCode(error) });
+      throw error;
+    }
+  }
+
+  private async executeBooking(input: CreateFlightOrderInput, orderId: EntityIdValueObject): Promise<FlightOrder> {
     await this.settings.checkFlightBookingConfiguration();
     this.logger.info({ offerId: input.offerId }, 'Flight booking started');
     await this.step('check_idempotency', () => this.ensureMatchingAttempt(input));
     const existing = await this.step('find_existing_order', () => this.findExisting(input));
-    if (existing) return this.existingOrder(existing);
-    return this.createBooking(input);
+    if (existing) {
+      await this.audit.recordBestEffort({ eventType: 'flight.booking.reused', entityType: 'flight_order', entityId: existing.id.toString(), relatedEntityType: 'flight_attempt', relatedEntityId: orderId.toString(), actorType: 'customer', actorId: input.customerId });
+      return this.existingOrder(existing);
+    }
+    return this.createBooking(input, orderId);
   }
 
-  private async createBooking(input: CreateFlightOrderInput): Promise<FlightOrder> {
+  private async createBooking(input: CreateFlightOrderInput, id: EntityIdValueObject): Promise<FlightOrder> {
     const offer = await this.step('validate_offer', () => this.getValidatedOffer(input));
     const passengers = await this.step('validate_travelers', () => this.travelersService.getBookingSnapshots(input.customerId, input.travelers));
     validateFlightPassengerPhones(passengers);
     const contact = await this.step('validate_contact', () => this.profileContact(input.customerId));
     const passengerSnapshots = passengers.map(passenger => this.passengerSnapshot(passenger));
-    const order = this.createOrder(input, offer, contact, passengerSnapshots);
+    const order = this.createOrder(input, offer, contact, passengerSnapshots, id);
     const orderId = order.id.toString();
     this.logger.info({ orderId, offerId: input.offerId, provider: order.provider }, 'Flight order prepared in memory');
-    await this.step('reserve_attempt', () => this.reserveAttempt(input), orderId);
-    // FLIGHT_PROVIDER=ttbooking: ../../infrastructure/providers/ttbooking-flight-booking.provider.ts
-    // Иначе: ../../infrastructure/providers/mock-flight-booking.provider.ts (выбор в order-flight.module.ts).
-
-    const booking = await this.step('provider_booking', () => this.provider.book(order.offerSnapshot, passengers, order.contact), orderId);
+    await this.step('reserve_attempt', () => this.reserveAttempt(input, orderId, order.provider), orderId);
+    const booking = await this.providerAudit.execute('book', { entityType: 'flight_order', entityId: orderId, actorType: 'customer', actorId: input.customerId, provider: order.provider },
+      () => this.step('provider_booking', () => this.provider.book(order.offerSnapshot, passengers, order.contact), orderId));
     return this.finishBooking(order, booking);
   }
 
@@ -94,6 +111,7 @@ export class CreateFlightOrderUseCase {
     this.publishBooking(order);
     return order;
   }
+
 
   private passengerSnapshot(passenger: Awaited<ReturnType<CustomerTravelersService['getBookingSnapshots']>>[number]) {
     const encrypted = this.documentCipher.encrypt(passenger.document.number);
@@ -138,7 +156,6 @@ export class CreateFlightOrderUseCase {
   }
 
   private logStepFailure(stage: string, orderId: string | undefined, startedAt: number, error: unknown): void {
-    console.log({error})
     this.logger.error({ stage, orderId, durationMs: Math.round(performance.now() - startedAt), ...this.errorFields(error) }, 'Flight booking step failed');
   }
 
@@ -228,7 +245,7 @@ export class CreateFlightOrderUseCase {
 
   private createOrder(
     input: CreateFlightOrderInput, offer: FlightOfferForOrderContract, contact: FlightOrderContact,
-    passengerSnapshots: import('../../domain/flight-order.types').FlightOrderPassengerSnapshot[],
+    passengerSnapshots: import('../../domain/flight-order.types').FlightOrderPassengerSnapshot[], id: EntityIdValueObject,
   ): FlightOrder {
     return FlightOrder.create({
       customerId: EntityIdValueObject.fromString(input.customerId),
@@ -239,7 +256,7 @@ export class CreateFlightOrderUseCase {
       travelers: input.travelers,
       passengerSnapshots,
       offerSnapshot: this.createOfferSnapshot(offer),
-    });
+    }, id);
   }
 
   private async profileContact(customerId: string): Promise<FlightOrderContact> {
@@ -268,14 +285,10 @@ export class CreateFlightOrderUseCase {
     };
   }
 
-  private async reserveAttempt(input: CreateFlightOrderInput): Promise<void> {
+  private async reserveAttempt(input: CreateFlightOrderInput, orderId: string, provider: string): Promise<void> {
     const requestHash = this.requestHash(input);
     if (
-      await this.orders.reserveBookingAttempt(
-        input.customerId,
-        input.idempotencyKey,
-        requestHash,
-      )
+      await this.orders.reserveBookingAttempt(input.customerId, input.idempotencyKey, requestHash, orderId, provider)
     )
       return;
     throw new ConflictException({

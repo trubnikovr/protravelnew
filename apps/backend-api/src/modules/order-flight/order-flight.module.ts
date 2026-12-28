@@ -22,6 +22,7 @@ import { MockFlightBookingProvider } from './infrastructure/providers/mock-fligh
 import { TtbookingErrorMapper } from '@app/integrations/ttbooking/ttbooking-error.mapper';
 import { AppSettingsModule } from '@modules/app-settings';
 import { TtbookingIntegrationModule } from '@app/integrations/ttbooking/ttbooking-integration.module';
+import { AuditModule } from '@modules/audit/audit.module';
 
 const useCases = [
   CreateFlightOrderUseCase,
@@ -36,7 +37,7 @@ const useCases = [
   ListFlightOrdersUseCase,
 ];
 @Module({
-  imports: [FlightsOrderBridgeModule, CustomerTravelersModule, CustomersModule, AppSettingsModule, TtbookingIntegrationModule],
+  imports: [FlightsOrderBridgeModule, CustomerTravelersModule, CustomersModule, AppSettingsModule, TtbookingIntegrationModule, AuditModule],
   providers: [
     ...useCases,
     FlightPaidHandler,

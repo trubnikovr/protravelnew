@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "426407094666",
+    "project_id": "caravantur",
+    "storage_bucket": "caravantur.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:426407094666:android:484c394822df1b28da0073",
+        "android_client_info": {
+          "package_name": "com.caravantur"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYH24OXF0sgn1Lqj4KuQzeTeNmFnZr7Cg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -52,3 +52,10 @@ The preferred v1 endpoints are `POST /api/v1/flights/search` and
 available and are marked deprecated.
 
 Tour detail contracts expose hotel and restaurant name lists for both tour types.
+
+The mobile news unread-status response also contains active system messages;
+their types include info, warning and alert, with legacy error retained.
+
+The dashboard booking-audit contract exposes provider-neutral booking, ticket
+and payment events with bounded filters and pagination. Raw supplier payloads
+are not part of this contract.

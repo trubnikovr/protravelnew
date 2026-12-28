@@ -1,10 +1,12 @@
 /* tslint:disable */
 /* eslint-disable */
 export * from './AdminAuthApi';
+export * from './AdminBookingAuditApi';
 export * from './AdminCustomersApi';
 export * from './AdminCustomersTravelersApi';
 export * from './AdminFeaturedFlightLocationsApi';
 export * from './AdminFilesApi';
+export * from './AdminHotelsApi';
 export * from './AdminNewsApi';
 export * from './AdminOrdersApi';
 export * from './AdminProfileApi';

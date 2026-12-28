@@ -15,6 +15,9 @@ import {
 } from './tour-for-booking-reader.port';
 import { TourBookingStatus } from '../domain/tour-booking.types';
 import { MoneyValueObject } from '@shared/domain/value-objects';
+import { randomUUID } from 'node:crypto';
+import { BusinessAuditWriter } from '@modules/audit/application/business-audit.writer';
+import { safeErrorCode } from '@modules/audit/application/safe-error-code';
 import {
   TRAVELERS_FOR_TOUR_BOOKING_READER,
   type TravelersForTourBookingReaderPort,
@@ -39,6 +42,7 @@ export class TourBookingsService {
     private readonly tours: TourForBookingReaderPort,
     @Inject(TRAVELERS_FOR_TOUR_BOOKING_READER)
     private readonly travelers: TravelersForTourBookingReaderPort,
+    private readonly audit: BusinessAuditWriter,
   ) {}
 
   list(filter: TourBookingListFilter) {
@@ -52,6 +56,17 @@ export class TourBookingsService {
   }
 
   async create(data: CreateTourBookingData) {
+    const id = randomUUID();
+    const context = { entityType: 'tour_booking', entityId: id, relatedEntityType: 'tour', relatedEntityId: data.tourId };
+    await this.audit.recordBestEffort({ ...context, eventType: 'tour.booking.requested' });
+    try { return await this.createValidated(data, id); }
+    catch (error) {
+      await this.audit.recordBestEffort({ ...context, eventType: 'tour.booking.request_failed', newStatus: 'request_failed', resultCode: safeErrorCode(error) });
+      throw error;
+    }
+  }
+
+  private async createValidated(data: CreateTourBookingData, id: string) {
     const travelers = data.travelerIds?.length
       ? await this.travelers.get(data.customerId, data.travelerIds)
       : [];
@@ -71,6 +86,7 @@ export class TourBookingsService {
     }
     return this.repository.create({
       ...data,
+      id,
       travelersCount,
       travelers,
       departureDate: tour.departureDate,

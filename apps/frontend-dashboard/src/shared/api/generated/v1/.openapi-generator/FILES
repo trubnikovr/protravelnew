@@ -1,9 +1,11 @@
 .openapi-generator-ignore
 apis/AdminAuthApi.ts
+apis/AdminBookingAuditApi.ts
 apis/AdminCustomersApi.ts
 apis/AdminCustomersTravelersApi.ts
 apis/AdminFeaturedFlightLocationsApi.ts
 apis/AdminFilesApi.ts
+apis/AdminHotelsApi.ts
 apis/AdminNewsApi.ts
 apis/AdminOrdersApi.ts
 apis/AdminProfileApi.ts
@@ -19,6 +21,8 @@ docs/AdminAuthApi.md
 docs/AdminAuthLogin200Response.md
 docs/AdminAuthResponseDto.md
 docs/AdminAuthRevokeAll200Response.md
+docs/AdminBookingAuditApi.md
+docs/AdminBookingAuditList200Response.md
 docs/AdminCustomerTravelersCreate201Response.md
 docs/AdminCustomerTravelersList200Response.md
 docs/AdminCustomersApi.md
@@ -29,6 +33,9 @@ docs/AdminFeaturedFlightLocationsApi.md
 docs/AdminFilesApi.md
 docs/AdminFilesUploadImage201Response.md
 docs/AdminFlightOrderResponseDto.md
+docs/AdminHotelsApi.md
+docs/AdminHotelsCreate201Response.md
+docs/AdminHotelsList200Response.md
 docs/AdminLoginRequestDto.md
 docs/AdminNewsApi.md
 docs/AdminNewsArticleResponseDto.md
@@ -68,9 +75,11 @@ docs/AdminTtbookingExchangesApi.md
 docs/AdminTtbookingExchangesGet200Response.md
 docs/AdminTtbookingExchangesList200Response.md
 docs/ApiResponseMetaDto.md
+docs/BookingAuditItemDto.md
 docs/BookingTravelerRequestDto.md
 docs/CreateAdminNewsRequestDto.md
 docs/CreateCustomerRequestDto.md
+docs/CreateHotelRequestDto.md
 docs/CreateSystemMessageRequestDto.md
 docs/CreateTourBookingRequestDto.md
 docs/CreateTourRequestDto.md
@@ -81,6 +90,7 @@ docs/CustomerResponseDto.md
 docs/DashboardHealthResponseDto.md
 docs/FeaturedFlightLocationRequestDto.md
 docs/FeaturedFlightLocationResponseDto.md
+docs/HotelResponseDto.md
 docs/ImageRequestDto.md
 docs/ImageResponseDto.md
 docs/MoneyRequestDto.md
@@ -134,12 +144,15 @@ index.ts
 models/AdminAuthLogin200Response.ts
 models/AdminAuthResponseDto.ts
 models/AdminAuthRevokeAll200Response.ts
+models/AdminBookingAuditList200Response.ts
 models/AdminCustomerTravelersCreate201Response.ts
 models/AdminCustomerTravelersList200Response.ts
 models/AdminCustomersCreate201Response.ts
 models/AdminCustomersList200Response.ts
 models/AdminFilesUploadImage201Response.ts
 models/AdminFlightOrderResponseDto.ts
+models/AdminHotelsCreate201Response.ts
+models/AdminHotelsList200Response.ts
 models/AdminLoginRequestDto.ts
 models/AdminNewsArticleResponseDto.ts
 models/AdminNewsCreate201Response.ts
@@ -170,9 +183,11 @@ models/AdminTravelFactsList200Response.ts
 models/AdminTtbookingExchangesGet200Response.ts
 models/AdminTtbookingExchangesList200Response.ts
 models/ApiResponseMetaDto.ts
+models/BookingAuditItemDto.ts
 models/BookingTravelerRequestDto.ts
 models/CreateAdminNewsRequestDto.ts
 models/CreateCustomerRequestDto.ts
+models/CreateHotelRequestDto.ts
 models/CreateSystemMessageRequestDto.ts
 models/CreateTourBookingRequestDto.ts
 models/CreateTourRequestDto.ts
@@ -183,6 +198,7 @@ models/CustomerResponseDto.ts
 models/DashboardHealthResponseDto.ts
 models/FeaturedFlightLocationRequestDto.ts
 models/FeaturedFlightLocationResponseDto.ts
+models/HotelResponseDto.ts
 models/ImageRequestDto.ts
 models/ImageResponseDto.ts
 models/MoneyRequestDto.ts

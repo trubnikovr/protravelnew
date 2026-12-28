@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { EntityResponseDto } from '@entrypoints/mobile/common/dto/response/entity.response.dto';
 import type { NewsCategory } from '@modules/content';
+import { SystemMessageResponseDto } from '@entrypoints/mobile/system-messages/dto/response/system-message.response.dto';
 
 export class NewsArticleResponseDto extends EntityResponseDto {
   @ApiProperty({ example: 'Дешёвые авиабилеты' })
@@ -42,4 +43,7 @@ export class NewsUnreadStatusResponseDto {
 
   @ApiProperty({ example: 2, minimum: 0 })
   unreadCount!: number;
+
+  @ApiProperty({ type: [SystemMessageResponseDto] })
+  systemMessages!: SystemMessageResponseDto[];
 }

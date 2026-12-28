@@ -62,6 +62,7 @@ export function AppShell() {
                 <Link to="/flight-orders" className="flex h-9 items-center justify-between rounded-lg px-3 text-sm font-medium hover:bg-muted" activeProps={{ className: "bg-primary/10 text-primary" }}><span>{t("flightOrders")}</span>{Boolean(counts.data?.flight) && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{counts.data?.flight}</span>}</Link>
                 <Link to="/tour-bookings" search={{ page: 1, search: undefined, status: undefined, onlyNew: undefined }} className="flex h-9 items-center justify-between rounded-lg px-3 text-sm font-medium hover:bg-muted" activeProps={{ className: "bg-primary/10 text-primary" }}><span>{t("tourBookings")}</span>{Boolean(counts.data?.tour) && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{counts.data?.tour}</span>}</Link>
                 <Link to="/transactions" className="flex h-9 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted" activeProps={{ className: "bg-primary/10 text-primary" }}>{t("transactions")}</Link>
+                <Link to="/booking-audit" search={{ entityId: undefined }} className="flex h-9 items-center rounded-lg px-3 text-sm font-medium hover:bg-muted" activeProps={{ className: "bg-primary/10 text-primary" }}>{t("bookingAudit")}</Link>
               </div>
             </div>}
             <div className="pt-2">
@@ -98,6 +99,7 @@ export function AppShell() {
             </div>
             {[
               { to: "/tours", label: t("tours"), icon: Map },
+              ...(admin.permissions.includes("tours.read") ? [{ to: "/hotels", label: t("hotelsDirectory"), icon: Map }] : []),
               ...(admin.role === "super_admin" ? [{ to: "/settings", label: t("settingsTitle"), icon: Settings }] : []),
               {
                 to: "/featured-flight-locations",

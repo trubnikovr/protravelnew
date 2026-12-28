@@ -1,13 +1,15 @@
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {CircleAlert, Info} from 'lucide-react-native';
+import {CircleAlert, Info, TriangleAlert} from 'lucide-react-native';
 import {theme, typography} from '../../../shared/theme/theme';
-import type {SystemMessage} from '../api/system-messages.api';
+import type {SystemMessageResponseDto} from '../../../shared/api/generated/v1';
+
+type BannerMessage = Pick<SystemMessageResponseDto, 'id' | 'text' | 'type'>;
 
 export function SystemMessagesBanner({
   messages,
 }: {
-  messages: SystemMessage[];
+  messages: BannerMessage[];
 }) {
   if (messages.length === 0) return null;
 
@@ -20,16 +22,17 @@ export function SystemMessagesBanner({
   );
 }
 
-function MessageBanner({message}: {message: SystemMessage}) {
-  const error = message.type === 'error';
-  const Icon = error ? CircleAlert : Info;
+function MessageBanner({message}: {message: BannerMessage}) {
+  const error = message.type === 'error' || message.type === 'alert';
+  const warning = message.type === 'warning';
+  const Icon = error ? CircleAlert : warning ? TriangleAlert : Info;
   return (
-    <View style={[styles.banner, error ? styles.error : styles.info]}>
+    <View style={[styles.banner, error ? styles.error : warning ? styles.warning : styles.info]}>
       <Icon
-        color={error ? theme.colors.danger : theme.colors.primaryDark}
+        color={error ? theme.colors.danger : warning ? theme.colors.warning : theme.colors.primaryDark}
         size={20}
       />
-      <Text style={[styles.text, error ? styles.errorText : styles.infoText]}>
+      <Text style={[styles.text, error ? styles.errorText : warning ? styles.warningText : styles.infoText]}>
         {message.text}
       </Text>
     </View>
@@ -58,6 +61,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.dangerSoft,
     borderColor: theme.colors.danger,
   },
+  warning: {
+    backgroundColor: theme.colors.warningSoft,
+    borderColor: theme.colors.warning,
+  },
   text: {
     ...typography.bodySmall,
     flex: 1,
@@ -68,5 +75,8 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: theme.colors.danger,
+  },
+  warningText: {
+    color: theme.colors.textStrong,
   },
 });

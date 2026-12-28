@@ -30,6 +30,7 @@ export function FlightOrdersScreen() {
         <span className="text-sm">{t(`flightStatus_${order.status}`)} · {new Intl.NumberFormat("ru-RU", { style: "currency", currency: order.currency }).format(Number(order.totalAmount) / 100)}</span>
       </button>
       {opened === order.id && <div className="mt-4 grid gap-2 border-t pt-4 text-sm sm:grid-cols-2">
+        <Link className="font-medium text-primary hover:underline sm:col-span-2" to="/booking-audit" search={{ entityId: order.id }}>{t("bookingAudit")}</Link>
         <p>{t("customer")}: <Link className="text-primary hover:underline" to="/customers/$customerId" params={{ customerId: order.customerId }}>{order.customerName}</Link></p>
         <p>{t("flightCarrier")}: {order.carrier}</p><p>{t("flightReference")}: {order.recordLocator || "—"}</p>
         <p>{t("flightTicketStatus")}: {t(`flightTicket_${order.ticketIssueStatus}`)}</p>

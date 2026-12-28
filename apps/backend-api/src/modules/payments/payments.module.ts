@@ -8,9 +8,10 @@ import { DrizzlePaymentRepository } from './infrastructure/persistence/drizzle-p
 import { MockPaymentProvider } from './infrastructure/providers/mock-payment.provider';
 import { RaiffeisenPaymentProvider } from './infrastructure/providers/raiffeisen-payment.provider';
 import { PaymentOutboxWorker } from './application/payment-outbox.worker';
+import { AuditModule } from '@modules/audit/audit.module';
 
 @Module({
-  imports: [PaymentsOrdersBridgeModule],
+  imports: [PaymentsOrdersBridgeModule, AuditModule],
   providers: [
     PaymentsService,
     PaymentOutboxWorker,

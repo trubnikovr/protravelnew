@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { HotelsService } from './application/hotels.service';
 
-@Module({})
+@Module({ providers: [HotelsService], exports: [HotelsService] })
 export class HotelsModule {}

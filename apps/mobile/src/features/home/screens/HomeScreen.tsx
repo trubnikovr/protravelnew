@@ -31,7 +31,6 @@ import type {
 } from '../../../app/navigation/types';
 import { theme, typography } from '../../../shared/theme/theme';
 import { useRefreshOnFocus } from '../../../shared/hooks/useRefreshOnFocus';
-import { SystemMessagesBanner, useSystemMessages } from '../../system-messages';
 
 type HomeNavigation = CompositeNavigationProp<
   NativeStackNavigationProp<HomeStackParamList, 'HomeOverview'>,
@@ -42,10 +41,8 @@ export function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
   const { t } = useTranslation();
   const home = useHome();
-  const systemMessages = useSystemMessages();
   const [refreshing, setRefreshing] = useState(false);
   useRefreshOnFocus(home.refresh);
-  useRefreshOnFocus(systemMessages.refresh);
 
   const openFlights = () =>
     navigation.navigate('Flights', {
@@ -60,7 +57,7 @@ export function HomeScreen() {
   const refresh = async () => {
     setRefreshing(true);
     try {
-      await Promise.all([home.refresh(), systemMessages.refresh()]);
+      await home.refresh();
     } finally {
       setRefreshing(false);
     }
@@ -93,8 +90,6 @@ export function HomeScreen() {
             />
           ))}
         </View>
-
-        <SystemMessagesBanner messages={systemMessages.messages} />
 
         {home.loading ? (
           <HomeSkeleton />

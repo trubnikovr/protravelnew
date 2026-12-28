@@ -82,11 +82,13 @@ export function SystemMessageFormDialog({
               <Select
                 value={field.state.value}
                 onChange={(event) =>
-                  field.handleChange(event.target.value as "info" | "error")
+                  field.handleChange(event.target.value as "info" | "warning" | "alert" | "error")
                 }
               >
                 <option value="info">{t("messageInfo")}</option>
-                <option value="error">{t("messageError")}</option>
+                <option value="warning">{t("messageWarning")}</option>
+                <option value="alert">{t("messageAlert")}</option>
+                {field.state.value === "error" && <option value="error">{t("messageAlert")}</option>}
               </Select>
             </div>
           )}

@@ -45,6 +45,8 @@ export interface CreateSystemMessageRequestDto {
  */
 export const CreateSystemMessageRequestDtoTypeEnum = {
     info: 'info',
+    warning: 'warning',
+    alert: 'alert',
     error: 'error'
 } as const;
 export type CreateSystemMessageRequestDtoTypeEnum = typeof CreateSystemMessageRequestDtoTypeEnum[keyof typeof CreateSystemMessageRequestDtoTypeEnum];

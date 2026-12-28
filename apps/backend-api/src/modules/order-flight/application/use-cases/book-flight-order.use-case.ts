@@ -16,6 +16,7 @@ import {
   FLIGHT_BOOKING_PROVIDER,
   type FlightBookingProviderPort,
 } from '../flight-booking-provider.port';
+import { ProviderAuditService } from '@modules/audit/application/provider-audit.service';
 import {
   FLIGHT_ORDER_REPOSITORY,
   type FlightOrderRepository,
@@ -30,6 +31,7 @@ export class BookFlightOrderUseCase {
     private readonly provider: FlightBookingProviderPort,
     private readonly travelers: CustomerTravelersService,
     private readonly events: DomainEventPublisher,
+    private readonly providerAudit: ProviderAuditService,
   ) {}
 
   async execute(customerId: string, orderId: string): Promise<FlightOrder> {
@@ -55,7 +57,10 @@ export class BookFlightOrderUseCase {
 
   private async bookWithProvider(customerId: string, order: FlightOrder) {
     const passengers = await this.getPassengers(customerId, order);
-    return this.provider.book(order.offerSnapshot, passengers, order.contact);
+    return this.providerAudit.execute('book',
+      { entityType: 'flight_order', entityId: order.id.toString(), actorType: 'customer', actorId: customerId, provider: order.provider },
+      () => this.provider.book(order.offerSnapshot, passengers, order.contact),
+    );
   }
 
   private getPassengers(customerId: string, order: FlightOrder) {

@@ -31,11 +31,17 @@ import { AdminTtbookingExchangesController } from './ttbooking-exchanges/admin-t
 import { AdminOrdersController } from './orders/admin-orders.controller';
 import { OrderReviewService } from '@modules/order-review/order-review.service';
 import { HealthScoreModule } from '@core/health/health-score.module';
+import { HotelsModule } from '@modules/hotels/hotels.module';
+import { AdminHotelsController } from './hotels/admin-hotels.controller';
+import { AuditModule } from '@modules/audit/audit.module';
+import { AdminBookingAuditController } from './booking-audit/admin-booking-audit.controller';
 
 @Module({
   imports: [
     AdminModule,
     ToursModule,
+    HotelsModule,
+    AuditModule,
     CustomerTravelersModule,
     CustomersModule,
     FilesModule,
@@ -52,6 +58,8 @@ import { HealthScoreModule } from '@core/health/health-score.module';
     AdminAuthController,
     AdminProfileController,
     AdminToursController,
+    AdminHotelsController,
+    AdminBookingAuditController,
     AdminCustomerTravelersController,
     AdminCustomersController,
     AdminFilesController,

@@ -11,6 +11,10 @@
 - OpenAPI/Swagger generated from controllers and DTOs into separate shared
   mobile/admin contracts under `packages/api-contract`;
 - Pino structured logging, Terminus health checks and rate limiting.
+- Booking business audit contracts and event names are provider-neutral: a
+  supplier adapter may supply a bounded status code, but neither booking flows
+  nor the shared audit model depend on TTBooking. An ambiguous provider outcome
+  remains unknown until reconciled.
 
 The backend is a modular monolith. Domain logic lives in
 `apps/backend-api/src/modules/<module>` and HTTP interfaces live separately in

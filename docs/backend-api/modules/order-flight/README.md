@@ -49,6 +49,9 @@ attempt reservation, provider booking and order persistence as separate steps
 with durations and safe error codes. TTBooking `SELECTFR` and `CREATEBR` are
 logged individually. Request context links these entries; passenger details,
 contact details, booking tokens and raw provider payloads are excluded.
+The provider-neutral business audit separately records booking requests,
+provider book/refresh/cancel/issue responses and persisted order/ticket status
+changes. An unknown provider outcome requires reconciliation before retrying.
 
 Creation requires `Idempotency-Key`. Creation loads the unexpired persisted
 offer, validates passenger composition and ownership, and reserves a technical

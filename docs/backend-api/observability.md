@@ -31,6 +31,12 @@ messages (`METHOD URL STATUS DURATION`) and hides the expanded request/response
 objects from the terminal. This formatting is transport-only: OpenTelemetry
 still receives the original structured Pino record and exports it through the
 Collector to Loki. The repository does not currently use Grafana Alloy.
+Set `LOG_FORMAT=json` to emit structured Pino JSON even when the application is
+running in development mode; `auto` retains the default per-environment format.
+The optional `OTEL_LOGS_ENDPOINT` overrides the OTLP log URL independently of
+the traces and metrics endpoint. A private single-server VictoriaLogs deployment
+is described in `infra/kubernetes/one-server/victorialogs.md`; it is not enabled
+automatically.
 
 Application code logs only through the transient `AppLogger` facade. The
 facade publishes an `application.log.v1` event and performs no logging I/O.
@@ -39,18 +45,53 @@ is the single writer to Pino, keeping
 the side effect outside application and domain services. HTTP access logging
 uses the same facade; `pino-http` retains request context and correlation but
 has its direct auto-logging disabled.
-Public flight-share tokens are redacted from access-log paths.
+Public flight-share tokens are redacted from access-log paths; query strings
+are omitted because they can contain personal data or credentials.
 
 TTBooking flight search and booking failures log the provider command, HTTP status and a
 bounded, sanitized provider response, including its status and error messages.
 Incomplete selection responses are logged as well. Transport errors record
 their error type and code. Request context supplies correlation identifiers;
 credentials, passenger details, contact data and booking tokens are redacted
-before diagnostic response data reaches the logger. Full request and response
-bodies are additionally printed to stdout only in development, including
-passenger and contact data. Do not enable development mode in production.
-Development console output expands nested objects and arrays without depth or
-length limits; JSON provider responses are rendered as objects for inspection.
+before diagnostic response data reaches the logger. Raw request and response
+bodies are not printed to stdout, including in development. Exchange metadata
+uses the structured application logger; authorized operators can inspect
+encrypted journal entries using the access-controlled tools below.
+
+## Booking business audit
+
+`business_audit` records booking requests, provider operations and results,
+booking, ticket issuance and payment status changes. It is independent of any
+particular provider. Records contain IDs, actor, provider, bounded result code,
+status, duration and request ID; raw responses, tokens, traveler documents and
+contact data are excluded. A booking ID is allocated before validation so early
+events and later order events can be read together; payment records additionally
+reference their booking/order. A reused idempotent request links its temporary
+attempt ID to the existing order and can also be followed by request ID.
+
+The dashboard endpoint `GET /api/v1/dashboard/booking-audit` requires
+`orders.read` and supports filtering by entity ID, actor ID and request ID. Its
+default window is 30 days; increasing `days` includes older partitions. Existing
+actions from before deployment are not backfilled.
+
+The table is range-partitioned by UTC month, with a composite primary key that
+includes `occurred_at`. Migration `0048` creates monthly partitions for the
+current month and 14 months ahead, plus a default partition. The app creates
+future partitions at startup and daily; failures are logged via Pino. Default
+partition rows prevent data loss if maintenance falls behind, but must be moved
+by an operator before a matching monthly partition can be created. No partitions
+are automatically deleted; decide a retention period and backup policy first.
+The database role needs permission to create partitions. The SQL migration owns
+the partitioning and maintenance function because Drizzle cannot model them.
+
+Booking and payment state changes are written in the same transaction as their
+business rows. Provider request/response audit records and early request failures
+are best effort: a database failure is logged but does not hide a provider result
+or interrupt a booking after a provider may have accepted it. A provider timeout
+or unclassified error is `unknown`, not a confirmed rejection. If a provider
+response is recorded but no order follows, reconcile it before retrying. Existing
+tour bookings are local pending requests and do not yet call an external tour
+provider. Other booking operations not listed here are not audited yet.
 
 ## TTBooking exchange journal
 

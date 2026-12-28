@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { SystemMessageResponseDto } from './SystemMessageResponseDto';
+import {
+    SystemMessageResponseDtoFromJSON,
+    SystemMessageResponseDtoFromJSONTyped,
+    SystemMessageResponseDtoToJSON,
+    SystemMessageResponseDtoToJSONTyped,
+} from './SystemMessageResponseDto';
+
 /**
  * 
  * @export
@@ -31,6 +39,12 @@ export interface NewsUnreadStatusResponseDto {
      * @memberof NewsUnreadStatusResponseDto
      */
     unreadCount: number;
+    /**
+     * 
+     * @type {Array<SystemMessageResponseDto>}
+     * @memberof NewsUnreadStatusResponseDto
+     */
+    systemMessages: Array<SystemMessageResponseDto>;
 }
 
 /**
@@ -39,6 +53,7 @@ export interface NewsUnreadStatusResponseDto {
 export function instanceOfNewsUnreadStatusResponseDto(value: object): value is NewsUnreadStatusResponseDto {
     if (!('hasUnread' in value) || value['hasUnread'] === undefined) return false;
     if (!('unreadCount' in value) || value['unreadCount'] === undefined) return false;
+    if (!('systemMessages' in value) || value['systemMessages'] === undefined) return false;
     return true;
 }
 
@@ -54,6 +69,7 @@ export function NewsUnreadStatusResponseDtoFromJSONTyped(json: any, ignoreDiscri
         
         'hasUnread': json['hasUnread'],
         'unreadCount': json['unreadCount'],
+        'systemMessages': ((json['systemMessages'] as Array<any>).map(SystemMessageResponseDtoFromJSON)),
     };
 }
 
@@ -70,6 +86,7 @@ export function NewsUnreadStatusResponseDtoToJSONTyped(value?: NewsUnreadStatusR
         
         'hasUnread': value['hasUnread'],
         'unreadCount': value['unreadCount'],
+        'systemMessages': ((value['systemMessages'] as Array<any>).map(SystemMessageResponseDtoToJSON)),
     };
 }
 

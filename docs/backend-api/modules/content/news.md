@@ -6,8 +6,9 @@ They return pagination totals in `meta.pagination` and fetch only the requested
 page from the database. Mobile sorts by publication date and ID; dashboard sorts
 by update date and ID, both descending. Each reader is identified by
 the existing long-lived HTTP-only cookie, and read state is stored separately
-from the article. `GET /api/v1/news/unread-status` returns `hasUnread` and
-`unreadCount`; `POST /api/v1/news/:newsId/read` marks one article as read.
+from the article. `GET /api/v1/news/unread-status` returns `hasUnread`,
+`unreadCount`, and active `systemMessages`; `POST /api/v1/news/:newsId/read`
+marks one article as read.
 
 ## Administration
 

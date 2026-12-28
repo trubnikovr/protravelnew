@@ -1,5 +1,9 @@
 # Tour bookings
 
+The provider-independent business audit records tour booking requests, creation
+and subsequent status changes. A new tour booking is currently a local pending
+request; it does not imply that an external tour supplier has confirmed it.
+
 Dashboard tour booking lists accept `onlyNew=true` to show bookings not yet
 viewed by any administrator. `POST /api/v1/dashboard/orders/tours/:id/viewed`
 records a team-wide view without changing the booking status. Order counters

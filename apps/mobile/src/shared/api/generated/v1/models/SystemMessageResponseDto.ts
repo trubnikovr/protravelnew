@@ -63,6 +63,8 @@ export interface SystemMessageResponseDto {
  */
 export const SystemMessageResponseDtoTypeEnum = {
     info: 'info',
+    warning: 'warning',
+    alert: 'alert',
     error: 'error'
 } as const;
 export type SystemMessageResponseDtoTypeEnum = typeof SystemMessageResponseDtoTypeEnum[keyof typeof SystemMessageResponseDtoTypeEnum];

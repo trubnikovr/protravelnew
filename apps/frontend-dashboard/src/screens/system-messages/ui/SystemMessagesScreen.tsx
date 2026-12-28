@@ -74,12 +74,13 @@ export function SystemMessagesScreen() {
           <div className="flex max-w-2xl items-start gap-3">
             <span
               className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg ${
-                row.original.type === "error"
+                row.original.type === "error" || row.original.type === "alert"
                   ? "bg-destructive/10 text-destructive"
+                  : row.original.type === "warning" ? "bg-amber-100 text-amber-800"
                   : "bg-primary/10 text-primary"
               }`}
             >
-              {row.original.type === "error" ? (
+              {row.original.type !== "info" ? (
                 <CircleAlert className="size-4" />
               ) : (
                 <Info className="size-4" />
@@ -94,14 +95,13 @@ export function SystemMessagesScreen() {
         cell: ({ row }) => (
           <Badge
             className={
-              row.original.type === "error"
+              row.original.type === "error" || row.original.type === "alert"
                 ? "border-destructive/20 bg-destructive/8 text-destructive"
+                : row.original.type === "warning" ? "border-amber-300 bg-amber-100 text-amber-800"
                 : "border-primary/20 bg-primary/10 text-primary"
             }
           >
-            {row.original.type === "error"
-              ? t("messageError")
-              : t("messageInfo")}
+            {row.original.type === "info" ? t("messageInfo") : row.original.type === "warning" ? t("messageWarning") : t("messageAlert")}
           </Badge>
         ),
       },

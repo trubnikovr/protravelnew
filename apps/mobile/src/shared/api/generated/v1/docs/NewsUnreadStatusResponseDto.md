@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `hasUnread` | boolean
 `unreadCount` | number
+`systemMessages` | [Array&lt;SystemMessageResponseDto&gt;](SystemMessageResponseDto.md)
 
 ## Example
 
@@ -18,6 +19,7 @@ import type { NewsUnreadStatusResponseDto } from ''
 const example = {
   "hasUnread": null,
   "unreadCount": 2,
+  "systemMessages": null,
 } satisfies NewsUnreadStatusResponseDto
 
 console.log(example)

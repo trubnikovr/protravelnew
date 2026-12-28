@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, gt, inArray, desc, ne } from 'drizzle-orm';
 import { DRIZZLE_DB } from '@core/database/database.constants';
 import type { Database } from '@core/database/database.types';
+import { BusinessAuditWriter } from '@modules/audit/application/business-audit.writer';
 import type { PaymentRepository } from '../../application/payment.repository';
 import type { Payment } from '../../domain/payment';
 import { PaymentPersistenceMapper } from './payment-persistence.mapper';
@@ -12,12 +13,13 @@ type PaymentInsert = typeof payments.$inferInsert;
 
 @Injectable()
 export class DrizzlePaymentRepository implements PaymentRepository {
-  constructor(@Inject(DRIZZLE_DB) private readonly database: Database) {}
+  constructor(@Inject(DRIZZLE_DB) private readonly database: Database, private readonly audit: BusinessAuditWriter) {}
 
   async save(payment: Payment): Promise<void> {
     const values = this.toInsert(payment);
-    await this.database
-      .insert(payments)
+    await this.database.transaction(async tx => {
+      const [before] = await tx.select({ status: payments.status }).from(payments).where(eq(payments.id, values.id)).for('update');
+      const updated = await tx.insert(payments)
       .values(values)
       .onConflictDoUpdate({
         target: payments.id,
@@ -31,7 +33,13 @@ export class DrizzlePaymentRepository implements PaymentRepository {
           updatedAt: values.updatedAt,
         },
         setWhere: ne(payments.status, PaymentStatus.SUCCEEDED),
+      }).returning({ id: payments.id });
+      if (updated.length && (!before || before.status !== values.status)) await this.audit.write(tx, {
+        eventType: before ? 'payment.status_changed' : 'payment.created', entityType: 'payment', entityId: values.id,
+        relatedEntityType: values.payableType, relatedEntityId: values.payableId, provider: values.provider,
+        previousStatus: before?.status ?? null, newStatus: values.status,
       });
+    });
   }
 
   async saveSucceeded(payment: Payment, webhook?: { provider: string; eventKey: string; payload: Record<string, unknown> }): Promise<void> {
@@ -42,6 +50,9 @@ export class DrizzlePaymentRepository implements PaymentRepository {
       if (current.status !== PaymentStatus.SUCCEEDED) {
         await tx.update(payments).set({ status: values.status, providerPaymentId: values.providerPaymentId, paymentMethod: values.paymentMethod, paidAt: values.paidAt, failureCode: null, updatedAt: values.updatedAt }).where(eq(payments.id, values.id));
         await tx.insert(paymentSuccessOutbox).values({ paymentId: values.id }).onConflictDoNothing();
+        await this.audit.write(tx, { eventType: 'payment.status_changed', entityType: 'payment', entityId: values.id,
+          relatedEntityType: values.payableType, relatedEntityId: values.payableId, provider: values.provider,
+          previousStatus: current.status, newStatus: values.status });
       }
       if (webhook) await tx.insert(paymentWebhooks).values({ ...webhook, processedAt: new Date() }).onConflictDoNothing();
     });

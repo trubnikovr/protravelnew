@@ -16,6 +16,7 @@ import { LogContext } from './log-context';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
         const development = config.get<string>('NODE_ENV') === 'development';
+        const format = config.get<string>('LOG_FORMAT') ?? 'auto';
         return {
           pinoHttp: {
             autoLogging: false,
@@ -36,7 +37,7 @@ import { LogContext } from './log-context';
               ],
               censor: '[REDACTED]',
             },
-            transport: development
+            transport: format === 'pretty' || (format === 'auto' && development)
               ? {
                   target: 'pino-pretty',
                   options: {

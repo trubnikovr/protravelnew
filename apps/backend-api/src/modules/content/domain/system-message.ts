@@ -5,6 +5,8 @@ import {
 
 export enum SystemMessageType {
   INFO = 'info',
+  WARNING = 'warning',
+  ALERT = 'alert',
   ERROR = 'error',
 }
 

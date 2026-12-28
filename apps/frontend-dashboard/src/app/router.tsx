@@ -11,6 +11,8 @@ import { authSession } from "@/features/auth/model/auth-session";
 import { LoginScreen } from "@/screens/auth/ui/LoginScreen";
 import { DashboardScreen } from "@/screens/dashboard/ui/DashboardScreen";
 import { ToursScreen } from "@/screens/tours/ui/ToursScreen";
+import { HotelsScreen } from "@/screens/hotels/ui/HotelsScreen";
+import { BookingAuditScreen } from "@/screens/booking-audit/ui/BookingAuditScreen";
 import { CustomersScreen } from "@/screens/customers/ui/CustomersScreen";
 import { CustomerDetailScreen } from "@/screens/customers/ui/CustomerDetailScreen";
 import { CustomerDocumentsScreen } from "@/screens/customers/ui/CustomerDocumentsScreen";
@@ -91,6 +93,14 @@ const toursRoute = createRoute({
       : "createdAt",
   }),
   component: ToursScreen,
+});
+
+const hotelsRoute = createRoute({ getParentRoute: () => authenticatedRoute, path: '/hotels', component: HotelsScreen });
+const bookingAuditRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/booking-audit',
+  validateSearch: (search: Record<string, unknown>) => ({ entityId: typeof search.entityId === 'string' ? search.entityId : undefined }),
+  component: BookingAuditScreen,
 });
 
 const customersRoute = createRoute({
@@ -246,6 +256,8 @@ const routeTree = rootRoute.addChildren([
   authenticatedRoute.addChildren([
     dashboardRoute,
     toursRoute,
+    hotelsRoute,
+    bookingAuditRoute,
     tourBookingsRoute,
     flightOrdersRoute,
     transactionsRoute,

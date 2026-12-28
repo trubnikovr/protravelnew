@@ -6,6 +6,11 @@ automation is not configured. Use Node from `.nvmrc`, JDK 17, Ruby 3.3 or newer,
 the Android SDK and the root npm dependencies. The Fastlane bundle is separate
 from the CocoaPods Gemfile.
 
+Android includes Firebase configuration for the `caravantur` project and the
+Firebase Cloud Messaging SDK. This initializes Firebase on Android; device
+token registration, notification permissions, and server-side push delivery
+are not yet implemented. iOS Firebase configuration is not yet set up.
+
 The Android Gradle configuration resolves the Hermes compiler from the root
 workspace `node_modules`, so release bundling works with the monorepo layout.
 

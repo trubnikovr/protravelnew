@@ -3860,6 +3860,47 @@
           "formatted"
         ]
       },
+      "SystemMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "text": {
+            "type": "string",
+            "example": "Некоторые функции временно недоступны."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "alert",
+              "error"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "text",
+          "type",
+          "isActive"
+        ]
+      },
       "TravelerDocumentResponseDto": {
         "type": "object",
         "properties": {
@@ -4356,45 +4397,6 @@
           "updatedAt",
           "code",
           "name"
-        ]
-      },
-      "SystemMessageResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "text": {
-            "type": "string",
-            "example": "Некоторые функции временно недоступны."
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "info",
-              "error"
-            ]
-          },
-          "isActive": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "createdAt",
-          "updatedAt",
-          "text",
-          "type",
-          "isActive"
         ]
       },
       "ImageResponseDto": {
@@ -5933,6 +5935,8 @@
             "type": "string",
             "enum": [
               "info",
+              "warning",
+              "alert",
               "error"
             ]
           },
@@ -5958,6 +5962,8 @@
             "type": "string",
             "enum": [
               "info",
+              "warning",
+              "alert",
               "error"
             ]
           },

@@ -46,9 +46,7 @@ export class TtbookingExchangeJournal implements OnModuleInit {
       id: randomUUID(), createdAt: new Date(), requestId: this.logContext.current().requestId,
       command, endpoint: this.safeEndpoint(endpoint), startedAt: performance.now(), request: this.withoutCredentials(body), persisted: false, captureSuccess,
     };
-    if (this.config.get<string>('NODE_ENV') === 'development') {
-      console.log('[TTBooking] request', {exchangeId: exchange.id, requestId: exchange.requestId, command, endpoint: exchange.endpoint, request: exchange.request});
-    }
+    this.logger.debug({ exchangeId: exchange.id, command }, 'TTBooking exchange started');
     if (captureSuccess) exchange.pending = this.insert(exchange, 'pending');
     return exchange;
   }
@@ -68,9 +66,7 @@ export class TtbookingExchangeJournal implements OnModuleInit {
   }
 
   finish(exchange: TtbookingExchange): void {
-    if (this.config.get<string>('NODE_ENV') === 'development') {
-      console.log('[TTBooking] response', {exchangeId: exchange.id, command: exchange.command, status: exchange.httpStatus, response: this.consoleResponse(exchange.responseBody), error: exchange.error});
-    }
+    this.logger.debug({ exchangeId: exchange.id, command: exchange.command, status: exchange.httpStatus, failed: Boolean(exchange.error) }, 'TTBooking exchange finished');
     if (!exchange.captureSuccess && !exchange.error) return;
     void this.persistFinished(exchange);
   }
@@ -131,12 +127,6 @@ export class TtbookingExchangeJournal implements OnModuleInit {
     } catch {
       return '[invalid URL]';
     }
-  }
-
-  private consoleResponse(raw?: string): unknown {
-    if (raw === undefined) return undefined;
-    try { return JSON.parse(raw) as unknown; }
-    catch { return raw; }
   }
 
   private logFailure(exchange: TtbookingExchange, error: unknown): void {

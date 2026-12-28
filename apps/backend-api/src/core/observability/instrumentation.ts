@@ -64,7 +64,7 @@ if (enabled) {
     logRecordProcessors: [
       new BatchLogRecordProcessor({
         exporter: new OTLPLogExporter({
-          url: `${endpoint}/v1/logs`,
+          url: process.env.OTEL_LOGS_ENDPOINT || `${endpoint}/v1/logs`,
           timeoutMillis: 3_000,
         }),
         scheduledDelayMillis: exportIntervalMillis,

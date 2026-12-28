@@ -1,5 +1,7 @@
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { SystemMessagesBanner } from '../../features/system-messages';
 import { ConnectionBanner } from '../../shared/ui/ConnectionBanner';
 import { BottomTabBar, createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useTranslation } from 'react-i18next';
@@ -32,9 +34,15 @@ function MainTabBar(props: BottomTabBarProps) {
 
 export function MainTabNavigator() {
   const { t } = useTranslation();
-  const { hasUnread, unreadCount } = useNewsUnreadStatus();
+  const { hasUnread, unreadCount, systemMessages } = useNewsUnreadStatus();
 
   return (
+    <View style={styles.container}>
+    {(systemMessages?.length ?? 0) > 0 && (
+      <SafeAreaView edges={['top']}>
+        <SystemMessagesBanner messages={systemMessages} />
+      </SafeAreaView>
+    )}
     <Tab.Navigator
       tabBar={MainTabBar}
       screenOptions={{
@@ -98,5 +106,8 @@ export function MainTabNavigator() {
         }}
       />
     </Tab.Navigator>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ container: { flex: 1 } });

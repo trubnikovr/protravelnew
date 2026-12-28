@@ -52,9 +52,9 @@ type NewFlightOrderProperties = Omit<
 >;
 
 export class FlightOrder extends DomainEntity<FlightOrderProperties> {
-  static create(input: NewFlightOrderProperties): FlightOrder {
+  static create(input: NewFlightOrderProperties, id?: EntityIdValueObject): FlightOrder {
     const now = DateTimeValueObject.now();
-    return new FlightOrder({ ...input, ...this.initialBookingState(now) });
+    return new FlightOrder({ ...input, ...this.initialBookingState(now), ...(id ? { id } : {}) });
   }
 
   private static initialBookingState(now: DateTimeValueObject) {

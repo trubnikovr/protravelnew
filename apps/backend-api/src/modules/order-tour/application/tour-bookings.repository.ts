@@ -19,6 +19,7 @@ export interface CreateTourBookingData {
 }
 
 export interface PersistTourBookingData extends CreateTourBookingData {
+  id: string;
   totalAmount: string;
   currency: CurrencyCode;
   customerName: string;

@@ -31,15 +31,16 @@ export function useNewsUnreadStatus(): NewsUnreadStatus {
   const { data } = useQuery({
     queryKey: newsUnreadStatusQueryKey,
     queryFn: getNewsUnreadStatus,
-    staleTime: Infinity,
+    staleTime: 30 * 1000,
     gcTime: Infinity,
     refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchInterval: 30 * 1000,
     retry: false,
     retryOnMount: false,
   });
-  return data ?? { hasUnread: false, unreadCount: 0 };
+  return data ?? { hasUnread: false, unreadCount: 0, systemMessages: [] };
 }
 
 function updateArticle(pages: NewsPages | undefined, newsId: string, readAt?: Date): NewsPages | undefined {
@@ -68,7 +69,7 @@ export function useNews(): NewsState {
       if (wasUnread) queryClient.setQueryData<NewsUnreadStatus>(newsUnreadStatusQueryKey, current => {
         if (!current) return current;
         const unreadCount = Math.max(0, current.unreadCount - 1);
-        return { hasUnread: unreadCount > 0, unreadCount };
+        return { ...current, hasUnread: unreadCount > 0, unreadCount };
       });
       return { previous, previousStatus };
     },

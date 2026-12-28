@@ -26,7 +26,8 @@ mobile and admin can migrate feature by feature. Swagger keeps one stable page
 per audience and exposes the available versions through its selector.
 
 Operational mobile banners use the shared OpenAPI contract:
-`GET /api/v1/system-messages` returns active `info`/`error` records, while the
+`GET /api/v1/news/unread-status` returns active `info`/`warning`/`alert` records
+alongside news status; the legacy system-messages endpoint remains available. The
 admin API owns creation and activation. Mobile never hardcodes outage text.
 
 Company information is edited in super-admin settings and exposed as public
@@ -60,7 +61,7 @@ The published tours catalog is another shared v1 contract boundary:
 full customer-facing content. Mobile consumes generated v1 models rather than
 duplicating tour response interfaces.
 
-The news tab reads `GET /api/v1/news/unread-status` once per application launch
+The news tab reads `GET /api/v1/news/unread-status` while the app is active
 for its badge state. The mobile and dashboard news feeds return pages of 10 by
 default with pagination metadata. Feed items expose a short `summary` and full `content` for
 the mobile detail screen. Dashboard publishing uses the shared admin v1

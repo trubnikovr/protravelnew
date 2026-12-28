@@ -14,7 +14,8 @@ import {
   ApiPaginatedEnvelope,
   ApiOkEnvelope,
 } from '@core/http/swagger/api-envelope.decorator';
-import { NewsService } from '@modules/content';
+import { NewsService, SystemMessagesService } from '@modules/content';
+import { SystemMessageApiMapper } from '@entrypoints/mobile/system-messages/mappers/system-message-api.mapper';
 import { PaginatedResult } from '@core/http/contracts/api-response.contract';
 import { ListNewsRequestDto } from '@entrypoints/mobile/news/dto/request/list-news.request.dto';
 import {
@@ -30,7 +31,7 @@ const COOKIE_MAX_AGE = 365 * 24 * 60 * 60 * 1000;
 @ApiTags('news')
 @Controller('news')
 export class NewsController {
-  constructor(private readonly news: NewsService) {}
+  constructor(private readonly news: NewsService, private readonly messages: SystemMessagesService) {}
 
   /** @see GET /api/v1/news */
   @Get()
@@ -57,7 +58,11 @@ export class NewsController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<NewsUnreadStatusResponseDto> {
     const readerId = await this.reader(request, response);
-    return this.news.unreadStatus(readerId);
+    const [status, messages] = await Promise.all([
+      this.news.unreadStatus(readerId),
+      this.messages.listActive(),
+    ]);
+    return { ...status, systemMessages: messages.map((message) => SystemMessageApiMapper.toResponse(message)) };
   }
 
   /** @see POST /api/v1/news/:newsId/read */

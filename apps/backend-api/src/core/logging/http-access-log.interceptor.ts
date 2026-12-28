@@ -18,7 +18,7 @@ import { getActiveSpanContext } from '@core/http/request/request-context';
 type AuthenticatedActor = { id?: unknown; role?: unknown };
 
 function safeRequestUrl(url: string): string {
-  return url.replace(/(\/flights\/shares\/)[^/?#]+/g, '$1[redacted]');
+  return url.split('?')[0].replace(/(\/flights\/shares\/)[^/?#]+/g, '$1[redacted]');
 }
 
 function operationDescription(method: string, url: string): string | undefined {

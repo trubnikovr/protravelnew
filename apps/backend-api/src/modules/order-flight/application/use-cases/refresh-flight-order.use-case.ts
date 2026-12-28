@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { FlightOrder } from '../../domain/flight-order';
+import { ProviderAuditService } from '@modules/audit/application/provider-audit.service';
 import { FlightOrderStatus } from '../../domain/flight-order.types';
 import {
   FLIGHT_BOOKING_PROVIDER,
@@ -22,12 +23,13 @@ export class RefreshFlightOrderUseCase {
     private readonly orders: FlightOrderRepository,
     @Inject(FLIGHT_BOOKING_PROVIDER)
     private readonly provider: FlightBookingProviderPort,
+    private readonly providerAudit: ProviderAuditService,
   ) {}
 
   async execute(customerId: string, orderId: string): Promise<FlightOrder> {
     const order = await this.requireOrder(customerId, orderId);
     const token = this.requireBookingToken(order);
-    const result = await this.provider.refresh(token);
+    const result = await this.providerAudit.execute('refresh', { entityType: 'flight_order', entityId: orderId, actorType: 'customer', actorId: customerId, provider: order.provider }, () => this.provider.refresh(token));
 
     this.applyProviderResult(order, result);
     await this.orders.save(order);

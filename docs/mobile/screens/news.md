@@ -34,15 +34,15 @@ Every card keeps full opacity. Its top-right status dot is purple when unread
 and gray when read. Every card opens `NewsDetails`; opening an unread article
 also calls `POST /api/v1/news/{newsId}/read`. The backend stores `readAt` for the reader
 identified by its HTTP-only cookie. The bottom-tab badge requests
-`GET /api/v1/news/unread-status` once per application launch and updates its
-count locally when an article is read. It does not poll or refetch on app focus.
-New publications appear in the badge after the next application launch.
+`GET /api/v1/news/unread-status` together with active system messages, updates its
+count locally when an article is read, and refreshes every 30 seconds while the
+app is active and when it returns to the foreground.
 
 All news requests use `credentials: include`; read state is never persisted in
 mobile application storage.
 
 The feed query caches loaded pages and refreshes them when the News screen
-receives focus. The badge has its own launch-scoped query.
+receives focus. The badge and system banners share a query.
 Marking an article read is a mutation with an optimistic cache update and
 rollback if the backend request fails.
 

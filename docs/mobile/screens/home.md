@@ -14,10 +14,9 @@ PDF page 1 for category and offer-card layout.
 ## Sections
 
 1. Product categories in an evenly spaced four-column row.
-2. Active backend-controlled system messages.
-3. Recommended tours.
-4. Popular destinations.
-5. Hot tours.
+2. Recommended tours.
+3. Popular destinations.
+4. Hot tours.
 
 Recommended tours, popular destinations and hot tours are loaded together
 from `GET /api/v1/home`. Product categories remain local navigation actions.
@@ -30,15 +29,16 @@ and two placeholder cards per row. It matches the content's horizontal insets,
 section spacing and fixed cover heights, reserving room for tour details and
 prices instead of collapsing the page to a spinner. Background refreshes keep
 the existing content visible, including if a refresh fails. Pulling down on
-Home refreshes both the home content and active system messages, with a native
+Home refreshes the home content, with a native
 refresh indicator until both requests finish.
 The error state uses a compact branded travel emblem above its message: a
 white takeoff-plane icon and route trail on the purple gradient, followed by
 the retry action.
 
-Active banners are loaded from `GET /api/v1/system-messages` and displayed
-below the category row. `info` uses the purple brand palette; `error` uses the red
-danger palette. An empty or failed banner request does not block Home content.
+Active banners are loaded with unread-news status from `GET /api/v1/news/unread-status`
+and displayed at the top of the app. `info` uses purple, `warning` yellow and
+`alert` red; legacy `error` messages also use red. A failed request does not
+block Home content.
 
 Remote tour covers are rendered through
 `GET /api/v1/files/image-transform` with the fixed backend-owned `home-card`

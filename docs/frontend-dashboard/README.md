@@ -25,6 +25,7 @@ libraries.
   pending order processing; access requires `orders.read`.
 - [News management](news.md) — mobile news drafts, categories and publishing.
 - [System messages](system-messages.md) — operational mobile banners.
+- [Booking history](booking-audit.md) — provider-independent booking and payment audit.
 - [Featured flight locations](featured-flight-locations.md) — ordered popular
   mobile flight destinations.
 - [Travel facts](travel-facts.md) — country and airport facts shown during

@@ -127,6 +127,7 @@ export function TourBookingDetailScreen() {
           <p className="mt-1 text-sm text-muted-foreground">
             {t("created")} {item.createdAt.toLocaleString(i18n.language)}
           </p>
+          <Link className="mt-2 inline-block text-sm font-medium text-primary hover:underline" to="/booking-audit" search={{ entityId: item.id }}>{t("bookingAudit")}</Link>
         </div>
         {transitions[item.status].length > 0 && (
           <Select

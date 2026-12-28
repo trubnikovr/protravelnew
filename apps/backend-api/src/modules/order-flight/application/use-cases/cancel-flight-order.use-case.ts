@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DomainEventPublisher } from '@core/events/domain-event.publisher';
+import { ProviderAuditService } from '@modules/audit/application/provider-audit.service';
 import type { FlightOrder } from '../../domain/flight-order';
 import { FlightOrderCancelledDomainEvent } from '../../domain/flight-order.events';
 import { FlightOrderStatus } from '../../domain/flight-order.types';
@@ -25,12 +26,13 @@ export class CancelFlightOrderUseCase {
     @Inject(FLIGHT_BOOKING_PROVIDER)
     private readonly provider: FlightBookingProviderPort,
     private readonly events: DomainEventPublisher,
+    private readonly providerAudit: ProviderAuditService,
   ) {}
 
   async execute(customerId: string, orderId: string): Promise<FlightOrder> {
     const order = await this.requireOrder(customerId, orderId);
     const token = this.requireBookingToken(order);
-    const result = await this.provider.cancel(token);
+    const result = await this.providerAudit.execute('cancel', { entityType: 'flight_order', entityId: orderId, actorType: 'customer', actorId: customerId, provider: order.provider }, () => this.provider.cancel(token));
 
     order.cancel(result.providerStatus);
     await this.orders.save(order);

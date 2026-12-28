@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm
 import { orderReviews } from '@modules/order-review/infrastructure/order-review.schema';
 import { DRIZZLE_DB } from '@core/database/database.constants';
 import type { Database } from '@core/database/database.types';
+import { BusinessAuditWriter } from '@modules/audit/application/business-audit.writer';
 import type {
   AddTourBookingDocumentData,
   BookingTravelerData,
@@ -27,7 +28,7 @@ import {
 
 @Injectable()
 export class DrizzleTourBookingsRepository implements TourBookingsRepository {
-  constructor(@Inject(DRIZZLE_DB) private readonly database: Database) {}
+  constructor(@Inject(DRIZZLE_DB) private readonly database: Database, private readonly audit: BusinessAuditWriter) {}
 
   async saveTraveler(bookingId: string, travelerId: string | null, data: BookingTravelerData): Promise<'saved' | 'full' | 'not_found'> {
     return this.database.transaction(async (tx) => {
@@ -49,6 +50,7 @@ export class DrizzleTourBookingsRepository implements TourBookingsRepository {
       const [booking] = await transaction
         .insert(tourBookings)
         .values({
+          id: data.id,
           bookingNumber: this.bookingNumber(),
           customerId: data.customerId,
           tourId: data.tourId,
@@ -77,6 +79,7 @@ export class DrizzleTourBookingsRepository implements TourBookingsRepository {
           })),
         );
       }
+      await this.audit.write(transaction, { eventType: 'tour.booking.created', entityType: 'tour_booking', entityId: booking.id, newStatus: 'pending' });
       return booking.id;
     });
     return (await this.findById(bookingId))!;
@@ -123,12 +126,17 @@ export class DrizzleTourBookingsRepository implements TourBookingsRepository {
     status: TourBookingStatus,
     paidAt: Date | null,
   ): Promise<TourBooking | null> {
-    const updated = await this.database
-      .update(tourBookings)
-      .set({ status, paidAt, updatedAt: new Date() })
-      .where(eq(tourBookings.id, id))
-      .returning({ id: tourBookings.id });
-    return updated.length ? this.findById(id) : null;
+    const updated = await this.database.transaction(async (transaction) => {
+      const [before] = await transaction.select({ status: tourBookings.status }).from(tourBookings).where(eq(tourBookings.id, id)).for('update');
+      if (!before) return false;
+      await transaction.update(tourBookings).set({ status, paidAt, updatedAt: new Date() }).where(eq(tourBookings.id, id));
+      if (before.status !== status) await this.audit.write(transaction, {
+        eventType: 'tour.booking.status_changed', entityType: 'tour_booking', entityId: id,
+        previousStatus: before.status, newStatus: status,
+      });
+      return true;
+    });
+    return updated ? this.findById(id) : null;
   }
 
   async addDocument(

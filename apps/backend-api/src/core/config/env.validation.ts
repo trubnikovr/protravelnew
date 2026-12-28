@@ -104,6 +104,8 @@ export const envValidationSchema = Joi.object({
   LOG_LEVEL: Joi.string()
     .valid('fatal', 'error', 'warn', 'info', 'debug', 'trace')
     .default('info'),
+  LOG_FORMAT: Joi.string().valid('auto', 'json', 'pretty').default('auto'),
+  OTEL_LOGS_ENDPOINT: Joi.string().uri({ scheme: ['http', 'https'] }).allow('').default(''),
   SENTRY_DSN: Joi.string().uri().allow('').default(''),
   SENTRY_ENVIRONMENT: Joi.string().allow('').default(''),
   SENTRY_RELEASE: Joi.string().allow('').default(''),
